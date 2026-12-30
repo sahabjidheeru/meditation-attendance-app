@@ -1,9 +1,13 @@
-const CACHE_NAME = "meditation-app-v41";
+const CACHE_NAME = "meditation-app-v42";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
+  "./admin.html",
   "./config.js",
   "./manifest.json",
+  "./assets/logo.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
   "./assets/lotus_icon.svg",
   "./assets/banner_1.svg",
   "./assets/banner_2.svg",
@@ -42,9 +46,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   // Point 1 Rule: Audio files kabhi cache / IndexedDB mein save nahi hongi (hamesha online stream)
-  if (url.pathname.includes("/audio/") || url.pathname.endsWith(".mp3")) {
-    return;
-  }
+  if (url.pathname.includes("/audio/") || url.pathname.endsWith(".mp3")) return;
   if (e.request.method !== "GET") return;
   if (url.origin !== location.origin) return;
 

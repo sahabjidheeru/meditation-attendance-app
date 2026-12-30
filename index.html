@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" translate="no">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#FAF6EE">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Meditation Attendance</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./assets/lotus_icon.svg">
+<link rel="icon" type="image/png" href="./assets/logo.png">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
 <script src="./config.js"></script>
 <style>
   :root {
@@ -48,38 +50,36 @@
   }
   body { padding-bottom: 122px; }
 
-  /* Top-Left Red Offline Badge (Point 10 Base) */
   #offlineBadge {
     display: none; position: fixed; top: 8px; left: 8px; z-index: 200;
     background: var(--err); color: #fff; font-size: 12px; font-weight: 800;
     padding: 4px 10px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
   }
 
-  /* Header */
+  /* Header with Heart-Lotus Brand Logo (Point 20) */
   .app-header {
     position: sticky; top: 0; z-index: 80;
     background: var(--bg); border-bottom: 1.5px solid var(--border);
-    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   }
   .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .brand img { width: 34px; height: 34px; flex-shrink: 0; }
-  .brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--navy); }
-  .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand-logo {
+    width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+    border: 1.5px solid var(--gold); background: #FAF6EE; flex-shrink: 0;
+  }
+  .brand-title { font-size: 15px; font-weight: 800; line-height: 1.15; color: var(--navy); }
+  .header-actions { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
   .h-pill {
     background: var(--card); color: var(--navy); border: 1.5px solid var(--border);
-    border-radius: 20px; padding: 5px 9px; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+    border-radius: 18px; padding: 4px 8px; font-size: 12px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 3px; min-height: 31px;
   }
-  .h-pill.install-btn {
-    background: var(--sage); color: #fff; border-color: var(--sage);
-  }
-  .h-pill.issue-btn {
-    border-color: var(--gold); color: var(--gold);
-  }
+  .h-pill.lang-btn { background: var(--gold-bg); border-color: var(--gold); color: var(--navy); }
+  .h-pill.install-btn { background: var(--sage); color: #fff; border-color: var(--sage); }
+  .h-pill.issue-btn { border-color: var(--gold); color: var(--gold); }
 
   .wrap { max-width: 640px; margin: 0 auto; padding: 10px 12px; }
 
-  /* Pending Sync Bar */
   .sync-bar {
     display: none; background: #FFF3CD; color: #7C4D00; border: 1.5px solid #F2C94C;
     border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
@@ -90,19 +90,16 @@
     padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
 
-  /* Shanti Sandesh Banner (Point 6: Bottom-Right Toggle for Thumb) */
+  /* Point 6: Shanti Sandesh Banner with Bottom-Right Thumb Toggle */
   .shanti-card {
     position: relative; background: var(--card); border: 1.5px solid var(--border);
     border-radius: 16px; overflow: hidden; margin-bottom: 12px;
     box-shadow: 0 3px 10px rgba(27,36,56,0.06);
   }
-  .shanti-inner {
-    display: grid; grid-template-columns: 1.15fr 0.85fr; min-height: 134px;
-    align-items: center;
-  }
+  .shanti-inner { display: grid; grid-template-columns: 1.15fr 0.85fr; min-height: 132px; align-items: center; }
   .shanti-card.collapsed .shanti-inner { display: none; }
   .shanti-collapsed-bar {
-    display: none; padding: 10px 52px 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--gold);
+    display: none; padding: 10px 54px 10px 14px; font-size: 13.5px; font-weight: 800; color: var(--gold);
   }
   .shanti-card.collapsed .shanti-collapsed-bar { display: block; }
   .shanti-text { padding: 12px 10px 26px 14px; }
@@ -110,12 +107,10 @@
     display: inline-block; background: var(--gold); color: #fff;
     font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 14px; margin-bottom: 6px;
   }
-  .shanti-msg { font-size: 1em; font-weight: 800; line-height: 1.35; color: var(--navy); }
+  .shanti-msg { font-size: 0.98em; font-weight: 800; line-height: 1.35; color: var(--navy); }
   .shanti-author { font-size: 0.78em; color: var(--muted); margin-top: 4px; font-weight: 600; }
-  .shanti-img { width: 100%; height: 100%; min-height: 134px; object-fit: cover; display: block; }
-  .shanti-dots {
-    position: absolute; bottom: 8px; left: 14px; display: flex; gap: 6px; z-index: 3;
-  }
+  .shanti-img { width: 100%; height: 100%; min-height: 132px; object-fit: cover; display: block; }
+  .shanti-dots { position: absolute; bottom: 8px; left: 14px; display: flex; gap: 6px; z-index: 3; }
   .shanti-card.collapsed .shanti-dots { display: none; }
   .s-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; }
   .s-dot.active { background: var(--gold); width: 18px; border-radius: 6px; }
@@ -123,29 +118,27 @@
     position: absolute; bottom: 8px; right: 8px; z-index: 5;
     width: 38px; height: 38px; border-radius: 50%;
     background: var(--card); color: var(--navy); border: 1.5px solid var(--gold);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.14); font-size: 15px; font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.16); font-size: 15px; font-weight: 800;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
   }
 
-  /* Cards & Form Controls */
+  /* Cards & Controls */
   .card {
     background: var(--card); border: 1.5px solid var(--border);
     border-radius: 15px; padding: 12px 13px; margin-bottom: 11px;
     box-shadow: 0 2px 8px rgba(27,36,56,0.04);
   }
-  .card.gold-strip {
-    background: var(--gold-bg); border: 2px solid var(--gold);
-  }
-  .lbl {
-    display: block; font-size: 0.84em; font-weight: 800; color: var(--gold);
-    margin-bottom: 5px;
-  }
-  .inp, select {
-    width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
-    border-radius: 11px; font-size: 0.96em; font-weight: 700;
+  .card.gold-strip { background: var(--gold-bg); border: 2px solid var(--gold); }
+  .lbl { display: block; font-size: 0.83em; font-weight: 800; color: var(--gold); margin-bottom: 5px; }
+  .inp, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+    border-radius: 11px; font-size: 0.95em; font-weight: 700;
     background: var(--card); color: var(--navy); min-height: 46px;
   }
-  .inp:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(181,137,56,0.18); }
+  .inp:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(181,137,56,0.18); }
+  /* Hide number arrows */
+  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
 
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -174,7 +167,7 @@
   .picker-menu {
     display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 95;
     background: var(--card); border: 2px solid var(--gold); border-radius: 12px;
-    margin-top: 4px; max-height: 260px; overflow-y: auto;
+    margin-top: 4px; max-height: 270px; overflow-y: auto;
     box-shadow: 0 8px 22px rgba(0,0,0,0.18);
   }
   .picker-opt {
@@ -194,25 +187,29 @@
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
   }
 
-  /* Live Suggestion Dropdown (Point 8, 9, 15, 16) */
+  /* Live Suggestion Dropdown */
   .sugg-wrap { position: relative; }
   .sugg-list {
     display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 90;
     background: var(--card); border: 2px solid var(--gold); border-radius: 11px;
-    margin-top: 3px; max-height: 220px; overflow-y: auto;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+    margin-top: 3px; max-height: 240px; overflow-y: auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.18);
   }
   .sugg-item {
     padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92em;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.9em;
   }
   .sugg-item:hover { background: var(--gold-bg); }
+  .prio-tag { font-size: 11px; padding: 2px 6px; border-radius: 8px; font-weight: 800; white-space: nowrap; }
+  .prio-1 { background: #E6F2EC; color: #2D6A4F; }
+  .prio-2 { background: #F6ECDA; color: #8C6226; }
+  .prio-3 { background: #EDF2F7; color: #526074; }
 
   /* Chips & Badges */
   .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
   .chip {
     background: var(--gold-bg); border: 1.5px solid var(--gold); color: var(--navy);
-    padding: 5px 10px; border-radius: 20px; font-size: 0.84em; font-weight: 700;
+    padding: 5px 10px; border-radius: 20px; font-size: 0.83em; font-weight: 700;
     display: inline-flex; align-items: center; gap: 6px;
   }
   .chip button { background: none; border: none; color: var(--err); font-size: 16px; font-weight: 800; cursor: pointer; padding: 0; }
@@ -221,7 +218,17 @@
     border-radius: 8px; padding: 2px 7px; font-size: 0.78em; font-weight: 800;
   }
 
-  /* Abhyasi Attendance Rows with 4-Color Left Border */
+  /* Auto-Translation Preview Pill (Point 19) */
+  .tr-box {
+    display: none; margin-top: 6px; background: var(--soft); border: 1px dashed var(--gold);
+    border-radius: 10px; padding: 7px 9px; font-size: 0.82em;
+  }
+  .tr-box input {
+    min-height: 36px; padding: 6px 9px; margin-top: 4px; font-size: 0.92em;
+  }
+
+  /* Abhyasi Attendance Rows with 4-Color Left Border + Right Scroll Padding */
+  .list-scroll { max-height: 350px; overflow-y: auto; padding-right: 14px; }
   .ab-row {
     display: flex; align-items: center; gap: 10px; padding: 9px 10px;
     border: 1.5px solid var(--border); border-left-width: 6px; border-radius: 12px;
@@ -233,11 +240,11 @@
   .ab-row.b-orange { border-left-color: var(--c-orange); }
   .ab-row.checked { background: var(--sage-bg); border-color: var(--sage); }
   .ab-info { flex: 1; min-width: 0; }
-  .ab-name { font-size: 0.95em; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ab-sub { font-size: 0.78em; color: var(--muted); font-weight: 600; }
+  .ab-name { font-size: 0.94em; font-weight: 800; line-height: 1.25; }
+  .ab-sub { font-size: 0.77em; color: var(--muted); font-weight: 600; margin-top: 2px; }
   .chk-pill {
     padding: 5px 10px; border-radius: 16px; font-size: 0.78em; font-weight: 800;
-    border: 1.5px solid var(--border); color: var(--muted); background: var(--bg);
+    border: 1.5px solid var(--border); color: var(--muted); background: var(--bg); flex-shrink: 0;
   }
   .ab-row.checked .chk-pill { background: var(--sage); color: #fff; border-color: var(--sage); }
 
@@ -249,51 +256,55 @@
   }
   .c-btn.plus { background: var(--gold); color: #fff; border-color: var(--gold); }
 
-  /* Primary Save Button */
+  /* Primary Buttons */
   .btn-save {
     width: 100%; padding: 14px; border-radius: 14px; border: none;
-    background: var(--sage); color: #fff; font-size: 1.05em; font-weight: 800;
+    background: var(--sage); color: #fff; font-size: 1.03em; font-weight: 800;
     cursor: pointer; box-shadow: 0 4px 12px rgba(45,106,79,0.28); margin-top: 6px;
   }
   .btn-sm {
-    padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--gold);
-    background: var(--gold-bg); color: var(--navy); font-size: 0.85em; font-weight: 800; cursor: pointer;
+    padding: 8px 11px; border-radius: 10px; border: 1.5px solid var(--gold);
+    background: var(--gold-bg); color: var(--navy); font-size: 0.84em; font-weight: 800; cursor: pointer;
   }
+  .btn-xlsx { background: #1D6F42; color: #fff; border: none; padding: 11px 8px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88em; }
+  .btn-pdf  { background: #B71C1C; color: #fff; border: none; padding: 11px 8px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88em; }
+  .btn-wa   { background: #1E9E4E; color: #fff; border: none; padding: 11px 8px; border-radius: 10px; font-weight: 800; cursor: pointer; font-size: 0.88em; }
 
   /* Raised Floating 3-Tab Bottom Navigation Bar */
   .bottom-nav {
-    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
     width: calc(100% - 24px); max-width: 616px; z-index: 85;
     background: var(--card); border: 1.5px solid var(--border);
     border-radius: 22px; padding: 6px;
-    box-shadow: 0 8px 24px rgba(27,36,56,0.16);
+    box-shadow: 0 8px 24px rgba(27,36,56,0.18);
     display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
   }
   .nav-tab {
     background: transparent; border: none; border-radius: 16px; padding: 8px 4px;
-    color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    color: var(--muted); font-size: 12px; font-weight: 800; cursor: pointer;
     display: flex; flex-direction: column; align-items: center; gap: 3px;
   }
-  .nav-tab.active {
-    background: var(--gold-bg); color: var(--navy); border: 1.5px solid var(--gold);
-  }
+  .nav-tab.active { background: var(--gold-bg); color: var(--navy); border: 1.5px solid var(--gold); }
 
-  /* Tab Panes */
   .pane { display: none; }
   .pane.active { display: block; }
-
-  /* Visual Banner for Due Sittings & Abhyasi Sitting (Point 7 Admin Changeable) */
   .tab-banner {
-    width: 100%; height: 120px; object-fit: cover; border-radius: 14px;
+    width: 100%; height: 118px; object-fit: cover; border-radius: 14px;
     border: 1.5px solid var(--border); margin-bottom: 10px; display: block;
   }
-
-  /* Maun Timer Card */
   .timer-card {
     text-align: center; background: var(--gold-bg); border: 2px solid var(--gold);
     border-radius: 14px; padding: 12px; margin-bottom: 10px;
   }
   .timer-clock { font-size: 2em; font-weight: 900; color: var(--navy); letter-spacing: 1px; }
+
+  /* Follow Back pill bar */
+  .sub-tabs { display: flex; gap: 7px; margin-bottom: 10px; }
+  .sub-tab {
+    flex: 1; padding: 9px; border-radius: 11px; border: 1.5px solid var(--border);
+    background: var(--card); color: var(--navy); font-weight: 800; font-size: 0.86em; cursor: pointer;
+  }
+  .sub-tab.active { background: var(--gold); color: #fff; border-color: var(--gold); }
 
   /* Modals */
   .modal-bg {
@@ -301,17 +312,17 @@
     z-index: 150; align-items: center; justify-content: center; padding: 14px;
   }
   .modal {
-    background: var(--card); color: var(--navy); width: 100%; max-width: 480px;
+    background: var(--card); color: var(--navy); width: 100%; max-width: 490px;
     border-radius: 18px; padding: 16px; max-height: 86vh; overflow-y: auto;
     border-top: 5px solid var(--gold); position: relative;
   }
   .close-x {
-    position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+    position: absolute; top: 10px; right: 10px; width: 36px; height: 36px;
     border-radius: 50%; border: none; background: var(--err); color: #fff;
-    font-size: 18px; font-weight: 800; cursor: pointer;
+    font-size: 20px; font-weight: 900; cursor: pointer;
   }
   .toast {
-    position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%);
+    position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%);
     background: var(--navy); color: var(--bg); padding: 10px 16px;
     border-radius: 22px; font-size: 13.5px; font-weight: 700; z-index: 250;
     display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.3); text-align: center;
@@ -323,20 +334,21 @@
 <div id="offlineBadge">No Internet</div>
 <div id="toast" class="toast"></div>
 
-<!-- Top Header -->
+<!-- Top Header (Point 2, 18, 20) -->
 <header class="app-header">
   <div class="brand">
-    <img src="./assets/lotus_icon.svg" alt="Lotus">
+    <img class="brand-logo" src="./assets/logo.png" onerror="this.src='./assets/lotus_icon.svg'" alt="Meditation Attendance">
     <div class="brand-title">Meditation<br>Attendance</div>
   </div>
   <div class="header-actions">
+    <button class="h-pill lang-btn" id="langBtn" onclick="toggleLanguage()" title="Language Lock">HI / EN</button>
     <button class="h-pill" onclick="changeFont(-1)" title="Chhota font">A-</button>
     <button class="h-pill" onclick="changeFont(1)" title="Bada font">A+</button>
-    <button class="h-pill" onclick="toggleEvening()" id="themeBtn" title="Evening Mode">🌙</button>
-    <button class="h-pill" onclick="openModal('audioModal')">📖 Sahitya</button>
+    <button class="h-pill" onclick="toggleEvening()" id="themeBtn" title="Evening Eye-Care">🌙</button>
+    <button class="h-pill" onclick="openModal('audioModal')">📖</button>
     <button class="h-pill" onclick="openHistory()">History</button>
-    <button class="h-pill issue-btn" onclick="openModal('issueModal')">⚠️ Dikkat</button>
-    <button class="h-pill install-btn" id="installBtn" onclick="triggerInstall()" style="display:none;">⬇ Install App</button>
+    <button class="h-pill issue-btn" onclick="openModal('issueModal')">⚠️</button>
+    <button class="h-pill install-btn" id="installBtn" onclick="triggerInstall()" style="display:none;">⬇ Install</button>
   </div>
 </header>
 
@@ -346,13 +358,13 @@
     <button onclick="syncPendingQueue()">Sync Now</button>
   </div>
 
-  <!-- Point 6: Dainik Shanti Sandesh Banner with Bottom-Right Thumb Toggle -->
+  <!-- Point 6: Shanti Sandesh Banner with Bottom-Right Thumb Toggle -->
   <div id="shantiCard" class="shanti-card">
     <div class="shanti-collapsed-bar">✦ Dainik Shanti Sandesh</div>
     <div class="shanti-inner">
       <div class="shanti-text">
-        <span class="shanti-tag">Dainik Shanti Sandesh</span>
-        <div id="shantiMsg" class="shanti-msg">मौन और प्रार्थना से हृदय में शांति का उदय होता है।</div>
+        <span class="shanti-tag" id="shantiTag">Dainik Shanti Sandesh</span>
+        <div id="shantiMsg" class="shanti-msg">हृदय का खुलापन प्रेम और शांति का जन्म देता है।</div>
         <div id="shantiAuthor" class="shanti-author">— सहज मार्ग विचार</div>
       </div>
       <img id="shantiImg" class="shanti-img" src="./assets/banner_1.svg" alt="Shanti Sandesh">
@@ -363,9 +375,9 @@
 
   <!-- ================= TAB 1: ATTENDANCE (CENTER) ================= -->
   <section id="pane-attendance" class="pane active">
-    <!-- Preceptor Card with Photo (Point 12) -->
+    <!-- Preceptor Card with Circular Photo & Bilingual Name -->
     <div class="card">
-      <span class="lbl">Preceptor (मार्गदर्शक)</span>
+      <span class="lbl" id="lblPreceptor">Preceptor (मार्गदर्शक)</span>
       <input type="hidden" id="preceptorVal">
       <div class="picker-wrap" id="precWrap">
         <button type="button" class="picker-btn" onclick="togglePrecMenu()">
@@ -384,91 +396,78 @@
       </div>
     </div>
 
-    <!-- Gold Highlighted Date (Today) + Center + Session Type & Time (Point 4, 11, 14, 15) -->
+    <!-- Gold Highlighted Today Date + Center + Session Type & Time -->
     <div class="card gold-strip">
       <div class="grid-2">
         <div>
-          <span class="lbl">Date * (Today)</span>
+          <span class="lbl" id="lblDate">Date * (Today)</span>
           <div class="date-wrap" onclick="openCal('dateInput')">
             <input type="date" id="dateInput" class="inp" onchange="onDatePicked(this)">
           </div>
         </div>
         <div>
-          <span class="lbl">Center *</span>
+          <span class="lbl" id="lblCenter">Center *</span>
           <select id="centerSelect" onchange="onCenterChange()"></select>
         </div>
       </div>
       <div class="grid-2" style="margin-top:9px;">
         <div>
-          <span class="lbl">Session Type *</span>
-          <select id="sessionType" onchange="onSessionTypeChange()">
-            <option value="Sunday Satsang">Sunday Satsang</option>
-            <option value="Wednesday Satsang">Wednesday Satsang</option>
-            <option value="Follow Up Session">Follow Up Session</option>
-            <option value="One Day Meditation">One Day Meditation</option>
-            <option value="Two Days Meditation">Two Days Meditation</option>
-            <option value="Three Days Meditation">Three Days Meditation</option>
-            <option value="Home Gathering">Home Gathering</option>
-            <option value="School / College">School / College</option>
-            <option value="Others">Others</option>
-          </select>
+          <span class="lbl" id="lblSessionType">Session Type *</span>
+          <select id="sessionType" onchange="onSessionTypeChange()"></select>
         </div>
         <div>
-          <span class="lbl">Session Time *</span>
-          <select id="sessionTime">
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-          </select>
+          <span class="lbl" id="lblSessionTime">Session Time *</span>
+          <select id="sessionTime"></select>
         </div>
       </div>
     </div>
 
-    <!-- District / Tehsil / Village (Shown ONLY for sessions other than Sunday, Wednesday, Follow Up) -->
+    <!-- 7 Districts & 69 Tehsils + Village (Shown ONLY for sessions other than Sunday, Wednesday, Follow Up) -->
     <div id="locationCard" class="card" style="display:none;">
       <div class="grid-3">
         <div>
-          <span class="lbl">District (ज़िला)</span>
-          <input type="text" id="districtInput" class="inp" list="rajDistricts" placeholder="District">
-          <datalist id="rajDistricts">
-            <option value="Dausa"><option value="Alwar"><option value="Bharatpur">
-            <option value="Karauli"><option value="Deeg"><option value="Khairthal-Tijara"><option value="Kotputli-Behror">
-          </datalist>
+          <span class="lbl" id="lblDist">District (ज़िला)</span>
+          <select id="districtSelect" onchange="onDistrictChange()"></select>
         </div>
         <div>
-          <span class="lbl">Tehsil (तहसील)</span>
-          <input type="text" id="tehsilInput" class="inp" placeholder="Tehsil">
+          <span class="lbl" id="lblTehsil">Tehsil (तहसील)</span>
+          <select id="tehsilSelect" onchange="onTehsilChange()"></select>
         </div>
         <div>
-          <span class="lbl">Village (गाँव)</span>
-          <input type="text" id="villageInput" class="inp" placeholder="Village">
+          <span class="lbl" id="lblVillage">Village (गाँव)</span>
+          <input type="text" id="villageInput" class="inp" placeholder="Village / गाँव">
         </div>
       </div>
     </div>
 
-    <!-- Meditation Place + Live Contains Search + Photo Card AFTER Selection (Point 15, 16, 17) -->
+    <!-- Meditation Place (Point 15, 16, 17, 19) -->
     <div class="card">
       <span class="lbl" id="placeLabel">Meditation Place (ध्यान स्थल) *</span>
       <div class="sugg-wrap" id="placeSuggWrap">
         <input type="text" id="placeInput" class="inp" autocomplete="off"
-               placeholder="Naam ka koi bhi akshar likhein ya chunein..."
+               placeholder="Naam ka koi bhi akshar likhein (Hindi ya English)..."
                onfocus="renderPlaceSuggestions()" oninput="onPlaceTyping()">
         <div id="placeSuggList" class="sugg-list"></div>
       </div>
-      <!-- Point 17: Photo card appears ONLY after place is selected/entered -->
+      <!-- Point 19 Auto-Translation Helper for New Place (Hindi <-> English) -->
+      <div id="placeTrBox" class="tr-box">
+        <div id="placeTrLabel" style="font-weight:800; color:var(--gold);">Auto English / Hindi:</div>
+        <input type="text" id="placeTrInput" class="inp" placeholder="Edit translation if needed...">
+      </div>
+      <!-- Point 17: Photo card appears ONLY after Meditation Place is selected/entered -->
       <div id="placePhotoCard">
         <img id="placePhotoImg" src="./assets/place_1.svg" alt="Meditation Place">
         <div class="place-meta">
           <span id="placePhotoName">-</span>
-          <span id="placeLastStats" style="color:var(--sage);">New / First Entry</span>
+          <span id="placeLastStats" style="color:var(--sage);">Selected Place</span>
         </div>
       </div>
     </div>
 
-    <!-- Point 8 & 9: Coordinator (non-Sun/Wed) + Volunteer (All) with Unified Name/ID Search & 3-Digit Mobile -->
+    <!-- Point 8 & 9: Unified Coordinator (non-Sun/Wed) + Volunteer (All) -->
     <div class="card">
       <div id="coordSection" style="display:none; margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
-        <span class="lbl">Coordinator (समन्वयक — Naam ya ID likhein)</span>
+        <span class="lbl" id="lblCoord">Coordinator (समन्वयक — Naam ya ID likhein)</span>
         <div class="sugg-wrap" id="coordSuggWrap">
           <input type="text" id="coordInput" class="inp" autocomplete="off"
                  placeholder="Coordinator Naam ya poori ID likhein..."
@@ -486,7 +485,7 @@
       </div>
 
       <div>
-        <span class="lbl">Volunteer (स्वयंसेवक — Naam ya ID likhein)</span>
+        <span class="lbl" id="lblVol">Volunteer (स्वयंसेवक — Naam ya ID likhein)</span>
         <div class="sugg-wrap" id="volSuggWrap">
           <input type="text" id="volInput" class="inp" autocomplete="off"
                  placeholder="Volunteer Naam ya poori ID likhein..."
@@ -504,18 +503,18 @@
       </div>
     </div>
 
-    <!-- Multi-Day Participants + Total Participants Counter -->
+    <!-- Roman I / II / III Day + Total Participants Counter -->
     <div class="card">
       <div id="multiDayWrap" style="display:none; margin-bottom:10px;">
-        <span class="lbl">Day-wise Participants</span>
+        <span class="lbl">Day-wise Participants (I / II / III Day)</span>
         <div class="grid-3">
-          <input type="number" id="day1" class="inp" min="0" placeholder="1st Day" oninput="syncMultiDayTotal()">
-          <input type="number" id="day2" class="inp" min="0" placeholder="2nd Day" oninput="syncMultiDayTotal()">
-          <input type="number" id="day3" class="inp" min="0" placeholder="3rd Day" oninput="syncMultiDayTotal()">
+          <input type="number" id="day1" class="inp" min="0" placeholder="I Day" oninput="syncMultiDayTotal()">
+          <input type="number" id="day2" class="inp" min="0" placeholder="II Day" oninput="syncMultiDayTotal()">
+          <input type="number" id="day3" class="inp" min="0" placeholder="III Day" oninput="syncMultiDayTotal()">
         </div>
       </div>
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span class="lbl" style="margin:0;">Total Participants (कुल उपस्थिति) *</span>
+        <span class="lbl" id="lblTotal" style="margin:0;">Total Participants (कुल उपस्थिति) *</span>
         <span id="selectedAbhBadge" class="mob-badge">0 Abhyasi</span>
       </div>
       <input type="number" id="totalParticipants" class="inp" min="0" max="4999" value="0" style="margin-top:6px; font-size:1.15em; text-align:center;">
@@ -528,29 +527,37 @@
       </div>
     </div>
 
-    <!-- Abhyasi Attendance List with Circular Photos + Add New (Point 10 Conditional Mobile) -->
+    <!-- Abhyasi Attendance List + Point 10 Conditional Mobile + Point 19 Auto-Translate -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span class="lbl" style="margin:0;">Abhyasi Attendance (अभ्यासी उपस्थिति)</span>
+        <span class="lbl" id="lblAbh" style="margin:0;">Abhyasi Attendance (अभ्यासी उपस्थिति)</span>
         <button type="button" class="btn-sm" onclick="toggleAddNewBox()">+ Add New</button>
       </div>
 
-      <!-- Point 10: Add New Abhyasi (Mobile box opens ONLY when user types name) -->
       <div id="addNewBox" style="display:none; background:var(--soft); padding:10px; border-radius:12px; margin-bottom:10px;">
         <div style="display:flex; gap:7px;">
-          <input type="text" id="newAbhName" class="inp" placeholder="Naye abhyasi ka naam likhein..." oninput="onNewAbhTyping()">
+          <input type="text" id="newAbhName" class="inp" placeholder="Naya naam (English ya Hindi mein)..." oninput="onNewAbhTyping()">
           <button type="button" class="btn-sm" onclick="addNewAbhyasi()" style="background:var(--sage); color:#fff; border-color:var(--sage);">Add</button>
         </div>
-        <div id="newAbhMobWrap" style="display:none; margin-top:7px;">
-          <input type="tel" id="newAbhMob" class="inp" maxlength="10" placeholder="Mobile Number (10 digits, optional)">
+        <!-- Duplicate match hint while typing in Add New -->
+        <div id="newAbhDupHint" style="display:none; margin-top:6px; font-size:0.8em; color:var(--sage); font-weight:700;"></div>
+        <!-- Point 19: Editable auto-transliteration box -->
+        <div id="newAbhTrBox" class="tr-box">
+          <div id="newAbhTrLbl" style="font-weight:800; color:var(--gold);">Auto Hindi / English (sahi karein agar zaroori ho):</div>
+          <input type="text" id="newAbhTrInput" class="inp" placeholder="Translated name...">
+        </div>
+        <!-- Point 10: Conditional Mobile + optional ID (ONLY shown when typing name) -->
+        <div id="newAbhMobWrap" style="display:none; margin-top:7px;" class="grid-2">
+          <input type="tel" id="newAbhMob" class="inp" maxlength="10" placeholder="Mobile (10 digits, opt)">
+          <input type="text" id="newAbhId" class="inp" placeholder="Abhyasi ID (optional)">
         </div>
         <div id="newAbhChips" class="chips"></div>
       </div>
 
-      <!-- Search Abhyasi (NO mobile search as per Base rule) -->
+      <!-- Search Abhyasi (Name / Hindi Name / ID — NEVER mobile) -->
       <input type="text" id="abhSearch" class="inp" style="margin-bottom:9px;"
              placeholder="Naam ya ID se search karein..." oninput="renderAbhyasiList()">
-      <div id="abhyasiList" style="max-height:320px; overflow-y:auto;"></div>
+      <div id="abhyasiList" class="list-scroll"></div>
     </div>
 
     <!-- Event Photos (Max 5) -->
@@ -560,7 +567,10 @@
       <div id="photoPreviewRow" class="chips"></div>
     </div>
 
-    <button type="button" class="btn-save" onclick="submitAttendance()">Save Attendance ✓</button>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn-save" style="flex:1;" onclick="submitAttendance()">Save Attendance ✓</button>
+      <button type="button" class="btn-sm" onclick="downloadReminderICS()" title="3-Month Reminder" style="margin-top:6px;">🔔</button>
+    </div>
   </section>
 
   <!-- ================= TAB 2: DUE SITTINGS (LEFT) ================= -->
@@ -598,6 +608,10 @@
         <button class="btn-sm" onclick="resetTimer()">↻ Reset</button>
       </div>
     </div>
+    <div class="sub-tabs">
+      <button class="sub-tab active" id="sitSubAll" onclick="setSitView('all')">🧘 All Abhyasis</button>
+      <button class="sub-tab" id="sitSubFb" onclick="setSitView('fb')">🔁 Follow Back (<span id="fbCount">0</span>)</button>
+    </div>
     <div class="card">
       <div class="grid-2" style="margin-bottom:8px;">
         <div>
@@ -612,7 +626,7 @@
         </div>
       </div>
       <input type="text" id="sitSearch" class="inp" style="margin-bottom:8px;" placeholder="Abhyasi naam ya ID search karein..." oninput="renderSittingList()">
-      <div id="sittingList" style="max-height:310px; overflow-y:auto;"></div>
+      <div id="sittingList" class="list-scroll"></div>
       <button type="button" class="btn-save" onclick="submitSittings()">Save Sittings ✓</button>
     </div>
   </section>
@@ -631,7 +645,7 @@
   </button>
 </nav>
 
-<!-- Audio & Sahitya Modal (Point 1: Online Stream Only, Never IndexedDB) -->
+<!-- Audio & Sahitya Modal (Point 1: Strictly Online Stream) -->
 <div id="audioModal" class="modal-bg">
   <div class="modal">
     <button class="close-x" onclick="closeModal('audioModal')">×</button>
@@ -640,7 +654,7 @@
   </div>
 </div>
 
-<!-- History Modal (Last 20) -->
+<!-- History Modal (Last 20 — Point 19: English-Only WhatsApp, Separate XLSX & PDF) -->
 <div id="historyModal" class="modal-bg">
   <div class="modal">
     <button class="close-x" onclick="closeModal('historyModal')">×</button>
@@ -649,16 +663,20 @@
   </div>
 </div>
 
-<!-- Thank You Modal -->
+<!-- Thank You Modal (Point 19: English-Only WhatsApp + Separate XLSX & PDF Buttons) -->
 <div id="thanksModal" class="modal-bg">
   <div class="modal" style="text-align:center;">
     <button class="close-x" onclick="closeModal('thanksModal')">×</button>
-    <img src="./assets/lotus_icon.svg" style="width:54px; height:54px; margin-bottom:6px;">
+    <img src="./assets/logo.png" onerror="this.src='./assets/lotus_icon.svg'" style="width:62px; height:62px; border-radius:50%; border:2px solid var(--gold); margin-bottom:6px;">
     <h3 style="margin:0 0 6px; color:var(--sage);">Dhanyawad!</h3>
-    <div id="thanksBody" style="font-size:0.92em; margin-bottom:12px; text-align:left; background:var(--soft); padding:10px; border-radius:10px;"></div>
-    <div class="grid-2">
-      <button class="btn-save" style="margin:0; background:#1E9E4E;" onclick="shareEntry(lastSavedEntry)">WhatsApp Share</button>
-      <button class="btn-save" style="margin:0; background:var(--navy);" onclick="downloadCsv(lastSavedEntry)">Download CSV</button>
+    <div id="thanksBody" style="font-size:0.9em; margin-bottom:12px; text-align:left; background:var(--soft); padding:10px; border-radius:10px;"></div>
+    <div style="display:grid; grid-template-columns:1fr; gap:8px;">
+      <button class="btn-wa" onclick="shareEntry(lastSavedEntry)">💬 WhatsApp Share (English)</button>
+      <div class="grid-2">
+        <button class="btn-xlsx" onclick="downloadXlsx(lastSavedEntry)">📊 Download XLSX</button>
+        <button class="btn-pdf" onclick="downloadPdf(lastSavedEntry)">📄 Download PDF</button>
+      </div>
+      <button id="thanksZipBtn" class="btn-sm" style="display:none;" onclick="downloadPhotosZip(lastSavedEntry)">📦 Download Photos ZIP</button>
     </div>
   </div>
 </div>
@@ -685,7 +703,178 @@
 
 <script>
 // ============================================================
-// SAMPLE FALLBACK DATA (Instant first-load look before Sheet sync)
+// 7 DISTRICTS & 69 TEHSILS (100% OFFLINE PRELOADED)
+// ============================================================
+const DISTRICT_TEHSILS = {
+  "Dausa": ["Bahrawanda","Baijupara","Bandikui","Baswa","Bhandarej","Dausa","Kundal","Lalsot","Lawan","Mahwa","Mandawar","Nangal Rajawatan","Nirjharna","Paparda","Rahuwas","Ramgarh Pachwara","Sainthal","Sikrai"],
+  "Alwar": ["Alwar","Govindgarh","Kathumar","Laxmangarh","Malakhera","Naugawan","Pratapgarh","Rajgarh","Ramgarh","Reni","Tehla","Thanagazi"],
+  "Karauli": ["Karauli","Hindaun","Mandrail","Masalpur","Nadoti","Sapotra","Todabhim"],
+  "Bharatpur": ["Bayana","Bharatpur","Bhusawar","Nadbai","Rudawal","Rupbas","Uchchain","Weir"],
+  "Kotputli-Behror": ["Bansur","Behror","Kotputli","Mandhan","Narayanpur","Neemrana","Paota","Viratnagar"],
+  "Deeg": ["Deeg","Janoothar","Jurhara","Kaman","Kumher","Nagar","Pahari","Rarah","Sikri"],
+  "Khairthal-Tijara": ["Harsoli","Khairthal","Kishangarhbas","Kotkasim","Mundawar","Tapukara","Tijara"]
+};
+
+const SESSION_TYPES_BILINGUAL = [
+  { en:"Sunday Satsang", hi:"रविवार सत्संग" },
+  { en:"Wednesday Satsang", hi:"बुधवार सत्संग" },
+  { en:"Follow Up Session", hi:"फ़ॉलो अप सत्र" },
+  { en:"One Day Meditation", hi:"एक दिवसीय ध्यान" },
+  { en:"Two Days Meditation", hi:"दो दिवसीय ध्यान" },
+  { en:"Three Days Meditation", hi:"तीन दिवसीय ध्यान" },
+  { en:"Home Gathering", hi:"गृह सत्संग" },
+  { en:"School / College", hi:"स्कूल / कॉलेज" },
+  { en:"Others", hi:"अन्य" }
+];
+const SESSION_TIMES_BILINGUAL = [
+  { en:"Morning", hi:"प्रातः" },
+  { en:"Afternoon", hi:"दोपहर" },
+  { en:"Evening", hi:"संध्या" }
+];
+
+// Point 19: Smart Offline English <-> Hindi Dictionary & Phonetic Transliterator
+const WORD_EN_HI = {
+  "dausa":"दौसा","bandikui":"बांदीकुई","mahwa":"महवा","lalsot":"लालसोट","alwar":"अलवर",
+  "rajgarh":"राजगढ़","karauli":"करौली","hindaun":"हिंडौन","bharatpur":"भरतपुर","kotputli":"कोटपूतली",
+  "behror":"बहरोड़","peelwa":"पीलवा","deeg":"डीग","khairthal":"खैरथल","tijara":"तिजारा",
+  "govt":"राजकीय","government":"राजकीय","senior":"उच्च","secondary":"माध्यमिक","school":"विद्यालय",
+  "college":"महाविद्यालय","pg":"पी.जी.","public":"पब्लिक","academy":"अकादमी","ashram":"आश्रम",
+  "main":"मुख्य","center":"केंद्र","kendra":"केंद्र","hall":"हॉल","bhawan":"भवन","shanti":"शांति",
+  "ram":"राम","sharma":"शर्मा","verma":"वर्मा","meena":"मीणा","gupta":"गुप्ता","jain":"जैन",
+  "saini":"सैनी","yadav":"यादव","singh":"सिंह","devi":"देवी","kumar":"कुमार","kumari":"कुमारी",
+  "lal":"लाल","prasad":"प्रसाद","chand":"चंद","rajesh":"राजेश","ashok":"अशोक","sunita":"सुनीता",
+  "mohan":"मोहन","anil":"अनिल","rekha":"रेखा","suresh":"सुरेश","kamla":"कमला","devendra":"देवेंद्र",
+  "omprakash":"ओमप्रकाश","mahesh":"महेश","satish":"सतीश","prem":"प्रेम","prakash":"प्रकाश",
+  "girraj":"गिर्राज","kailash":"कैलाश","gurjar":"गुर्जर","agarwal":"अग्रवाल","joshi":"जोशी",
+  "khandelwal":"खंडेलवाल","pooja":"पूजा","mukesh":"मुकेश","ganga":"गंगा","rameshwar":"रामेश्वर",
+  "kavita":"कविता","vikram":"विक्रम","deepak":"दीपक","harishankar":"हरिशंकर","savitri":"सावित्री",
+  "dinesh":"दिनेश","sanjay":"संजय","geeta":"गीता","vidya":"विद्या","mandir":"मंदिर","adarsh":"आदर्श"
+};
+const WORD_HI_EN = {};
+Object.keys(WORD_EN_HI).forEach(k => { WORD_HI_EN[WORD_EN_HI[k]] = k.charAt(0).toUpperCase() + k.slice(1); });
+
+function isDevanagari(str) { return /[\u0900-\u097F]/.test(str || ""); }
+
+function enToHiWord(w) {
+  const low = w.toLowerCase().replace(/[^a-z.]/g, "");
+  if (!low) return w;
+  if (WORD_EN_HI[low]) return WORD_EN_HI[low];
+  // Phonetic fallback for Indian names
+  const cons = {
+    "kh":"ख","gh":"घ","chh":"छ","ch":"च","jh":"झ","th":"थ","dh":"ध","ph":"फ","bh":"भ","sh":"श","ksh":"क्ष","gy":"ज्ञ","tr":"त्र",
+    "k":"क","g":"ग","j":"ज","t":"त","d":"द","n":"न","p":"प","f":"फ","b":"ब","m":"म","y":"य","r":"र","l":"ल","v":"व","w":"व","s":"स","h":"ह","z":"ज़","c":"क"
+  };
+  const matra = { "aa":"ा","ee":"ी","oo":"ू","ai":"ै","au":"ौ","a":"","i":"ि","u":"ु","e":"े","o":"ो" };
+  const initV = { "aa":"आ","ee":"ई","oo":"ऊ","ai":"ऐ","au":"औ","a":"अ","i":"इ","u":"उ","e":"ए","o":"ओ" };
+  let out = "", i = 0;
+  while (i < low.length) {
+    let matched = false;
+    // Initial vowel
+    if (i === 0) {
+      for (const v of ["aa","ee","oo","ai","au","a","i","u","e","o"]) {
+        if (low.startsWith(v, i)) { out += initV[v]; i += v.length; matched = true; break; }
+      }
+      if (matched) continue;
+    }
+    // Consonant clusters
+    for (const c of ["chh","ksh","kh","gh","ch","jh","th","dh","ph","bh","sh","gy","tr","k","g","j","t","d","n","p","f","b","m","y","r","l","v","w","s","h","z","c"]) {
+      if (low.startsWith(c, i)) {
+        out += cons[c]; i += c.length; matched = true;
+        // Following vowel matra
+        let vFound = false;
+        for (const v of ["aa","ee","oo","ai","au","a","i","u","e","o"]) {
+          if (low.startsWith(v, i)) { out += matra[v]; i += v.length; vFound = true; break; }
+        }
+        if (!vFound && i < low.length && /[bcdfghjklmnpqrstvwxyz]/.test(low[i])) {
+          // keep clean readable Devanagari without broken halants for names
+        }
+        break;
+      }
+    }
+    if (!matched) {
+      for (const v of ["aa","ee","oo","ai","au","a","i","u","e","o"]) {
+        if (low.startsWith(v, i)) { out += initV[v]; i += v.length; matched = true; break; }
+      }
+      if (!matched) { out += low[i]; i++; }
+    }
+  }
+  return out || w;
+}
+
+function hiToEnWord(w) {
+  if (WORD_HI_EN[w]) return WORD_HI_EN[w];
+  const map = {
+    "अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au",
+    "क":"k","ख":"kh","ग":"g","घ":"gh","च":"ch","छ":"chh","ज":"j","झ":"jh","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n",
+    "त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","व":"v",
+    "श":"sh","ष":"sh","स":"s","ह":"h","क्ष":"ksh","त्र":"tr","ज्ञ":"gy",
+    "ा":"a","ि":"i","ी":"i","ु":"u","ू":"u","े":"e","ै":"ai","ो":"o","ौ":"au","ं":"n","ँ":"n","्":""
+  };
+  let out = "";
+  const chars = Array.from(w);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const next = chars[i + 1] || "";
+    const val = map[ch];
+    if (val !== undefined) {
+      out += val;
+      // Add implicit 'a' after consonant if not followed by matra/halant or end of word
+      const isCons = /[\u0915-\u0939]/.test(ch);
+      const nextIsSign = /[\u093E-\u094D\u0901-\u0903]/.test(next);
+      if (isCons && !nextIsSign && i < chars.length - 1) out += "a";
+    } else {
+      out += ch;
+    }
+  }
+  return out ? (out.charAt(0).toUpperCase() + out.slice(1)) : w;
+}
+
+function autoEnToHi(str) {
+  return String(str || "").trim().split(/\s+/).map(enToHiWord).join(" ");
+}
+function autoHiToEn(str) {
+  return String(str || "").trim().split(/\s+/).map(hiToEnWord).join(" ");
+}
+
+// ============================================================
+// POINT 18: PERMANENT STORAGE IN BOTH localStorage AND IndexedDB
+// ============================================================
+const PREF_DB = "med_v42_db";
+function openPrefDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(PREF_DB, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains("prefs")) db.createObjectStore("prefs", { keyPath: "k" });
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function saveLockedPref(key, val) {
+  localStorage.setItem("med_lock_" + key, String(val));
+  try {
+    const db = await openPrefDB();
+    const tx = db.transaction("prefs", "readwrite");
+    tx.objectStore("prefs").put({ k: key, v: String(val) });
+  } catch(e){}
+}
+async function loadLockedPref(key, fallback) {
+  const ls = localStorage.getItem("med_lock_" + key);
+  if (ls !== null && ls !== "") return ls;
+  try {
+    const db = await openPrefDB();
+    return await new Promise(res => {
+      const tx = db.transaction("prefs", "readonly");
+      const r = tx.objectStore("prefs").get(key);
+      r.onsuccess = () => res(r.result ? r.result.v : fallback);
+      r.onerror = () => res(fallback);
+    });
+  } catch(e) { return fallback; }
+}
+
+// ============================================================
+// DEFAULT POOLS & FALLBACK SAMPLE DATA
 // ============================================================
 const DEFAULT_POOLS = {
   Preceptor: ["./assets/preceptor_1.svg","./assets/preceptor_2.svg","./assets/preceptor_3.svg","./assets/preceptor_4.svg"],
@@ -695,53 +884,83 @@ const DEFAULT_POOLS = {
 
 let appData = {
   preceptors: [
-    { id:"PR101", name:"Ashok Kumar Sharma", nameHi:"अशोक कुमार शर्मा", center:"Dausa", centers:["Dausa"], mobile:"9414011101", photo:"" },
-    { id:"PR102", name:"Kamlesh Jain", nameHi:"कमलेश जैन", center:"Bandikui", centers:["Bandikui"], mobile:"9414011102", photo:"" },
-    { id:"PR103", name:"Devendra Singh", nameHi:"देवेंद्र सिंह", center:"Mahwa", centers:["Mahwa"], mobile:"9414011103", photo:"" },
-    { id:"PR104", name:"Omprakash Saini", nameHi:"ओमप्रकाश सैनी", center:"Dausa", centers:["Dausa"], mobile:"9414011104", photo:"" }
+    { id:"PR101", name:"Rajesh Kumar Sharma", nameHi:"राजेश कुमार शर्मा", center:"Dausa", centers:["Dausa","Bandikui"], mobile:"9414011101", photo:"" },
+    { id:"PR102", name:"Ashok Kumar Jain", nameHi:"अशोक कुमार जैन", center:"Bandikui", centers:["Bandikui"], mobile:"9414011102", photo:"" },
+    { id:"PR103", name:"Devendra Singh Meena", nameHi:"देवेंद्र सिंह मीणा", center:"Mahwa", centers:["Mahwa"], mobile:"9414011103", photo:"" },
+    { id:"PR104", name:"Omprakash Saini", nameHi:"ओमप्रकाश सैनी", center:"Alwar", centers:["Alwar","Khairthal"], mobile:"9414011104", photo:"" },
+    { id:"PR105", name:"Mahesh Chand Gupta", nameHi:"महेश चंद गुप्ता", center:"Rajgarh", centers:["Rajgarh"], mobile:"9414011105", photo:"" },
+    { id:"PR106", name:"Kamlesh Sharma", nameHi:"कमलेश शर्मा", center:"Karauli", centers:["Karauli"], mobile:"9414011106", photo:"" },
+    { id:"PR107", name:"Satish Kumar Agarwal", nameHi:"सतीश कुमार अग्रवाल", center:"Bharatpur", centers:["Bharatpur"], mobile:"9414011107", photo:"" },
+    { id:"PR108", name:"Prem Prakash Yadav", nameHi:"प्रेम प्रकाश यादव", center:"Kotputli", centers:["Kotputli","Peelwa"], mobile:"9414011108", photo:"" },
+    { id:"PR109", name:"Girraj Prasad Sharma", nameHi:"गिर्राज प्रसाद शर्मा", center:"Deeg", centers:["Deeg"], mobile:"9414011109", photo:"" },
+    { id:"PR110", name:"Kailash Chand Saini", nameHi:"कैलाश चंद सैनी", center:"Khairthal", centers:["Khairthal"], mobile:"9414011110", photo:"" }
   ],
   centers: [
-    { name:"Dausa", code:"DS-01", district:"Dausa", tehsil:"Dausa", photo:"" },
-    { name:"Bandikui", code:"BK-02", district:"Dausa", tehsil:"Bandikui", photo:"" },
-    { name:"Mahwa", code:"MH-03", district:"Dausa", tehsil:"Mahwa", photo:"" },
-    { name:"Rajgarh", code:"RJ-04", district:"Alwar", tehsil:"Rajgarh", photo:"" }
+    { name:"Dausa", nameHi:"दौसा", code:"DS-01", district:"Dausa", tehsil:"Dausa" },
+    { name:"Bandikui", nameHi:"बांदीकुई", code:"BK-02", district:"Dausa", tehsil:"Bandikui" },
+    { name:"Mahwa", nameHi:"महवा", code:"MH-03", district:"Dausa", tehsil:"Mahwa" },
+    { name:"Lalsot", nameHi:"लालसोट", code:"LS-04", district:"Dausa", tehsil:"Lalsot" },
+    { name:"Alwar", nameHi:"अलवर", code:"AL-05", district:"Alwar", tehsil:"Alwar" },
+    { name:"Rajgarh", nameHi:"राजगढ़", code:"RJ-06", district:"Alwar", tehsil:"Rajgarh" },
+    { name:"Karauli", nameHi:"करौली", code:"KR-07", district:"Karauli", tehsil:"Karauli" },
+    { name:"Hindaun", nameHi:"हिंडौन", code:"HD-08", district:"Karauli", tehsil:"Hindaun" },
+    { name:"Bharatpur", nameHi:"भरतपुर", code:"BP-09", district:"Bharatpur", tehsil:"Bharatpur" },
+    { name:"Kotputli", nameHi:"कोटपूतली", code:"KP-10", district:"Kotputli-Behror", tehsil:"Kotputli" },
+    { name:"Peelwa", nameHi:"पीलवा", code:"PW-11", district:"Kotputli-Behror", tehsil:"Behror" },
+    { name:"Deeg", nameHi:"डीग", code:"DG-12", district:"Deeg", tehsil:"Deeg" },
+    { name:"Khairthal", nameHi:"खैरथल", code:"KT-13", district:"Khairthal-Tijara", tehsil:"Khairthal" }
   ],
   places: [
-    { center:"Dausa", name:"Dausa Main Ashram", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], photo:"" },
-    { center:"Dausa", name:"Govt. Senior Secondary School, Somnath Nagar", sessionTypes:["School / College","Follow Up Session"], photo:"" },
-    { center:"Dausa", name:"P.G. College Dausa", sessionTypes:["School / College","Follow Up Session"], photo:"" },
-    { center:"Bandikui", name:"Railway Colony Center", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], photo:"" },
-    { center:"Mahwa", name:"Jaipur Road Ashram", sessionTypes:["Sunday Satsang","Follow Up Session","One Day Meditation"], photo:"" }
+    { center:"Dausa", district:"Dausa", tehsil:"Dausa", name:"Dausa Main Ashram", nameHi:"दौसा मुख्य आश्रम", institutionType:"Center", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], sessions4m:8, lastMonthSessions:3, priority:1, photo:"" },
+    { center:"Dausa", district:"Dausa", tehsil:"Dausa", name:"Govt Senior Secondary School Dausa", nameHi:"राजकीय उच्च माध्यमिक विद्यालय दौसा", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:8, lastMonthSessions:3, lastDate:"27-12-2026", lastTotal:95, priority:1, photo:"" },
+    { center:"Dausa", district:"Dausa", tehsil:"Dausa", name:"Pt. Naval Kishore Sharma Govt PG College Dausa", nameHi:"पं. नवल किशोर शर्मा राजकीय पी.जी. कॉलेज दौसा", institutionType:"College", sessionTypes:["School / College","Follow Up Session","One Day Meditation"], sessions4m:3, lastMonthSessions:1, lastDate:"28-12-2026", lastTotal:110, priority:1, photo:"" },
+    { center:"Bandikui", district:"Dausa", tehsil:"Bandikui", name:"Railway Colony Center", nameHi:"रेलवे कॉलोनी केंद्र", institutionType:"Center", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], sessions4m:5, lastMonthSessions:2, priority:1, photo:"" },
+    { center:"Bandikui", district:"Dausa", tehsil:"Bandikui", name:"Rajesh Pilot Govt PG College Bandikui", nameHi:"राजेश पायलट राजकीय पी.जी. कॉलेज बांदीकुई", institutionType:"College", sessionTypes:["School / College","Follow Up Session"], sessions4m:2, lastMonthSessions:0, lastDate:"15-11-2026", lastTotal:82, priority:2, photo:"" },
+    { center:"Alwar", district:"Alwar", tehsil:"Alwar", name:"Govt Senior Secondary School Alwar", nameHi:"राजकीय उच्च माध्यमिक विद्यालय अलवर", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:6, lastMonthSessions:2, lastDate:"27-12-2026", lastTotal:88, priority:1, photo:"" },
+    { center:"Karauli", district:"Karauli", tehsil:"Karauli", name:"Govt PG College Karauli", nameHi:"राजकीय पी.जी. कॉलेज करौली", institutionType:"College", sessionTypes:["School / College","Follow Up Session"], sessions4m:3, lastMonthSessions:1, lastDate:"20-09-2026", lastTotal:92, priority:1, photo:"" },
+    { center:"Bharatpur", district:"Bharatpur", tehsil:"Bharatpur", name:"Govt Senior Secondary School Bharatpur", nameHi:"राजकीय उच्च माध्यमिक विद्यालय भरतपुर", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:5, lastMonthSessions:2, lastDate:"27-12-2026", lastTotal:90, priority:1, photo:"" },
+    { center:"Kotputli", district:"Kotputli-Behror", tehsil:"Kotputli", name:"Govt Senior Secondary School Kotputli", nameHi:"राजकीय उच्च माध्यमिक विद्यालय कोटपूतली", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:4, lastMonthSessions:1, lastDate:"27-12-2026", lastTotal:76, priority:1, photo:"" },
+    { center:"Deeg", district:"Deeg", tehsil:"Deeg", name:"Govt Senior Secondary School Deeg", nameHi:"राजकीय उच्च माध्यमिक विद्यालय डीग", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:3, lastMonthSessions:1, lastDate:"27-12-2026", lastTotal:58, priority:1, photo:"" },
+    { center:"Khairthal", district:"Khairthal-Tijara", tehsil:"Khairthal", name:"Govt Senior Secondary School Khairthal", nameHi:"राजकीय उच्च माध्यमिक विद्यालय खैरथल", institutionType:"School", sessionTypes:["School / College","Follow Up Session"], sessions4m:4, lastMonthSessions:2, lastDate:"27-12-2026", lastTotal:62, priority:1, photo:"" }
   ],
   abhyasis: [
-    { id:"IN100943", name:"Rajesh Sharma", nameHi:"राजेश शर्मा", center:"Dausa", mobile:"9829011001", keypad:false, photo:"" },
-    { id:"IN100944", name:"Sunita Verma", nameHi:"सुनीता वर्मा", center:"Dausa", mobile:"9829011002", keypad:false, photo:"" },
-    { id:"IN100945", name:"Mohan Lal Meena", nameHi:"मोहन लाल मीणा", center:"Dausa", mobile:"9829011003", keypad:true, photo:"" },
-    { id:"IN100946", name:"Rekha Devi", nameHi:"रेखा देवी", center:"Dausa", mobile:"9829011004", keypad:false, photo:"" },
-    { id:"IN100947", name:"Anil Kumar Gupta", nameHi:"अनिल कुमार गुप्ता", center:"Bandikui", mobile:"9829011005", keypad:false, photo:"" }
+    { id:"IN100901", name:"Ram Gopal Saini", nameHi:"राम गोपाल सैनी", center:"Dausa", mobile:"9829010001", keypad:false, photo:"" },
+    { id:"IN100902", name:"Sunita Verma", nameHi:"सुनीता वर्मा", center:"Dausa", mobile:"9829010002", keypad:false, photo:"" },
+    { id:"IN100903", name:"Mohan Lal Meena", nameHi:"मोहन लाल मीणा", center:"Dausa", mobile:"9829010003", keypad:true, photo:"" },
+    { id:"IN100904", name:"Anil Kumar Gupta", nameHi:"अनिल कुमार गुप्ता", center:"Dausa", mobile:"9829010004", keypad:false, photo:"" },
+    { id:"IN100905", name:"Rekha Devi Sharma", nameHi:"रेखा देवी शर्मा", center:"Dausa", mobile:"9829010005", keypad:false, photo:"" },
+    { id:"IN100908", name:"Rameshwar Prasad", nameHi:"रामेश्वर प्रसाद", center:"Bandikui", mobile:"9829010008", keypad:false, photo:"" },
+    { id:"IN100909", name:"Kavita Agarwal", nameHi:"कविता अग्रवाल", center:"Bandikui", mobile:"9829010009", keypad:false, photo:"" },
+    { id:"IN100913", name:"Harishankar Saini", nameHi:"हरिशंकर सैनी", center:"Alwar", mobile:"9829010013", keypad:false, photo:"" }
   ],
   shanti: [
-    { message:"मौन और प्रार्थना से हृदय में शांति का उदय होता है।", author:"सहज मार्ग विचार", image:"./assets/banner_1.svg" },
-    { message:"हृदय का खुलापन प्रेम और सरलता को जन्म देता है।", author:"सहज मार्ग विचार", image:"./assets/banner_2.svg" },
-    { message:"सरल सेवा और नियमित अभ्यास ही सच्ची प्रगति है।", author:"सहज मार्ग विचार", image:"./assets/banner_3.svg" },
-    { message:"प्रातःकाल का ध्यान पूरे दिन को शांत और उज्ज्वल बनाता है।", author:"सहज मार्ग विचार", image:"./assets/banner_4.svg" }
+    { title:"दैनिक शांति संदेश", message:"हृदय का खुलापन प्रेम और शांति का जन्म देता है।", author:"सहज मार्ग विचार", image:"./assets/banner_1.svg" },
+    { title:"प्रार्थना का महत्व", message:"सुबह और शाम का नियमित ध्यान मन को स्थिर और निर्मल बनाता है।", author:"सहज मार्ग विचार", image:"./assets/banner_2.svg" },
+    { title:"व्यक्तिगत सिटिंग", message:"नियमित व्यक्तिगत सिटिंग आध्यात्मिक प्रगति को सहज बनाती है।", author:"सहज मार्ग विचार", image:"./assets/banner_3.svg" },
+    { title:"सेवा और सादगी", message:"मौन और विनम्रता से की गई सेवा हृदय को गहराई देती है।", author:"सहज मार्ग विचार", image:"./assets/banner_4.svg" }
   ],
   literature: [
-    { type:"Audio", title:"सत्संग संदेश 1", category:"मुख्य संदेश", link:"audio1.mp3", message:"मन को शांत रखकर सुबह का ध्यान शुरू करें।" }
+    { type:"Audio", title:"प्रातःकालीन ध्यान संदेश (Morning Meditation Guide)", category:"मुख्य संदेश", link:"audio1.mp3", message:"मन को शांत रखकर सुबह का ध्यान प्रारंभ करें।" }
   ],
   settings: {},
   photoPools: { Preceptor:[], Abhyasi:[], Place:[] },
   lastByPlace: {},
+  abhyasiFreq: {},
   lastSittingByAbhyasi: {}
 };
 
-// State
+// App State
+let currentLang = "hi"; // 'hi' (Bilingual EN+HI) or 'en' (English Only)
+let currentFontSize = 16;
 let selectedAbhyasis = new Set();
 let sittingSelected = new Set();
+let followBackSet = new Set(JSON.parse(localStorage.getItem("med_followback_v42") || "[]"));
+let sitViewMode = "all";
 let newAbhyasiList = [];
 let eventPhotos = [];
 let coordObj = { name:"", id:"", mobile:"", matchedById:false };
 let volObj = { name:"", id:"", mobile:"", matchedById:false };
+let selectedPlaceEn = "";
 let shantiIdx = 0, shantiTimer = null;
 let duePage = 1;
 let lastSavedEntry = null;
@@ -750,7 +969,14 @@ let lastKnownDay = "";
 let userPickedDateManually = false;
 let timerSecs = 1800, timerInt = null;
 
-// Deterministic AI Pool Photo Picker (Point 12 & 13)
+// Bilingual Display Helper (Point 19)
+function bi(en, hi) {
+  const e = String(en || "").trim();
+  const h = String(hi || "").trim() || (e ? autoEnToHi(e) : "");
+  if (currentLang === "hi" && h && h !== e) return `${e} (${h})`;
+  return e;
+}
+
 function hashStr(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
@@ -760,11 +986,8 @@ function getPoolPhoto(category, name, customUrl) {
   if (customUrl && customUrl.trim()) return customUrl.trim();
   const extra = (appData.photoPools && appData.photoPools[category]) ? appData.photoPools[category] : [];
   const combined = [...DEFAULT_POOLS[category], ...extra];
-  const idx = hashStr(String(name || "default")) % combined.length;
-  return combined[idx];
+  return combined[hashStr(String(name || "default")) % combined.length];
 }
-
-// Device ID (Persistent)
 function getDeviceId() {
   let id = localStorage.getItem("med_device_id");
   if (!id) {
@@ -773,9 +996,7 @@ function getDeviceId() {
   }
   return id;
 }
-function getDeviceInfo() {
-  return (navigator.platform || "Device") + " | " + window.innerWidth + "x" + window.innerHeight;
-}
+function getDeviceInfo() { return (navigator.platform || "Device") + " | " + window.innerWidth + "x" + window.innerHeight; }
 function todayIso() {
   const d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -801,7 +1022,6 @@ function toast(msg) {
   window._tt = setTimeout(() => t.style.display = "none", 2800);
 }
 
-// API Helper
 async function apiCall(method, body) {
   const url = (window.APP_CONFIG && window.APP_CONFIG.PRIMARY_API_URL) || "";
   if (!url || url.indexOf("PASTE_") === 0) return null;
@@ -812,59 +1032,97 @@ async function apiCall(method, body) {
     }
     const r = await fetch(url, { method:"POST", body: JSON.stringify(body) });
     return await r.json();
-  } catch (e) {
-    return null;
-  }
+  } catch (e) { return null; }
 }
 
 // ============================================================
-// INIT, SERVICE WORKER, INSTALL BUTTON (Point 2 & 3), FONT
+// INIT + PERMANENT LANGUAGE & FONT LOCK (Point 18)
 // ============================================================
 window.addEventListener("load", async () => {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
-  }
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 
-  // Restore saved font size permanently
-  const savedFs = Number(localStorage.getItem("med_font_size") || 16);
-  document.documentElement.style.setProperty("--fs", savedFs + "px");
-  if (localStorage.getItem("med_evening") === "1") {
+  // Restore permanently locked Language, Font Size & Evening Mode from localStorage/IndexedDB
+  currentLang = await loadLockedPref("lang", "hi");
+  currentFontSize = Number(await loadLockedPref("fontSize", "16")) || 16;
+  const evMode = await loadLockedPref("evening", "0");
+  document.documentElement.style.setProperty("--fs", currentFontSize + "px");
+  if (evMode === "1") {
     document.body.classList.add("evening");
     document.getElementById("themeBtn").textContent = "☀️";
   }
+  updateLangButtonUI();
 
-  // Load cached master data
+  // Cached master data
   try {
-    const cached = localStorage.getItem("med_master_v41");
+    const cached = localStorage.getItem("med_master_v42");
     if (cached) appData = { ...appData, ...JSON.parse(cached) };
   } catch(e){}
 
-  // Point 11: Today Auto-Date + 3-month limits
+  populateDistricts();
+  populateSessionDropdowns();
   setupDateToday(true);
   applyMasterToUI();
   updateOnlineStatus();
   updateSyncBar();
   startShantiSlider();
 
-  // Check Install button visibility (Point 2)
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-  if (!isStandalone) {
-    document.getElementById("installBtn").style.display = "inline-flex";
-  }
+  if (!isStandalone) document.getElementById("installBtn").style.display = "inline-flex";
 
-  // Live fetch from Sheet
   if (navigator.onLine) {
     const res = await apiCall("GET");
     if (res && res.status === "OK") {
       appData = { ...appData, ...res };
-      localStorage.setItem("med_master_v41", JSON.stringify(appData));
+      localStorage.setItem("med_master_v42", JSON.stringify(appData));
       applyMasterToUI();
     }
     syncPendingQueue();
   }
 });
 
-// Point 2: Capture Install Prompt immediately
+// Permanent Language & Font Controls (Point 18)
+function updateLangButtonUI() {
+  document.getElementById("langBtn").textContent = (currentLang === "hi") ? "हिंदी+EN" : "EN Only";
+  document.getElementById("lblPreceptor").textContent = currentLang === "hi" ? "Preceptor (मार्गदर्शक)" : "Preceptor";
+  document.getElementById("lblDate").textContent = currentLang === "hi" ? "Date (तारीख़) * Today" : "Date * (Today)";
+  document.getElementById("lblCenter").textContent = currentLang === "hi" ? "Center (केंद्र) *" : "Center *";
+  document.getElementById("lblSessionType").textContent = currentLang === "hi" ? "Session Type (सत्र प्रकार) *" : "Session Type *";
+  document.getElementById("lblSessionTime").textContent = currentLang === "hi" ? "Session Time (समय) *" : "Session Time *";
+  document.getElementById("lblTotal").textContent = currentLang === "hi" ? "Total Participants (कुल उपस्थिति) *" : "Total Participants *";
+  document.getElementById("lblAbh").textContent = currentLang === "hi" ? "Abhyasi Attendance (अभ्यासी उपस्थिति)" : "Abhyasi Attendance";
+}
+async function toggleLanguage() {
+  currentLang = (currentLang === "hi") ? "en" : "hi";
+  await saveLockedPref("lang", currentLang);
+  updateLangButtonUI();
+  populateSessionDropdowns();
+  applyMasterToUI();
+  backupPreceptorPrefs();
+  toast(currentLang === "hi" ? "Hindi + English mode permanently locked!" : "English mode permanently locked!");
+}
+async function changeFont(delta) {
+  currentFontSize = Math.max(13, Math.min(22, currentFontSize + delta));
+  document.documentElement.style.setProperty("--fs", currentFontSize + "px");
+  await saveLockedPref("fontSize", currentFontSize);
+  backupPreceptorPrefs();
+}
+async function toggleEvening() {
+  const on = document.body.classList.toggle("evening");
+  document.getElementById("themeBtn").textContent = on ? "☀️" : "🌙";
+  await saveLockedPref("evening", on ? "1" : "0");
+  backupPreceptorPrefs();
+}
+function backupPreceptorPrefs() {
+  const pName = document.getElementById("preceptorVal")?.value || "";
+  if (pName && navigator.onLine) {
+    apiCall("POST", {
+      action: "savePreceptorPrefs",
+      payload: { preceptorName: pName, lang: currentLang, fontSize: currentFontSize, evening: document.body.classList.contains("evening") }
+    });
+  }
+}
+
+// Point 2 & 3: Install Prompt
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
@@ -882,11 +1140,11 @@ async function triggerInstall() {
     if (outcome === "accepted") document.getElementById("installBtn").style.display = "none";
     deferredPrompt = null;
   } else {
-    alert("Install karne ke liye browser menu (⋮ ya Share) mein jaakar 'Add to Home Screen / Install App' chunein. Uske baad URL bar bhi chhup jayega.");
+    alert("Install karne ke liye Chrome menu (⋮) ya Safari Share se 'Add to Home Screen / Install App' chunein. Install ke baad upar ka URL bar poori tarah chhup jayega.");
   }
 }
 
-// Point 11: Auto-update to Today if day changes while app is open
+// Point 11: Auto-update Date to Today when day changes
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) {
     const nowDay = todayIso();
@@ -896,6 +1154,18 @@ document.addEventListener("visibilitychange", () => {
     }
   }
 });
+
+function populateSessionDropdowns() {
+  const sSel = document.getElementById("sessionType");
+  const curS = sSel.value || "Sunday Satsang";
+  sSel.innerHTML = SESSION_TYPES_BILINGUAL.map(x => `<option value="${x.en}">${bi(x.en, x.hi)}</option>`).join("");
+  sSel.value = curS;
+
+  const tSel = document.getElementById("sessionTime");
+  const curT = tSel.value || "Morning";
+  tSel.innerHTML = SESSION_TIMES_BILINGUAL.map(x => `<option value="${x.en}">${bi(x.en, x.hi)}</option>`).join("");
+  tSel.value = curT;
+}
 
 function setupDateToday(forceToday) {
   const t = todayIso();
@@ -912,13 +1182,13 @@ function setupDateToday(forceToday) {
   applyDateRules(t);
 }
 
-// Point 4: Click anywhere opens calendar; picking date auto-closes immediately
+// Point 4: Calendar auto-close immediately on date tick
 function openCal(id) {
   const el = document.getElementById(id);
   if (el && typeof el.showPicker === "function") { try { el.showPicker(); } catch(e){} }
 }
 function onDatePicked(el) {
-  el.blur(); // Auto-close calendar immediately
+  el.blur();
   userPickedDateManually = (el.value !== todayIso());
   applyDateRules(el.value);
 }
@@ -932,70 +1202,71 @@ function applyDateRules(iso) {
   onSessionTypeChange();
 }
 
-// Point 14, 15, 16 + Location/Coordinator visibility
+// Point 14, 15, 16 + Location/Coordinator Visibility
 function onSessionTypeChange() {
   const sType = document.getElementById("sessionType").value;
-  // Point 14: Wednesday = Evening, sabhi baaki (Sunday, Follow Up, School/College, etc.) = Morning
+  // Point 14: Sunday = Morning, Wednesday = Evening, sabhi baaki = Morning default
   document.getElementById("sessionTime").value = (sType === "Wednesday Satsang") ? "Evening" : "Morning";
 
-  // District/Tehsil/Village shown ONLY for sessions other than Sunday, Wednesday, Follow Up
+  // District/Tehsil/Village shown ONLY when Session Type is NOT Sunday, Wednesday, or Follow Up
   const simpleTypes = ["Sunday Satsang", "Wednesday Satsang", "Follow Up Session"];
   document.getElementById("locationCard").style.display = simpleTypes.includes(sType) ? "none" : "block";
 
-  // Coordinator hidden on Sunday/Wednesday, shown on all others
-  const hideCoord = ["Sunday Satsang", "Wednesday Satsang"];
-  document.getElementById("coordSection").style.display = hideCoord.includes(sType) ? "none" : "block";
+  // Coordinator hidden on Sunday & Wednesday
+  document.getElementById("coordSection").style.display = ["Sunday Satsang","Wednesday Satsang"].includes(sType) ? "none" : "block";
 
-  // Two / Three Days participant boxes
+  // Two / Three Days Roman boxes
   const isTwo = (sType === "Two Days Meditation");
   const isThree = (sType === "Three Days Meditation");
   document.getElementById("multiDayWrap").style.display = (isTwo || isThree) ? "block" : "none";
   document.getElementById("day3").style.display = isThree ? "block" : "none";
 
-  // Point 15 label update
   document.getElementById("placeLabel").textContent = (sType === "School / College")
-    ? "Meditation Place (School / College Search) *"
-    : "Meditation Place (ध्यान स्थल) *";
+    ? (currentLang === "hi" ? "Meditation Place — School / College (स्कूल / कॉलेज) *" : "Meditation Place (School / College) *")
+    : (currentLang === "hi" ? "Meditation Place (ध्यान स्थल) *" : "Meditation Place *");
+}
+
+// 7 Districts -> 69 Tehsils Cascading Dropdowns
+function populateDistricts() {
+  const dSel = document.getElementById("districtSelect");
+  const cur = dSel.value;
+  dSel.innerHTML = `<option value="">-- District --</option>` +
+    Object.keys(DISTRICT_TEHSILS).map(d => `<option value="${d}">${bi(d, "")}</option>`).join("");
+  if (cur) dSel.value = cur;
+  onDistrictChange();
+}
+function onDistrictChange() {
+  const dist = document.getElementById("districtSelect").value;
+  const tSel = document.getElementById("tehsilSelect");
+  const cur = tSel.value;
+  const list = DISTRICT_TEHSILS[dist] || [];
+  tSel.innerHTML = `<option value="">-- Tehsil --</option>` + list.map(t => `<option value="${t}">${t}</option>`).join("");
+  if (cur && list.includes(cur)) tSel.value = cur;
+}
+function onTehsilChange() {
+  renderPlaceSuggestions();
 }
 
 // Online / Offline indicator
 window.addEventListener("online", () => { updateOnlineStatus(); syncPendingQueue(); });
 window.addEventListener("offline", updateOnlineStatus);
-function updateOnlineStatus() {
-  document.getElementById("offlineBadge").style.display = navigator.onLine ? "none" : "block";
-}
+function updateOnlineStatus() { document.getElementById("offlineBadge").style.display = navigator.onLine ? "none" : "block"; }
 
-function changeFont(delta) {
-  let cur = Number(localStorage.getItem("med_font_size") || 16);
-  cur = Math.max(13, Math.min(22, cur + delta));
-  localStorage.setItem("med_font_size", cur);
-  document.documentElement.style.setProperty("--fs", cur + "px");
-}
-function toggleEvening() {
-  const on = document.body.classList.toggle("evening");
-  localStorage.setItem("med_evening", on ? "1" : "0");
-  document.getElementById("themeBtn").textContent = on ? "☀️" : "🌙";
-}
-
-// ============================================================
-// SHANTI SANDESH SLIDER (Point 6 Bottom-Right Toggle)
-// ============================================================
+// Shanti Sandesh Slider (Point 6 Bottom-Right Toggle)
 function startShantiSlider() {
   renderShanti(0);
   clearInterval(shantiTimer);
   shantiTimer = setInterval(() => {
     const list = appData.shanti || [];
-    if (list.length > 1) {
-      shantiIdx = (shantiIdx + 1) % list.length;
-      renderShanti(shantiIdx);
-    }
+    if (list.length > 1) { shantiIdx = (shantiIdx + 1) % list.length; renderShanti(shantiIdx); }
   }, 5000);
 }
 function renderShanti(idx) {
-  const list = (appData.shanti && appData.shanti.length) ? appData.shanti : [];
+  const list = appData.shanti || [];
   if (!list.length) return;
   shantiIdx = idx % list.length;
   const item = list[shantiIdx];
+  document.getElementById("shantiTag").textContent = item.title || "Dainik Shanti Sandesh";
   document.getElementById("shantiMsg").textContent = item.message;
   document.getElementById("shantiAuthor").textContent = "— " + (item.author || "सहज मार्ग विचार");
   document.getElementById("shantiImg").src = item.image || ("./assets/banner_" + ((shantiIdx % 4) + 1) + ".svg");
@@ -1009,33 +1280,24 @@ function toggleShanti() {
   document.getElementById("shantiToggleBtn").textContent = collapsed ? "▼" : "▲";
 }
 
-// ============================================================
-// APPLY MASTER DATA TO UI (Centers, Preceptors, Banners, Lists)
-// ============================================================
+// Apply Master Data to UI
 function applyMasterToUI() {
-  // Point 7: Admin-editable Due & Sitting Banners
-  if (appData.settings && appData.settings.due_banner) {
-    document.getElementById("dueBannerImg").src = appData.settings.due_banner;
-  }
-  if (appData.settings && appData.settings.sitting_banner) {
-    document.getElementById("sittingBannerImg").src = appData.settings.sitting_banner;
-  }
+  if (appData.settings && appData.settings.due_banner) document.getElementById("dueBannerImg").src = appData.settings.due_banner;
+  if (appData.settings && appData.settings.sitting_banner) document.getElementById("sittingBannerImg").src = appData.settings.sitting_banner;
 
-  // Centers
   const cSel = document.getElementById("centerSelect");
   const curC = cSel.value || localStorage.getItem("med_last_center") || "";
   cSel.innerHTML = (appData.centers || []).map(c =>
-    `<option value="${c.name}">${c.name}${c.code ? ' ('+c.code+')' : ''}</option>`
+    `<option value="${c.name}">${bi(c.name, c.nameHi)}${c.code ? ' ['+c.code+']' : ''}</option>`
   ).join("");
   if (curC && Array.from(cSel.options).some(o => o.value === curC)) cSel.value = curC;
   onCenterChange();
 
-  // Preceptors (restore saved default preceptor)
   renderPreceptors();
   const savedPrec = localStorage.getItem("med_last_prec") || (appData.preceptors[0] && appData.preceptors[0].name) || "";
   if (savedPrec) {
     const found = (appData.preceptors || []).find(p => p.name === savedPrec);
-    if (found) selectPreceptor(found.name, found.center, found.photo, true);
+    if (found) selectPreceptor(found.name, found.nameHi, found.center, found.photo, true);
   }
 
   renderShanti(0);
@@ -1043,22 +1305,24 @@ function applyMasterToUI() {
   renderDueSittings();
   renderSittingList();
   renderAudioList();
+  updateFbBadge();
 }
 
 function onCenterChange() {
   const cName = document.getElementById("centerSelect").value;
   localStorage.setItem("med_last_center", cName);
   const cObj = (appData.centers || []).find(c => c.name === cName);
-  if (cObj) {
-    if (!document.getElementById("districtInput").value) document.getElementById("districtInput").value = cObj.district || "";
-    if (!document.getElementById("tehsilInput").value) document.getElementById("tehsilInput").value = cObj.tehsil || "";
+  if (cObj && cObj.district && DISTRICT_TEHSILS[cObj.district]) {
+    document.getElementById("districtSelect").value = cObj.district;
+    onDistrictChange();
+    if (cObj.tehsil) document.getElementById("tehsilSelect").value = cObj.tehsil;
   }
   renderAbhyasiList();
   renderDueSittings();
   renderSittingList();
 }
 
-// Preceptor Picker
+// Preceptor Picker (No ID shown in main display, photo + bilingual name)
 function togglePrecMenu() {
   const m = document.getElementById("precMenu");
   m.style.display = (m.style.display === "block") ? "none" : "block";
@@ -1071,17 +1335,17 @@ function renderPreceptors() {
   );
   document.getElementById("precList").innerHTML = list.map(p => {
     const img = getPoolPhoto("Preceptor", p.name, p.photo);
-    return `<div class="picker-opt" onclick="selectPreceptor('${p.name.replace(/'/g,"\\'")}','${(p.center||'').replace(/'/g,"\\'")}','${(p.photo||'').replace(/'/g,"\\'")}',false)">
+    return `<div class="picker-opt" onclick="selectPreceptor('${p.name.replace(/'/g,"\\'")}','${(p.nameHi||'').replace(/'/g,"\\'")}','${(p.center||'').replace(/'/g,"\\'")}','${(p.photo||'').replace(/'/g,"\\'")}',false)">
       <img class="avatar avatar-sm" src="${img}">
-      <div><b>${p.name}</b><div style="font-size:12px;color:var(--muted);">${p.center || ''} ${p.id ? '• '+p.id : ''}</div></div>
+      <div><b>${bi(p.name, p.nameHi)}</b><div style="font-size:12px;color:var(--muted);">${(p.centers && p.centers.length ? p.centers.join(", ") : p.center) || ''}</div></div>
     </div>`;
   }).join("");
 }
-function selectPreceptor(name, center, photo, skipCenter) {
+function selectPreceptor(name, nameHi, center, photo, skipCenter) {
   document.getElementById("preceptorVal").value = name;
   localStorage.setItem("med_last_prec", name);
   const img = getPoolPhoto("Preceptor", name, photo);
-  document.getElementById("precDisplay").innerHTML = `<img class="avatar" src="${img}"><span><b>${name}</b></span>`;
+  document.getElementById("precDisplay").innerHTML = `<img class="avatar" src="${img}"><span><b>${bi(name, nameHi)}</b></span>`;
   document.getElementById("precMenu").style.display = "none";
   if (!skipCenter && center) {
     const cSel = document.getElementById("centerSelect");
@@ -1093,140 +1357,181 @@ function selectPreceptor(name, center, photo, skipCenter) {
 }
 
 // ============================================================
-// POINT 15, 16, 17: MEDITATION PLACE LIVE SEARCH + PHOTO AFTER SELECT
+// POINT 15, 16, 17, 19: MEDITATION PLACE LIVE SEARCH, PRIORITY & PHOTO
 // ============================================================
 function getFilteredPlaces(q) {
   const center = document.getElementById("centerSelect").value;
   const sType = document.getElementById("sessionType").value;
+  const locVisible = (document.getElementById("locationCard").style.display !== "none");
+  const dist = locVisible ? document.getElementById("districtSelect").value : ((appData.centers.find(c=>c.name===center)||{}).district || "");
+  const teh = locVisible ? document.getElementById("tehsilSelect").value : "";
   const ql = (q || "").trim().toLowerCase();
 
   return (appData.places || []).filter(p => {
-    if (center && p.center && p.center !== center) return false;
-    const isSchoolPlace = (p.sessionTypes || []).includes("School / College") ||
+    const isSchool = (p.sessionTypes || []).includes("School / College") ||
+      p.institutionType === "School" || p.institutionType === "College" ||
       /school|college|vidyalaya|mahavidyalaya/i.test(p.name);
 
     // Point 15: School / College -> ONLY schools & colleges
-    if (sType === "School / College" && !isSchoolPlace) return false;
-    // Point 16: Follow Up Session -> ALL places including School / College (no restriction)
-    // Contains match on any letter
-    if (ql && !p.name.toLowerCase().includes(ql)) return false;
+    if (sType === "School / College") {
+      if (!isSchool) return false;
+      if (dist && p.district && p.district.toLowerCase() !== dist.toLowerCase()) return false;
+      if (teh && p.tehsil && p.tehsil.toLowerCase() !== teh.toLowerCase()) return false;
+    } else if (sType === "Follow Up Session") {
+      // Point 16: Follow Up -> ALL places (Center + School/College in that district/center)
+      if (center && p.center && p.center !== center) return false;
+      if (!p.center && dist && p.district && p.district.toLowerCase() !== dist.toLowerCase()) return false;
+    } else {
+      if (locVisible) {
+        if (dist && p.district && p.district.toLowerCase() !== dist.toLowerCase()) return false;
+        if (teh && p.tehsil && p.tehsil.toLowerCase() !== teh.toLowerCase()) return false;
+      } else if (center && p.center && p.center !== center) {
+        return false;
+      }
+    }
+
+    if (ql) {
+      const enMatch = (p.name || "").toLowerCase().includes(ql);
+      const hiMatch = (p.nameHi || autoEnToHi(p.name)).toLowerCase().includes(ql);
+      const tehMatch = (p.tehsil || "").toLowerCase().includes(ql);
+      if (!enMatch && !hiMatch && !tehMatch) return false;
+    }
     return true;
+  }).sort((a, b) => {
+    // Priority: 1 (>=1 session & last month >=1), 2 (>=1 session), 3 (no session yet)
+    const rank = (x) => {
+      if (x.priority) return Number(x.priority);
+      if ((x.sessions4m || 0) >= 1 && (x.lastMonthSessions || 0) >= 1) return 1;
+      if ((x.sessions4m || 0) >= 1) return 2;
+      return 3;
+    };
+    return (rank(a) - rank(b)) || ((b.lastMonthSessions || 0) - (a.lastMonthSessions || 0)) || a.name.localeCompare(b.name);
   });
 }
 
 function onPlaceTyping() {
   const val = document.getElementById("placeInput").value.trim();
+  selectedPlaceEn = "";
   renderPlaceSuggestions();
+
+  const trBox = document.getElementById("placeTrBox");
   if (!val) {
     document.getElementById("placePhotoCard").style.display = "none";
-  } else {
-    showPlacePhotoCard(val);
+    trBox.style.display = "none";
+    return;
   }
+
+  // Point 19: If user types a custom place in Hindi -> auto English; if in English -> auto Hindi preview
+  const exact = (appData.places || []).find(p => p.name.toLowerCase() === val.toLowerCase());
+  if (!exact) {
+    if (isDevanagari(val)) {
+      document.getElementById("placeTrLabel").textContent = "English Name (Export/Sheet ke liye):";
+      document.getElementById("placeTrInput").value = autoHiToEn(val);
+    } else {
+      document.getElementById("placeTrLabel").textContent = "Hindi Name (ऑटो हिंदी — सही करें यदि ज़रूरी हो):";
+      document.getElementById("placeTrInput").value = autoEnToHi(val);
+    }
+    trBox.style.display = "block";
+  } else {
+    trBox.style.display = "none";
+  }
+  showPlacePhotoCard(exact ? exact.name : (isDevanagari(val) ? autoHiToEn(val) : val), exact);
 }
+
 function renderPlaceSuggestions() {
   const val = document.getElementById("placeInput").value;
-  const matches = getFilteredPlaces(val);
+  const matches = getFilteredPlaces(val).slice(0, 40);
   const box = document.getElementById("placeSuggList");
   if (!matches.length) { box.style.display = "none"; return; }
-  box.innerHTML = matches.map(p =>
-    `<div class="sugg-item" onclick="selectPlace('${p.name.replace(/'/g,"\\'")}')">
-      <span><b>${p.name}</b></span>
-      <span style="font-size:11.5px;color:var(--muted);">${(p.sessionTypes||[]).slice(0,2).join(", ")}</span>
-    </div>`
-  ).join("");
-  box.style.display = "block";
-}
-function selectPlace(name) {
-  document.getElementById("placeInput").value = name;
-  document.getElementById("placeSuggList").style.display = "none";
-  showPlacePhotoCard(name);
-}
-function showPlacePhotoCard(name) {
-  const center = document.getElementById("centerSelect").value;
-  const found = (appData.places || []).find(p => p.name.toLowerCase() === name.toLowerCase());
-  const imgUrl = getPoolPhoto("Place", name, found ? found.photo : "");
-  document.getElementById("placePhotoImg").src = imgUrl;
-  document.getElementById("placePhotoName").textContent = name;
-  const key = (center + "::" + name).toLowerCase();
-  const last = appData.lastByPlace && appData.lastByPlace[key];
-  document.getElementById("placeLastStats").textContent = last
-    ? ("Last: " + last.date + " • " + last.total + " Present")
-    : "Selected Place";
-  document.getElementById("placePhotoCard").style.display = "block";
-}
-
-// ============================================================
-// POINT 8 & 9: UNIFIED COORDINATOR & VOLUNTEER (Name/ID + 3-Digit Mobile)
-// ============================================================
-function getAllPeople() {
-  return [...(appData.preceptors || []), ...(appData.abhyasis || [])];
-}
-function onPersonTyping(role) {
-  const inp = document.getElementById(role + "Input");
-  const val = inp.value.trim();
-  const ql = val.toLowerCase();
-  const state = (role === "coord") ? coordObj : volObj;
-
-  if (!val) {
-    clearPerson(role);
-    return;
-  }
-
-  // Exact full ID match -> Auto-Select immediately & hide mobile box!
-  const exactId = getAllPeople().find(p => p.id && p.id.toLowerCase() === ql);
-  if (exactId) {
-    pickPerson(role, exactId, true);
-    return;
-  }
-
-  // Otherwise typed manually (new name) -> show mobile box
-  state.name = val; state.id = ""; state.matchedById = false;
-  document.getElementById(role + "SelectedBar").style.display = "none";
-  document.getElementById(role + "MobWrap").style.display = "block";
-  renderPersonSugg(role);
-}
-
-function renderPersonSugg(role) {
-  const val = document.getElementById(role + "Input").value.trim().toLowerCase();
-  const box = document.getElementById(role + "SuggList");
-  if (!val) { box.style.display = "none"; return; }
-
-  const matches = getAllPeople().filter(p =>
-    (p.name||"").toLowerCase().includes(val) || (p.id||"").toLowerCase().includes(val)
-  ).slice(0, 12);
-
-  if (!matches.length) { box.style.display = "none"; return; }
-  box.innerHTML = matches.map((p, idx) => {
-    const m3 = maskMobile3(p.mobile);
-    return `<div class="sugg-item" onclick="pickPersonById('${role}','${(p.id||'').replace(/'/g,"\\'")}','${p.name.replace(/'/g,"\\'")}')">
-      <span><b>${p.name}</b> ${p.id ? '('+p.id+')' : ''}</span>
-      ${m3 ? `<span class="mob-badge">${m3}</span>` : ''}
+  box.innerHTML = matches.map(p => {
+    const pr = Number(p.priority || 3);
+    const pBadge = pr === 1 ? `<span class="prio-tag prio-1">★ Active</span>` : (pr === 2 ? `<span class="prio-tag prio-2">Recent</span>` : `<span class="prio-tag prio-3">${p.category||p.tehsil||''}</span>`);
+    return `<div class="sugg-item" onclick="selectPlace('${p.name.replace(/'/g,"\\'")}')">
+      <div><b>${bi(p.name, p.nameHi)}</b><div style="font-size:11.5px;color:var(--muted);">${p.tehsil || p.center || ''} ${p.village ? '• '+p.village : ''}</div></div>
+      ${pBadge}
     </div>`;
   }).join("");
   box.style.display = "block";
 }
 
+function selectPlace(enName) {
+  const found = (appData.places || []).find(p => p.name === enName);
+  selectedPlaceEn = enName;
+  document.getElementById("placeInput").value = found ? bi(found.name, found.nameHi) : enName;
+  document.getElementById("placeSuggList").style.display = "none";
+  document.getElementById("placeTrBox").style.display = "none";
+  if (found && found.village && !document.getElementById("villageInput").value) {
+    document.getElementById("villageInput").value = found.village;
+  }
+  showPlacePhotoCard(enName, found);
+}
+
+function showPlacePhotoCard(enName, found) {
+  const imgUrl = getPoolPhoto("Place", enName, found ? found.photo : "");
+  document.getElementById("placePhotoImg").src = imgUrl;
+  document.getElementById("placePhotoName").textContent = found ? bi(found.name, found.nameHi) : enName;
+  const last = (appData.lastByPlace && appData.lastByPlace[enName.toLowerCase()]) || (found && found.lastDate ? { date: found.lastDate, total: found.lastTotal } : null);
+  document.getElementById("placeLastStats").textContent = last && last.date
+    ? (`Last: ${last.date} • ${last.total || 0} Present`)
+    : "Selected Place";
+  document.getElementById("placePhotoCard").style.display = "block";
+
+  // Auto-fill last Volunteer for this place if available
+  if (last && last.volunteer && !volObj.name) {
+    const vMatch = getAllPeople().find(x => x.name.toLowerCase() === last.volunteer.toLowerCase());
+    if (vMatch) pickPerson("vol", vMatch, Boolean(vMatch.id));
+  }
+}
+
+// ============================================================
+// POINT 8 & 9: UNIFIED COORDINATOR & VOLUNTEER (Name/ID + 3-Digit Mobile)
+// ============================================================
+function getAllPeople() { return [...(appData.preceptors || []), ...(appData.abhyasis || [])]; }
+function onPersonTyping(role) {
+  const val = document.getElementById(role + "Input").value.trim();
+  const ql = val.toLowerCase();
+  const state = (role === "coord") ? coordObj : volObj;
+  if (!val) { clearPerson(role); return; }
+
+  // Full ID typed -> auto-select name + 3-digit mobile + hide mobile input box
+  const exactId = getAllPeople().find(p => p.id && p.id.toLowerCase() === ql);
+  if (exactId) { pickPerson(role, exactId, true); return; }
+
+  state.name = isDevanagari(val) ? autoHiToEn(val) : val;
+  state.id = ""; state.matchedById = false;
+  document.getElementById(role + "SelectedBar").style.display = "none";
+  document.getElementById(role + "MobWrap").style.display = "block";
+  renderPersonSugg(role);
+}
+function renderPersonSugg(role) {
+  const val = document.getElementById(role + "Input").value.trim().toLowerCase();
+  const box = document.getElementById(role + "SuggList");
+  if (!val) { box.style.display = "none"; return; }
+  const matches = getAllPeople().filter(p =>
+    (p.name||"").toLowerCase().includes(val) || (p.nameHi||"").toLowerCase().includes(val) || (p.id||"").toLowerCase().includes(val)
+  ).slice(0, 12);
+  if (!matches.length) { box.style.display = "none"; return; }
+  box.innerHTML = matches.map(p => {
+    const m3 = maskMobile3(p.mobile);
+    return `<div class="sugg-item" onclick="pickPersonById('${role}','${(p.id||'').replace(/'/g,"\\'")}','${p.name.replace(/'/g,"\\'")}')">
+      <span><b>${bi(p.name, p.nameHi)}</b> ${p.id ? '['+p.id+']' : ''}</span>
+      ${m3 ? `<span class="mob-badge">${m3}</span>` : ''}
+    </div>`;
+  }).join("");
+  box.style.display = "block";
+}
 function pickPersonById(role, id, name) {
   const found = getAllPeople().find(p => (id && p.id === id) || p.name === name);
   if (found) pickPerson(role, found, Boolean(found.id));
 }
 function pickPerson(role, person, matchedById) {
   const state = (role === "coord") ? coordObj : volObj;
-  state.name = person.name;
-  state.id = person.id || "";
-  state.mobile = person.mobile || "";
-  state.matchedById = matchedById;
-
-  document.getElementById(role + "Input").value = person.name;
+  state.name = person.name; state.id = person.id || ""; state.mobile = person.mobile || ""; state.matchedById = matchedById;
+  document.getElementById(role + "Input").value = bi(person.name, person.nameHi);
   document.getElementById(role + "SuggList").style.display = "none";
-  document.getElementById(role + "SelectedText").textContent = person.name + (person.id ? " (" + person.id + ")" : "");
-  const m3 = maskMobile3(person.mobile);
-  const badge = document.getElementById(role + "MobBadge");
-  badge.textContent = m3 || "ID Matched";
-  badge.style.display = "inline-block";
+  document.getElementById(role + "SelectedText").textContent = bi(person.name, person.nameHi);
+  document.getElementById(role + "MobBadge").textContent = maskMobile3(person.mobile) || "ID Matched";
   document.getElementById(role + "SelectedBar").style.display = "flex";
-
-  // Point 8 & 9 Rule: Agar ID se select hua to Mobile Box HIDE rahega
   document.getElementById(role + "MobWrap").style.display = matchedById ? "none" : "block";
 }
 function clearPerson(role) {
@@ -1239,7 +1544,6 @@ function clearPerson(role) {
   document.getElementById(role + "SuggList").style.display = "none";
 }
 
-// Close open dropdowns on outside click
 document.addEventListener("click", (e) => {
   if (!document.getElementById("precWrap").contains(e.target)) document.getElementById("precMenu").style.display = "none";
   if (!document.getElementById("placeSuggWrap").contains(e.target)) document.getElementById("placeSuggList").style.display = "none";
@@ -1248,59 +1552,103 @@ document.addEventListener("click", (e) => {
 });
 
 // ============================================================
-// ABHYASI ATTENDANCE LIST + ADD NEW (Point 10 Conditional Mobile)
+// POINT 10 & 19: ADD NEW ABHYASI (Conditional Mobile + Auto EN<->HI + Keyboard Stay)
 // ============================================================
 function toggleAddNewBox() {
   const b = document.getElementById("addNewBox");
   b.style.display = (b.style.display === "block") ? "none" : "block";
+  if (b.style.display === "block") document.getElementById("newAbhName").focus();
 }
 function onNewAbhTyping() {
   const val = document.getElementById("newAbhName").value.trim();
-  // Point 10: Type karne par hi mobile box khulega
-  document.getElementById("newAbhMobWrap").style.display = val.length > 0 ? "block" : "none";
+  const show = val.length > 0;
+  document.getElementById("newAbhMobWrap").style.display = show ? "grid" : "none";
+  const trBox = document.getElementById("newAbhTrBox");
+  const dupBox = document.getElementById("newAbhDupHint");
+
+  if (!show) { trBox.style.display = "none"; dupBox.style.display = "none"; return; }
+
+  // Point 19 auto-transliteration
+  if (isDevanagari(val)) {
+    document.getElementById("newAbhTrLbl").textContent = "Auto English (WhatsApp/Download ke liye):";
+    document.getElementById("newAbhTrInput").value = autoHiToEn(val);
+  } else {
+    document.getElementById("newAbhTrLbl").textContent = "Auto Hindi (ऑटो हिंदी — सही कर सकते हैं):";
+    document.getElementById("newAbhTrInput").value = autoEnToHi(val);
+  }
+  trBox.style.display = "block";
+
+  // Duplicate search while typing
+  const ql = val.toLowerCase();
+  const dup = (appData.abhyasis || []).find(a => a.name.toLowerCase().includes(ql) || (a.nameHi||"").includes(val));
+  if (dup) {
+    dupBox.textContent = `✓ Pehle se list mein: ${bi(dup.name, dup.nameHi)} (${dup.center})`;
+    dupBox.style.display = "block";
+  } else {
+    dupBox.style.display = "none";
+  }
 }
 function addNewAbhyasi() {
-  const name = document.getElementById("newAbhName").value.trim();
+  const raw = document.getElementById("newAbhName").value.trim();
+  const trVal = document.getElementById("newAbhTrInput").value.trim();
   const mob = document.getElementById("newAbhMob").value.trim();
-  if (name.length < 3) return toast("Naam kam se kam 3 akshar ka likhein.");
-  newAbhyasiList.push({ name, mobile: mob });
+  const idVal = document.getElementById("newAbhId").value.trim();
+  if (raw.length < 3) return toast("Naam kam se kam 3 akshar ka likhein.");
+  if (/[0-9]/.test(raw)) return toast("Naam mein number manya nahi hai.");
+
+  const nameEn = isDevanagari(raw) ? (trVal || autoHiToEn(raw)) : raw;
+  const nameHi = isDevanagari(raw) ? raw : (trVal || autoEnToHi(raw));
+  newAbhyasiList.push({ nameEn, nameHi, mobile: mob, id: idVal });
+
   document.getElementById("newAbhName").value = "";
+  document.getElementById("newAbhTrInput").value = "";
   document.getElementById("newAbhMob").value = "";
+  document.getElementById("newAbhId").value = "";
   document.getElementById("newAbhMobWrap").style.display = "none";
+  document.getElementById("newAbhTrBox").style.display = "none";
+  document.getElementById("newAbhDupHint").style.display = "none";
   renderNewAbhChips();
   updateTotalFromSelection();
+  document.getElementById("newAbhName").focus(); // Keep keyboard open
 }
-function removeNewAbh(idx) {
-  newAbhyasiList.splice(idx, 1);
-  renderNewAbhChips();
-  updateTotalFromSelection();
-}
+function removeNewAbh(i) { newAbhyasiList.splice(i, 1); renderNewAbhChips(); updateTotalFromSelection(); }
 function renderNewAbhChips() {
   document.getElementById("newAbhChips").innerHTML = newAbhyasiList.map((n, i) =>
-    `<span class="chip">${n.name}${n.mobile ? ' ('+maskMobile3(n.mobile)+')' : ''} <button onclick="removeNewAbh(${i})">×</button></span>`
+    `<span class="chip">${bi(n.nameEn, n.nameHi)}${n.mobile ? ' ('+maskMobile3(n.mobile)+')' : ''} <button onclick="removeNewAbh(${i})">×</button></span>`
   ).join("");
 }
 
 function renderAbhyasiList() {
   const q = (document.getElementById("abhSearch").value || "").trim().toLowerCase();
   const center = document.getElementById("centerSelect").value;
-  let list = (appData.abhyasis || []).filter(a => !center || !a.center || a.center === center);
+  let list = [...(appData.abhyasis || [])];
+  if (center && !q) list = list.filter(a => !a.center || a.center === center);
   if (q) {
-    // Mobile number se search BAND hai (sirf naam ya ID)
+    // Mobile search strictly disabled
     list = list.filter(a =>
       a.name.toLowerCase().includes(q) || (a.nameHi||"").toLowerCase().includes(q) || (a.id||"").toLowerCase().includes(q)
     );
   }
+  // Regular abhyasis & own center first
+  list.sort((a, b) => {
+    const cA = (a.center === center) ? 0 : 1, cB = (b.center === center) ? 0 : 1;
+    if (cA !== cB) return cA - cB;
+    const fA = (appData.abhyasiFreq && appData.abhyasiFreq[a.id]) || 0;
+    const fB = (appData.abhyasiFreq && appData.abhyasiFreq[b.id]) || 0;
+    return (fB - fA) || a.name.localeCompare(b.name);
+  });
+
   const borders = ["b-gold","b-blue","b-yellow","b-orange"];
   document.getElementById("abhyasiList").innerHTML = list.slice(0, 150).map((a, idx) => {
     const key = a.id || a.name;
     const isSel = selectedAbhyasis.has(key);
     const img = getPoolPhoto("Abhyasi", a.name, a.photo);
+    const cObj = (appData.centers || []).find(c => c.name === a.center);
     return `<div class="ab-row ${borders[idx % 4]} ${isSel ? 'checked' : ''}" onclick="toggleAbhyasi('${key.replace(/'/g,"\\'")}')">
       <img class="avatar avatar-sm" src="${img}" alt="">
       <div class="ab-info">
-        <div class="ab-name">${a.name} ${a.nameHi ? '('+a.nameHi+')' : ''}</div>
-        <div class="ab-sub">${a.id ? 'ID: ' + maskId(a.id) + ' • ' : ''}${a.center || ''}</div>
+        <div class="ab-name">${bi(a.name, a.nameHi)}</div>
+        <div class="ab-sub">${bi(a.center || '', cObj ? cObj.nameHi : '')}</div>
       </div>
       <span class="chk-pill">${isSel ? '✓ Selected' : 'Select'}</span>
     </div>`;
@@ -1330,11 +1678,11 @@ function syncMultiDayTotal() {
   document.getElementById("totalParticipants").value = d1 + d2 + d3;
 }
 
-// Event Photos Compression
+// Event Photos (Max 5)
 async function handleEventPhotos(files) {
   for (const f of Array.from(files || []).slice(0, 5 - eventPhotos.length)) {
-    const dataUrl = await compressPhoto(f, 960, 0.7);
-    eventPhotos.push({ name: "photo_" + Date.now() + ".jpg", dataUrl });
+    const dataUrl = await compressPhoto(f, 960, 0.72);
+    eventPhotos.push({ name: "photo_" + Date.now() + "_" + (eventPhotos.length+1) + ".jpg", dataUrl, base64: dataUrl.split(",")[1] });
   }
   document.getElementById("photoPreviewRow").innerHTML = eventPhotos.map((p, i) =>
     `<span class="chip">📷 Photo ${i+1} <button onclick="eventPhotos.splice(${i},1);handleEventPhotos([])">×</button></span>`
@@ -1360,20 +1708,27 @@ function compressPhoto(file, maxW, q) {
 }
 
 // ============================================================
-// SUBMIT ATTENDANCE + OFFLINE QUEUE + SHARE / CSV
+// SUBMIT ATTENDANCE (Always stores CLEAN ENGLISH for Sheet, WhatsApp, XLSX, PDF!)
 // ============================================================
 async function submitAttendance() {
   const dateIso = document.getElementById("dateInput").value;
   const center = document.getElementById("centerSelect").value;
-  const place = document.getElementById("placeInput").value.trim();
+  const rawPlace = document.getElementById("placeInput").value.trim();
   const sType = document.getElementById("sessionType").value;
   if (!center) return toast("Kripya Center chunein.");
-  if (!place) return toast("Kripya Meditation Place chunein ya likhein.");
+  if (!rawPlace) return toast("Kripya Meditation Place chunein ya likhein.");
+
+  // Always extract clean English Meditation Place (Point 19)
+  let placeEn = selectedPlaceEn;
+  if (!placeEn) {
+    if (isDevanagari(rawPlace)) placeEn = document.getElementById("placeTrInput").value.trim() || autoHiToEn(rawPlace);
+    else placeEn = rawPlace.replace(/\s*\([^)]*[\u0900-\u097F][^)]*\)\s*/g, "").trim();
+  }
 
   const cObj = (appData.centers || []).find(c => c.name === center) || {};
-  const presentNames = Array.from(selectedAbhyasis).map(k => {
+  const presentEn = Array.from(selectedAbhyasis).map(k => {
     const a = (appData.abhyasis || []).find(x => (x.id || x.name) === k);
-    return a ? (a.id ? a.id + " - " + a.name : a.name) : k;
+    return a ? { id: a.id || "", name: a.name } : { id: "", name: k };
   });
 
   const payload = {
@@ -1384,43 +1739,43 @@ async function submitAttendance() {
     sessionTime: document.getElementById("sessionTime").value,
     center,
     centerCode: cObj.code || "",
-    district: document.getElementById("districtInput").value.trim(),
-    tehsil: document.getElementById("tehsilInput").value.trim(),
+    district: document.getElementById("districtSelect").value || cObj.district || "",
+    tehsil: document.getElementById("tehsilSelect").value || cObj.tehsil || "",
     village: document.getElementById("villageInput").value.trim(),
-    meditationPlace: place,
-    preceptor: document.getElementById("preceptorVal").value,
-    coordinatorName: coordObj.name || document.getElementById("coordInput").value.trim(),
+    meditationPlace: placeEn,
+    preceptor: document.getElementById("preceptorVal").value || "",
+    coordinatorName: coordObj.name || (isDevanagari(document.getElementById("coordInput").value) ? autoHiToEn(document.getElementById("coordInput").value) : document.getElementById("coordInput").value.trim().replace(/\s*\([^)]*[\u0900-\u097F][^)]*\)/g,"")),
     coordinatorId: coordObj.id || "",
     coordinatorMobile: coordObj.matchedById ? coordObj.mobile : document.getElementById("coordMobile").value.trim(),
-    volunteerName: volObj.name || document.getElementById("volInput").value.trim(),
+    volunteerName: volObj.name || (isDevanagari(document.getElementById("volInput").value) ? autoHiToEn(document.getElementById("volInput").value) : document.getElementById("volInput").value.trim().replace(/\s*\([^)]*[\u0900-\u097F][^)]*\)/g,"")),
     volunteerId: volObj.id || "",
     volunteerMobile: volObj.matchedById ? volObj.mobile : document.getElementById("volMobile").value.trim(),
     totalParticipants: Number(document.getElementById("totalParticipants").value || 0),
     day1: document.getElementById("day1").value,
     day2: document.getElementById("day2").value,
     day3: document.getElementById("day3").value,
-    presentList: presentNames,
-    newAbhyasis: newAbhyasiList.map(n => n.mobile ? `${n.name} (${n.mobile})` : n.name),
+    presentObjs: presentEn,
+    presentList: presentEn.map(x => x.id ? `${x.id} - ${x.name}` : x.name),
+    newAbhyasis: newAbhyasiList.map(n => n.id ? `${n.id} - ${n.nameEn}` : n.nameEn),
     photos: [...eventPhotos],
     deviceId: getDeviceId(),
     deviceInfo: getDeviceInfo()
   };
 
-  // Save to offline queue & history immediately
-  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const q = JSON.parse(localStorage.getItem("med_queue_v42") || "[]");
   q.push({ type:"attendance", payload });
-  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+  localStorage.setItem("med_queue_v42", JSON.stringify(q));
 
-  const hist = JSON.parse(localStorage.getItem("med_hist_v41") || "[]");
+  const hist = JSON.parse(localStorage.getItem("med_hist_v42") || "[]");
   hist.unshift(payload);
-  localStorage.setItem("med_hist_v41", JSON.stringify(hist.slice(0, 20)));
+  localStorage.setItem("med_hist_v42", JSON.stringify(hist.slice(0, 20)));
 
   lastSavedEntry = payload;
   document.getElementById("thanksBody").innerHTML =
-    `<b>Date:</b> ${payload.dateDisplay}<br><b>Center:</b> ${payload.center}<br><b>Session:</b> ${payload.sessionType} (${payload.sessionTime})<br><b>Place:</b> ${payload.meditationPlace}<br><b>Total Participants:</b> ${payload.totalParticipants}`;
+    `<b>Date:</b> ${payload.dateDisplay}<br><b>Center:</b> ${payload.center}<br><b>Session:</b> ${payload.sessionType} (${payload.sessionTime})<br><b>Meditation Place:</b> ${payload.meditationPlace}<br><b>Total Participants:</b> ${payload.totalParticipants}`;
+  document.getElementById("thanksZipBtn").style.display = payload.photos.length ? "block" : "none";
   openModal("thanksModal");
 
-  // Reset only attendance ticks, new names, total & photos (Keep Preceptor & Center!)
   selectedAbhyasis.clear();
   newAbhyasiList = [];
   eventPhotos = [];
@@ -1429,49 +1784,71 @@ async function submitAttendance() {
   renderNewAbhChips();
   renderAbhyasiList();
   updateSyncBar();
-
   if (navigator.onLine) syncPendingQueue();
 }
 
 async function syncPendingQueue() {
-  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const q = JSON.parse(localStorage.getItem("med_queue_v42") || "[]");
   if (!q.length || !navigator.onLine) return;
   const remaining = [];
   for (const item of q) {
     const action = item.type === "sitting" ? "submitSittings" : (item.type === "issue" ? "reportIssue" : "submitAttendance");
     const cleanPayload = { ...item.payload };
+    // Upload photos first outside lock if any
+    if (action === "submitAttendance" && cleanPayload.photos && cleanPayload.photos.length) {
+      const links = [];
+      for (const ph of cleanPayload.photos) {
+        const up = await apiCall("POST", { action:"uploadEventPhoto", payload:{ center: cleanPayload.center, fileName: ph.name, base64: ph.base64 } });
+        if (up && up.status === "OK" && up.url) links.push(up.url);
+      }
+      cleanPayload.photoLinks = links;
+    }
     delete cleanPayload.photos;
+    delete cleanPayload.presentObjs;
     const res = await apiCall("POST", { action, payload: cleanPayload });
     if (!res || (res.status !== "SUCCESS" && res.status !== "DUPLICATE" && res.status !== "OK")) {
       remaining.push(item);
     }
   }
-  localStorage.setItem("med_queue_v41", JSON.stringify(remaining));
+  localStorage.setItem("med_queue_v42", JSON.stringify(remaining));
   updateSyncBar();
   if (!remaining.length) toast("Sabhi entries Google Sheet mein sync ho gayi!");
 }
 
 function updateSyncBar() {
-  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const q = JSON.parse(localStorage.getItem("med_queue_v42") || "[]");
   const bar = document.getElementById("syncBar");
   if (q.length > 0) {
     document.getElementById("syncBarText").textContent = q.length + " entry pending hai (net aate hi sync hogi)";
     bar.style.display = "flex";
-  } else {
-    bar.style.display = "none";
-  }
+  } else bar.style.display = "none";
 }
 
+// ============================================================
+// POINT 19: ENGLISH-ONLY WHATSAPP SHARE + OFFLINE XLSX & PDF GENERATORS!
+// ============================================================
 async function shareEntry(e) {
   if (!e) return;
+  const isMulti = (e.sessionType === "Two Days Meditation" || e.sessionType === "Three Days Meditation");
+  let partLine = `Total Participants: ${e.totalParticipants || 0}`;
+  if (isMulti) {
+    partLine += `\n  I Day: ${e.day1 || 0}\n  II Day: ${e.day2 || 0}` + (e.sessionType === "Three Days Meditation" ? `\n  III Day: ${e.day3 || 0}` : "");
+  }
   const txt =
-    `Meditation Attendance\nDate: ${e.dateDisplay}\nCenter: ${e.center}\nSession: ${e.sessionType} (${e.sessionTime})\nMeditation Place: ${e.meditationPlace}\nPreceptor: ${e.preceptor || '-'}\n` +
+    `Meditation Attendance Report\n` +
+    `Date: ${e.dateDisplay}\n` +
+    `Center: ${e.center}${e.centerCode ? ' ('+e.centerCode+')' : ''}\n` +
+    `Session Type: ${e.sessionType}\n` +
+    `Session Time: ${e.sessionTime}\n` +
+    (e.district && !["Sunday Satsang","Wednesday Satsang","Follow Up Session"].includes(e.sessionType) ? `Location: ${e.district}${e.tehsil ? ', '+e.tehsil : ''}${e.village ? ', '+e.village : ''}\n` : "") +
+    `Meditation Place: ${e.meditationPlace}\n` +
+    `Preceptor: ${e.preceptor || '-'}\n` +
     (e.coordinatorName ? `Coordinator: ${e.coordinatorName}\n` : "") +
     (e.volunteerName ? `Volunteer: ${e.volunteerName}\n` : "") +
-    `Total Participants: ${e.totalParticipants}`;
+    partLine;
 
   const files = [];
-  for (const p of (e.photos || []).slice(0, 4)) {
+  for (const p of (e.photos || []).slice(0, 5)) {
     const blob = await (await fetch(p.dataUrl)).blob();
     files.push(new File([blob], p.name, { type:"image/jpeg" }));
   }
@@ -1481,27 +1858,196 @@ async function shareEntry(e) {
   window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
 }
 
-function downloadCsv(e) {
-  if (!e) return;
+// Helper: Uncompressed ZIP builder (used for real .xlsx OOXML & Photos ZIP — 100% offline!)
+function buildZipBlob(files, mime) {
+  const parts = [], central = [];
+  let offset = 0;
+  const crcTable = new Uint32Array(256).map((_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    return c >>> 0;
+  });
+  const crc32 = (b) => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < b.length; i++) c = crcTable[(c ^ b[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+  const enc = new TextEncoder();
+  for (const f of files) {
+    const nameB = enc.encode(f.name);
+    const bytes = (f.bytes instanceof Uint8Array) ? f.bytes : enc.encode(f.bytes);
+    const crc = crc32(bytes);
+    const lh = new Uint8Array(30 + nameB.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, bytes.length, true);
+    dv.setUint32(22, bytes.length, true); dv.setUint16(26, nameB.length, true);
+    lh.set(nameB, 30);
+    parts.push(lh, bytes);
+
+    const ch = new Uint8Array(46 + nameB.length);
+    const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+    cdv.setUint32(16, crc, true); cdv.setUint32(20, bytes.length, true);
+    cdv.setUint32(24, bytes.length, true); cdv.setUint16(28, nameB.length, true);
+    cdv.setUint32(42, offset, true);
+    ch.set(nameB, 46);
+    central.push(ch);
+    offset += lh.length + bytes.length;
+  }
+  const cSize = central.reduce((s, a) => s + a.length, 0);
+  const eocd = new Uint8Array(22);
+  const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true);
+  edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+  edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, eocd], { type: mime || "application/zip" });
+}
+
+function buildEnglishReportRows(e) {
   const rows = [
-    ["Date","Center","Session_Type","Time","Meditation_Place","Preceptor","Coordinator","Volunteer","Total_Participants"],
-    [e.dateDisplay, e.center, e.sessionType, e.sessionTime, e.meditationPlace, e.preceptor, e.coordinatorName, e.volunteerName, e.totalParticipants]
+    ["Meditation Attendance Report (English)", "", "", ""],
+    ["Date", e.dateDisplay || "", "Center", e.center || ""],
+    ["Session Type", e.sessionType || "", "Session Time", e.sessionTime || ""],
+    ["Meditation Place", e.meditationPlace || "", "District / Tehsil", [e.district, e.tehsil, e.village].filter(Boolean).join(", ")],
+    ["Session Trainer (Preceptor)", e.preceptor || "-", "Total Participants", String(e.totalParticipants || 0)]
   ];
-  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  if (e.coordinatorName) rows.push(["Coordinator", e.coordinatorName, "Coordinator ID", e.coordinatorId || "-"]);
+  if (e.volunteerName) rows.push(["Volunteer", e.volunteerName, "Volunteer ID", e.volunteerId || "-"]);
+  if (e.sessionType === "Two Days Meditation" || e.sessionType === "Three Days Meditation") {
+    rows.push(["I Day", String(e.day1 || 0), "II Day / III Day", `${e.day2 || 0} / ${e.day3 || "-"}`]);
+  }
+  rows.push(["", "", "", ""]);
+  rows.push(["Sr. No.", "Role / Category", "Name (English)", "ID"]);
+
+  let sr = 1;
+  if (e.preceptor) rows.push([String(sr++), "Preceptor", e.preceptor, "-"]);
+  if (e.coordinatorName) rows.push([String(sr++), "Coordinator", e.coordinatorName, e.coordinatorId || "-"]);
+  if (e.volunteerName) rows.push([String(sr++), "Volunteer", e.volunteerName, e.volunteerId || "-"]);
+  (e.presentList || []).forEach(p => {
+    const parts = p.split(" - ");
+    const hasId = parts.length > 1;
+    rows.push([String(sr++), "Abhyasi", hasId ? parts.slice(1).join(" - ") : p, hasId ? parts[0] : "-"]);
+  });
+  (e.newAbhyasis || []).forEach(n => {
+    const parts = n.split(" - ");
+    const hasId = parts.length > 1;
+    rows.push([String(sr++), "New Abhyasi", hasId ? parts.slice(1).join(" - ") : n, hasId ? parts[0] : "New"]);
+  });
+  const namedCount = (e.presentList || []).length + (e.newAbhyasis || []).length;
+  const othersTotal = Math.max(0, Number(e.totalParticipants || 0) - namedCount);
+  rows.push(["", "Others Total", String(othersTotal), ""]);
+  rows.push(["", "GRAND TOTAL PARTICIPANTS", String(e.totalParticipants || 0), ""]);
+  return rows;
+}
+
+// Point 19: Real 100% Offline .xlsx Generator (English Only)
+function downloadXlsx(e) {
+  if (!e) return;
+  const escXml = s => String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const colName = n => { let s = ""; n++; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const rows = buildEnglishReportRows(e);
+  const sheetRowsXml = rows.map((r, ri) =>
+    `<row r="${ri+1}">` + r.map((val, ci) => `<c r="${colName(ci)}${ri+1}" t="inlineStr"><is><t>${escXml(val)}</t></is></c>`).join("") + `</row>`
+  ).join("");
+
+  const files = [
+    { name:"[Content_Types].xml", bytes:`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>` },
+    { name:"_rels/.rels", bytes:`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>` },
+    { name:"xl/workbook.xml", bytes:`<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Attendance" sheetId="1" r:id="rId1"/></sheets></workbook>` },
+    { name:"xl/_rels/workbook.xml.rels", bytes:`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>` },
+    { name:"xl/worksheets/sheet1.xml", bytes:`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="26" customWidth="1"/><col min="3" max="3" width="32" customWidth="1"/><col min="4" max="4" width="24" customWidth="1"/></cols><sheetData>${sheetRowsXml}</sheetData></worksheet>` }
+  ];
+
+  const blob = buildZipBlob(files, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
-  a.download = `Attendance_${e.center}_${e.dateDisplay}.csv`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `Attendance_${(e.center||'Center').replace(/\s+/g,'_')}_${e.dateDisplay}.xlsx`;
+  a.click();
+  toast("Excel (.xlsx) file download ho gayi!");
+}
+
+// Point 19: Real 100% Offline .pdf Generator (Pure JS PDF 1.4 — English Only)
+function downloadPdf(e) {
+  if (!e) return;
+  const cleanAscii = s => String(s || "").replace(/[^\x20-\x7E]/g, "").replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+  const rows = buildEnglishReportRows(e);
+  const lines = [];
+  lines.push({ text: "MEDITATION ATTENDANCE REPORT", size: 15, bold: true });
+  lines.push({ text: "-------------------------------------------------------------------", size: 10, bold: false });
+  rows.slice(1).forEach(r => {
+    const joined = r.filter(Boolean).join("  |  ");
+    if (joined) lines.push({ text: joined.substring(0, 88), size: 10, bold: joined.includes("GRAND TOTAL") || joined.startsWith("Sr. No.") });
+    else lines.push({ text: "", size: 8, bold: false });
+  });
+
+  // Paginate lines (45 lines per page)
+  const pages = [];
+  for (let i = 0; i < lines.length; i += 44) pages.push(lines.slice(i, i + 44));
+
+  const objects = [];
+  const addObj = (body) => { objects.push(body); return objects.length; };
+  const fontRegular = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const fontBold = addObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  const pageIds = [];
+
+  pages.forEach(pgLines => {
+    let stream = "BT\n";
+    let y = 790;
+    pgLines.forEach(ln => {
+      stream += `${ln.bold ? "/F2" : "/F1"} ${ln.size} Tf\n45 ${y} Td (${cleanAscii(ln.text)}) Tj\n-45 ${-y} Td\n`;
+      y -= (ln.size + 6);
+    });
+    stream += "ET";
+    const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    pageIds.push(addObj(`<< /Type /Page /Parent __PAGES__ 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontRegular} 0 R /F2 ${fontBold} 0 R >> >> /Contents ${contentId} 0 R >>`));
+  });
+
+  const pagesId = addObj(`<< /Type /Pages /Kids [${pageIds.map(id => id + " 0 R").join(" ")}] /Count ${pageIds.length} >>`);
+  const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+  let pdf = "%PDF-1.4\n";
+  const offsets = [0];
+  objects.forEach((obj, idx) => {
+    offsets.push(pdf.length);
+    pdf += `${idx + 1} 0 obj\n${obj.replace("__PAGES__", String(pagesId))}\nendobj\n`;
+  });
+  const xrefPos = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i <= objects.length; i++) pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+
+  const blob = new Blob([pdf], { type: "application/pdf" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Attendance_${(e.center||'Center').replace(/\s+/g,'_')}_${e.dateDisplay}.pdf`;
+  a.click();
+  toast("PDF file download ho gayi!");
+}
+
+function downloadPhotosZip(e) {
+  if (!e || !e.photos || !e.photos.length) return;
+  const zFiles = e.photos.map((p, idx) => {
+    const bin = atob(p.base64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return { name: `photo_${idx+1}.jpg`, bytes: arr };
+  });
+  const blob = buildZipBlob(zFiles, "application/zip");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `Photos_${(e.center||'Center').replace(/\s+/g,'_')}_${e.dateDisplay}.zip`;
   a.click();
 }
 
 // ============================================================
-// DUE SITTINGS (200/page) & ABHYASI SITTING + 30:00 TIMER
+// DUE SITTINGS (200/page) & ABHYASI SITTING + FOLLOW BACK + 30:00 TIMER
 // ============================================================
 function renderDueSittings() {
   const q = (document.getElementById("dueSearch").value || "").trim().toLowerCase();
   const center = document.getElementById("centerSelect").value;
   let list = (appData.abhyasis || []).filter(a => a.id && (!center || !a.center || a.center === center));
-  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.nameHi||"").toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
 
   const perPage = 200;
   const totalPages = Math.max(1, Math.ceil(list.length / perPage));
@@ -1513,12 +2059,13 @@ function renderDueSittings() {
   document.getElementById("duePageText").textContent = `Page ${duePage} / ${totalPages}`;
   document.getElementById("dueList").innerHTML = slice.map((a, i) => {
     const img = getPoolPhoto("Abhyasi", a.name, a.photo);
-    const waMsg = encodeURIComponent(`Namaste ${a.name} ji, aasha hai aap swasth honge. Samay milne par vyaktigat sitting ke liye zaroor milein.`);
+    const lastSit = (appData.lastSittingByAbhyasi && appData.lastSittingByAbhyasi[a.id]) || "No recent record";
+    const waMsg = encodeURIComponent(`Namaste ${a.name} ji, hope you are doing well. Please connect for your individual meditation sitting whenever convenient.`);
     return `<div class="ab-row ${borders[i % 4]}" style="cursor:default;">
       <img class="avatar avatar-sm" src="${img}">
       <div class="ab-info">
-        <div class="ab-name">${a.name}</div>
-        <div class="ab-sub">ID: ${maskId(a.id)} ${a.keypad ? '• SMS Only' : ''}</div>
+        <div class="ab-name">${bi(a.name, a.nameHi)}</div>
+        <div class="ab-sub">ID: ${maskId(a.id)} • Last: ${lastSit} ${a.keypad ? '• SMS Only' : ''}</div>
       </div>
       <div style="display:flex; gap:5px;">
         ${a.mobile ? `<a class="btn-sm" href="tel:${a.mobile}" style="text-decoration:none;">📞</a>` : ''}
@@ -1528,21 +2075,41 @@ function renderDueSittings() {
   }).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Koi ID Abhyasi nahi mila</div>`;
 }
 
+function setSitView(mode) {
+  sitViewMode = mode;
+  document.getElementById("sitSubAll").classList.toggle("active", mode === "all");
+  document.getElementById("sitSubFb").classList.toggle("active", mode === "fb");
+  renderSittingList();
+}
+function toggleFollowBack(key, ev) {
+  ev.stopPropagation();
+  if (followBackSet.has(key)) followBackSet.delete(key);
+  else followBackSet.add(key);
+  localStorage.setItem("med_followback_v42", JSON.stringify(Array.from(followBackSet)));
+  updateFbBadge();
+  renderSittingList();
+}
+function updateFbBadge() { document.getElementById("fbCount").textContent = followBackSet.size; }
+
 function renderSittingList() {
   const q = (document.getElementById("sitSearch").value || "").trim().toLowerCase();
   const center = document.getElementById("centerSelect").value;
   let list = (appData.abhyasis || []).filter(a => !center || !a.center || a.center === center);
-  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.id||"").toLowerCase().includes(q));
+  if (sitViewMode === "fb") list = list.filter(a => followBackSet.has(a.id || a.name));
+  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.nameHi||"").toLowerCase().includes(q) || (a.id||"").toLowerCase().includes(q));
+
   document.getElementById("sittingList").innerHTML = list.slice(0, 150).map(a => {
     const k = a.id || a.name;
     const isSel = sittingSelected.has(k);
+    const isFb = followBackSet.has(k);
     const img = getPoolPhoto("Abhyasi", a.name, a.photo);
     return `<div class="ab-row b-gold ${isSel?'checked':''}" onclick="toggleSitting('${k.replace(/'/g,"\\'")}')">
       <img class="avatar avatar-sm" src="${img}">
-      <div class="ab-info"><div class="ab-name">${a.name}</div><div class="ab-sub">${a.id ? maskId(a.id) : 'Regular'}</div></div>
+      <div class="ab-info"><div class="ab-name">${bi(a.name, a.nameHi)}</div><div class="ab-sub">${a.id ? maskId(a.id) : 'Regular'}</div></div>
+      <button type="button" class="btn-sm" style="padding:4px 7px; font-size:12px; ${isFb?'background:var(--gold);color:#fff;':''}" onclick="toggleFollowBack('${k.replace(/'/g,"\\'")}', event)">🔁</button>
       <span class="chk-pill">${isSel ? '✓' : '+'}</span>
     </div>`;
-  }).join("");
+  }).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Koi abhyasi nahi mila</div>`;
   document.getElementById("sitSelectedCount").textContent = sittingSelected.size + " Selected";
 }
 function toggleSitting(k) {
@@ -1564,9 +2131,9 @@ async function submitSittings() {
     abhyasis: list,
     deviceId: getDeviceId()
   };
-  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const q = JSON.parse(localStorage.getItem("med_queue_v42") || "[]");
   q.push({ type:"sitting", payload });
-  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+  localStorage.setItem("med_queue_v42", JSON.stringify(q));
   sittingSelected.clear();
   renderSittingList();
   updateSyncBar();
@@ -1574,35 +2141,21 @@ async function submitSittings() {
   if (navigator.onLine) syncPendingQueue();
 }
 
-// 30:00 Maun Timer
 function toggleTimer() {
-  if (timerInt) {
-    clearInterval(timerInt); timerInt = null;
-    document.getElementById("timerBtn").textContent = "▶ Start";
-  } else {
+  if (timerInt) { clearInterval(timerInt); timerInt = null; document.getElementById("timerBtn").textContent = "▶ Start"; }
+  else {
     document.getElementById("timerBtn").textContent = "⏸ Pause";
     timerInt = setInterval(() => {
       if (timerSecs > 0) {
         timerSecs--;
-        const m = String(Math.floor(timerSecs/60)).padStart(2,"0");
-        const s = String(timerSecs%60).padStart(2,"0");
-        document.getElementById("timerClock").textContent = m + ":" + s;
-      } else {
-        clearInterval(timerInt); timerInt = null;
-        toast("30:00 Maun Sitting poori hui.");
-      }
+        document.getElementById("timerClock").textContent = String(Math.floor(timerSecs/60)).padStart(2,"0") + ":" + String(timerSecs%60).padStart(2,"0");
+      } else { clearInterval(timerInt); timerInt = null; toast("30:00 Maun Sitting poori hui."); }
     }, 1000);
   }
 }
-function resetTimer() {
-  clearInterval(timerInt); timerInt = null; timerSecs = 1800;
-  document.getElementById("timerClock").textContent = "30:00";
-  document.getElementById("timerBtn").textContent = "▶ Start";
-}
+function resetTimer() { clearInterval(timerInt); timerInt = null; timerSecs = 1800; document.getElementById("timerClock").textContent = "30:00"; document.getElementById("timerBtn").textContent = "▶ Start"; }
 
-// ============================================================
-// AUDIO & SAHITYA (Point 1: Strictly Online Stream from audio/)
-// ============================================================
+// Audio & Sahitya (Strictly Online Stream — Never Cached)
 function renderAudioList() {
   const base = (window.APP_CONFIG && window.APP_CONFIG.AUDIO_BASE_URL) || "./audio/";
   const list = appData.literature || [];
@@ -1623,28 +2176,51 @@ function renderAudioList() {
   }).join("");
 }
 
-// History
+// History (Last 20 — English-Only WhatsApp, Separate XLSX & PDF)
 function openHistory() {
-  const hist = JSON.parse(localStorage.getItem("med_hist_v41") || "[]");
+  const hist = JSON.parse(localStorage.getItem("med_hist_v42") || "[]");
   document.getElementById("historyList").innerHTML = hist.map((e, i) => `
     <div class="card">
       <b>${e.center}</b> • ${e.dateDisplay} (${e.sessionType})
       <div style="font-size:0.84em;color:var(--muted);margin:3px 0 8px;">Place: ${e.meditationPlace} | Total: ${e.totalParticipants}</div>
-      <div class="grid-2">
-        <button class="btn-sm" onclick="shareHistory(${i})">WhatsApp</button>
-        <button class="btn-sm" onclick="csvHistory(${i})">CSV</button>
+      <div class="grid-3">
+        <button class="btn-wa" style="padding:8px 4px;font-size:12px;" onclick="shareHistory(${i})">WhatsApp</button>
+        <button class="btn-xlsx" style="padding:8px 4px;font-size:12px;" onclick="xlsxHistory(${i})">XLSX</button>
+        <button class="btn-pdf" style="padding:8px 4px;font-size:12px;" onclick="pdfHistory(${i})">PDF</button>
       </div>
     </div>`).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Abhi koi history nahi hai.</div>`;
   openModal("historyModal");
 }
-function shareHistory(i) { shareEntry(JSON.parse(localStorage.getItem("med_hist_v41")||"[]")[i]); }
-function csvHistory(i) { downloadCsv(JSON.parse(localStorage.getItem("med_hist_v41")||"[]")[i]); }
+function shareHistory(i) { shareEntry(JSON.parse(localStorage.getItem("med_hist_v42")||"[]")[i]); }
+function xlsxHistory(i) { downloadXlsx(JSON.parse(localStorage.getItem("med_hist_v42")||"[]")[i]); }
+function pdfHistory(i) { downloadPdf(JSON.parse(localStorage.getItem("med_hist_v42")||"[]")[i]); }
 
-// ============================================================
-// POINT 5: AUTO ERROR LOG + 1-TAP USER ISSUE REPORTER
-// ============================================================
+// 3-Month Reminder ICS (Sunday 8:00 AM & Wednesday 6:15 PM)
+function downloadReminderICS() {
+  const now = new Date();
+  const until = new Date(now.getTime() + 90 * 86400000);
+  const fmtU = until.getUTCFullYear() + String(until.getUTCMonth()+1).padStart(2,"0") + String(until.getUTCDate()).padStart(2,"0") + "T235959Z";
+  const nextD = (tDay, hh, mm) => {
+    const d = new Date();
+    d.setDate(d.getDate() + ((tDay + 7 - d.getDay()) % 7 || 7));
+    return d.getFullYear() + String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0") + "T" + hh + mm + "00";
+  };
+  const ics = [
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Meditation//Reminder//EN",
+    "BEGIN:VEVENT","SUMMARY:Sunday Meditation Attendance","DTSTART;TZID=Asia/Kolkata:"+nextD(0,"08","00"),"DTEND;TZID=Asia/Kolkata:"+nextD(0,"08","15"),"RRULE:FREQ=WEEKLY;BYDAY=SU;UNTIL="+fmtU,"END:VEVENT",
+    "BEGIN:VEVENT","SUMMARY:Wednesday Meditation Attendance","DTSTART;TZID=Asia/Kolkata:"+nextD(3,"18","15"),"DTEND;TZID=Asia/Kolkata:"+nextD(3,"18","30"),"RRULE:FREQ=WEEKLY;BYDAY=WE;UNTIL="+fmtU,"END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics], { type:"text/calendar;charset=utf-8" }));
+  a.download = "Meditation_Attendance_Reminder.ics";
+  a.click();
+  toast("3-Month Calendar Reminder download ho gaya!");
+}
+
+// Point 5: Auto Error Log + 1-Tap User Issue Reporter
 function queueIssue(source, category, message) {
-  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const q = JSON.parse(localStorage.getItem("med_queue_v42") || "[]");
   q.push({
     type: "issue",
     payload: {
@@ -1656,7 +2232,7 @@ function queueIssue(source, category, message) {
       deviceInfo: getDeviceInfo()
     }
   });
-  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+  localStorage.setItem("med_queue_v42", JSON.stringify(q));
   if (navigator.onLine) syncPendingQueue();
 }
 window.addEventListener("error", (ev) => {
@@ -1671,7 +2247,6 @@ function sendUserIssue() {
   toast("Dhanyawad! Aapki baat Admin tak pahunch gayi hai.");
 }
 
-// Navigation & Modals
 function switchTab(tab) {
   document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
   document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));

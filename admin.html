@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Panel - Meditation Attendance</title>
-<link rel="icon" href="./assets/lotus_icon.svg">
+<title>Admin Panel - Meditation Attendance v42</title>
+<link rel="icon" type="image/png" href="./assets/logo.png">
 <script src="./config.js"></script>
 <style>
   :root {
@@ -15,10 +15,12 @@
   * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--navy); padding-bottom: 40px; }
   .top {
-    background: var(--navy); color: #fff; padding: 14px 16px;
+    background: var(--navy); color: #fff; padding: 12px 16px;
     border-bottom: 4px solid var(--gold); display: flex; justify-content: space-between; align-items: center;
   }
-  .wrap { max-width: 760px; margin: 14px auto; padding: 0 12px; }
+  .top-brand { display: flex; align-items: center; gap: 10px; }
+  .top-brand img { width: 34px; height: 34px; border-radius: 50%; background: #FAF6EE; border: 1.5px solid var(--gold); }
+  .wrap { max-width: 780px; margin: 14px auto; padding: 0 12px; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
   .tab {
     background: var(--card); border: 1.5px solid var(--border); color: var(--navy);
@@ -27,10 +29,7 @@
   .tab.active { background: var(--gold); color: #fff; border-color: var(--gold); }
   .pane { display: none; }
   .pane.active { display: block; }
-  .card {
-    background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
-    padding: 14px; margin-bottom: 12px;
-  }
+  .card { background: var(--card); border: 1.5px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
   h3 { margin: 0 0 10px; font-size: 16px; color: var(--navy); border-left: 4px solid var(--gold); padding-left: 8px; }
   label { display: block; font-size: 13px; font-weight: 800; color: var(--gold); margin: 8px 0 4px; }
   input, select, textarea {
@@ -49,9 +48,7 @@
     padding: 5px 10px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
   }
   .chk-chip input { width: auto; }
-  .issue-row {
-    border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: var(--soft);
-  }
+  .issue-row { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 8px; background: var(--soft); }
   .toast {
     position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
     background: var(--navy); color: #fff; padding: 10px 18px; border-radius: 20px;
@@ -63,12 +60,14 @@
 <div id="toast" class="toast"></div>
 
 <div class="top">
-  <div><b>🪷 Meditation Admin Panel v41</b></div>
+  <div class="top-brand">
+    <img src="./assets/logo.png" onerror="this.src='./assets/lotus_icon.svg'" alt="Logo">
+    <b>Meditation Admin Panel v42</b>
+  </div>
   <a href="./index.html" style="color:#F6ECDA; font-weight:700; font-size:13px; text-decoration:none;">← User App</a>
 </div>
 
 <div class="wrap">
-  <!-- Login Box -->
   <div id="loginBox" class="card" style="max-width:420px; margin:30px auto;">
     <h3>Admin Login</h3>
     <label>Admin Password (Code.gs wala)</label>
@@ -76,30 +75,23 @@
     <button class="btn" onclick="doLogin()">Login Karein →</button>
   </div>
 
-  <!-- Main Admin Area -->
   <div id="adminMain" style="display:none;">
     <div class="tabs">
       <button class="tab active" onclick="openTab('audio', this)">🎙️ Audio & GitHub MP3</button>
       <button class="tab" onclick="openTab('banners', this)">🖼️ Banners & Shanti</button>
       <button class="tab" onclick="openTab('photos', this)">📷 Photos & AI Pool</button>
-      <button class="tab" onclick="openTab('places', this)">🏫 Places / Centers</button>
+      <button class="tab" onclick="openTab('places', this)">🏫 Schools / Places</button>
       <button class="tab" onclick="openTab('people', this)">👤 Preceptor / Abhyasi</button>
       <button class="tab" onclick="openTab('issues', this)">⚠️ User Issues</button>
     </div>
 
-    <!-- TAB 1: POINT 1 DIRECT GITHUB MP3 UPLOAD & LITERATURE -->
+    <!-- TAB 1: POINT 1 DIRECT GITHUB MP3 UPLOAD -->
     <div id="pane-audio" class="pane active">
       <div class="card">
         <h3>Audio (Direct GitHub MP3 Upload) & Books</h3>
         <div class="grid-2">
-          <div>
-            <label>Type</label>
-            <select id="litType"><option value="Audio">Audio</option><option value="Book">Book</option><option value="Keynote">Offline Keynote</option></select>
-          </div>
-          <div>
-            <label>Status</label>
-            <select id="litStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select>
-          </div>
+          <div><label>Type</label><select id="litType"><option value="Audio">Audio</option><option value="Book">Book</option><option value="Keynote">Offline Keynote</option></select></div>
+          <div><label>Status</label><select id="litStatus"><option value="Active">Active</option><option value="Inactive">Inactive</option></select></div>
         </div>
         <label>Title (Shirshak) *</label>
         <input type="text" id="litTitle" placeholder="Jaise: Satsang Sandesh 1">
@@ -127,10 +119,12 @@
       </div>
       <div class="card">
         <h3>Dainik Shanti Sandesh Jodein</h3>
+        <label>Title</label>
+        <input type="text" id="shTitle" value="दैनिक शांति संदेश">
         <label>Shanti Sandesh *</label>
         <textarea id="shMsg" rows="2" placeholder="Aaj ka vichar..."></textarea>
         <label>Author</label>
-        <input type="text" id="shAuthor" value="Sahaj Marg Vichar">
+        <input type="text" id="shAuthor" value="सहज मार्ग विचार">
         <label>Banner Photo (Optional)</label>
         <input type="file" accept="image/*" onchange="prepImageData(this.files[0], d => window._shImg = d)">
         <button class="btn btn-gold" onclick="saveShanti()">Shanti Sandesh Save Karein ✓</button>
@@ -141,7 +135,6 @@
     <div id="pane-photos" class="pane">
       <div class="card">
         <h3>Extra AI / Shant Photos Pool mein Add Karein</h3>
-        <p style="font-size:12.5px; color:var(--muted); margin:0 0 8px;">Jab koi naya Preceptor, Abhyasi ya Meditation Place add hoga (bina photo ke), app is pool se automatic photo le lega.</p>
         <label>Category chunein</label>
         <select id="poolCat">
           <option value="Preceptor">Preceptor Photo Pool</option>
@@ -152,22 +145,11 @@
         <input type="file" accept="image/*" onchange="prepImageData(this.files[0], d => window._poolImg = d)">
         <button class="btn" onclick="savePhotoPool()">Pool mein Photo Add Karein ✓</button>
       </div>
-
       <div class="card">
         <h3>Kisi Ek Preceptor / Abhyasi / Place ki Photo Change Karein</h3>
         <div class="grid-2">
-          <div>
-            <label>Kiski Photo?</label>
-            <select id="entType">
-              <option value="Preceptor">Preceptor</option>
-              <option value="Abhyasi">Abhyasi</option>
-              <option value="Place">Meditation Place</option>
-            </select>
-          </div>
-          <div>
-            <label>Naam ya ID *</label>
-            <input type="text" id="entKey" placeholder="Exact Naam ya ID">
-          </div>
+          <div><label>Kiski Photo?</label><select id="entType"><option value="Preceptor">Preceptor</option><option value="Abhyasi">Abhyasi</option><option value="Place">Meditation Place</option></select></div>
+          <div><label>Exact Naam ya ID *</label><input type="text" id="entKey" placeholder="Exact Naam ya ID"></div>
         </div>
         <label>Nayi Photo Chunein</label>
         <input type="file" accept="image/*" onchange="prepImageData(this.files[0], d => window._entImg = d)">
@@ -175,35 +157,48 @@
       </div>
     </div>
 
-    <!-- TAB 4: PLACES (with School / College) & CENTERS -->
+    <!-- TAB 4: SCHOOLS / COLLEGES / PLACES & CENTERS -->
     <div id="pane-places" class="pane">
       <div class="card">
-        <h3>Naya Meditation Place Jodein (Multi-Select Session Types)</h3>
+        <h3>Naya School / College / Meditation Place Jodein</h3>
         <div class="grid-2">
-          <div><label>Center *</label><input type="text" id="plCenter" placeholder="Dausa"></div>
-          <div><label>Place Name *</label><input type="text" id="plName" placeholder="Govt. Sr. Sec. School..."></div>
+          <div><label>District</label>
+            <select id="plDist">
+              <option value="Dausa">Dausa</option><option value="Alwar">Alwar</option><option value="Karauli">Karauli</option>
+              <option value="Bharatpur">Bharatpur</option><option value="Kotputli-Behror">Kotputli-Behror</option>
+              <option value="Deeg">Deeg</option><option value="Khairthal-Tijara">Khairthal-Tijara</option>
+            </select>
+          </div>
+          <div><label>Tehsil</label><input type="text" id="plTehsil" placeholder="Bandikui / Dausa..."></div>
+          <div><label>Center (Ashram ke liye)</label><input type="text" id="plCenter" placeholder="Dausa"></div>
+          <div><label>Village</label><input type="text" id="plVillage" placeholder="Village"></div>
+          <div><label>Place Name (English) *</label><input type="text" id="plName" placeholder="Govt Sr Sec School..."></div>
+          <div><label>Place Name (Hindi)</label><input type="text" id="plNameHi" placeholder="राजकीय उच्च माध्यमिक विद्यालय..."></div>
+          <div><label>Type</label><select id="plInstType"><option value="School">School</option><option value="College">College</option><option value="Center">Ashram / Center</option></select></div>
+          <div><label>Category</label><select id="plCat"><option value="Government">Government</option><option value="Private">Private</option><option value="Ashram">Ashram</option></select></div>
         </div>
         <label>Session Types (Multiple chunein)</label>
         <div class="chk-grid" id="plSessionChks">
           <label class="chk-chip"><input type="checkbox" value="Sunday Satsang"> Sunday Satsang</label>
           <label class="chk-chip"><input type="checkbox" value="Wednesday Satsang"> Wednesday Satsang</label>
           <label class="chk-chip"><input type="checkbox" value="Follow Up Session" checked> Follow Up Session</label>
-          <label class="chk-chip"><input type="checkbox" value="School / College"> School / College</label>
+          <label class="chk-chip"><input type="checkbox" value="School / College" checked> School / College</label>
           <label class="chk-chip"><input type="checkbox" value="One Day Meditation"> One Day</label>
           <label class="chk-chip"><input type="checkbox" value="Two Days Meditation"> Two Days</label>
           <label class="chk-chip"><input type="checkbox" value="Three Days Meditation"> Three Days</label>
           <label class="chk-chip"><input type="checkbox" value="Home Gathering"> Home Gathering</label>
         </div>
-        <label>Place Photo (Optional — khali par AI Pool se aayegi)</label>
+        <label>Photo (Optional)</label>
         <input type="file" accept="image/*" onchange="prepImageData(this.files[0], d => window._plImg = d)">
-        <button class="btn" onclick="savePlace()">Meditation Place Save Karein ✓</button>
+        <button class="btn" onclick="savePlace()">Place / School Save Karein ✓</button>
       </div>
 
       <div class="card">
         <h3>Naya Center Jodein</h3>
         <div class="grid-2">
-          <div><label>Center Name *</label><input type="text" id="ctName" placeholder="Dausa"></div>
-          <div><label>Center Code</label><input type="text" id="ctCode" placeholder="DS-01"></div>
+          <div><label>Center Name (English) *</label><input type="text" id="ctName" placeholder="Dausa"></div>
+          <div><label>Center Name (Hindi)</label><input type="text" id="ctNameHi" placeholder="दौसा"></div>
+          <div><label>Center Code</label><input type="text" id="ctCode" placeholder="DS-14"></div>
           <div><label>District</label><input type="text" id="ctDist" placeholder="Dausa"></div>
           <div><label>Tehsil</label><input type="text" id="ctTeh" placeholder="Dausa"></div>
         </div>
@@ -217,7 +212,8 @@
         <h3>Naya Preceptor Jodein</h3>
         <div class="grid-2">
           <div><label>ID</label><input type="text" id="prId" placeholder="PR115"></div>
-          <div><label>Name *</label><input type="text" id="prName" placeholder="Name"></div>
+          <div><label>Name (English) *</label><input type="text" id="prName" placeholder="Name"></div>
+          <div><label>Name (Hindi)</label><input type="text" id="prNameHi" placeholder="हिंदी नाम"></div>
           <div><label>Centers (comma separated)</label><input type="text" id="prCenters" placeholder="Dausa, Bandikui"></div>
           <div><label>Mobile</label><input type="tel" id="prMob" placeholder="98290..."></div>
         </div>
@@ -230,7 +226,8 @@
         <h3>Naya Abhyasi Jodein</h3>
         <div class="grid-2">
           <div><label>ID</label><input type="text" id="abId" placeholder="IN100999"></div>
-          <div><label>Name *</label><input type="text" id="abName" placeholder="Name"></div>
+          <div><label>Name (English) *</label><input type="text" id="abName" placeholder="Name"></div>
+          <div><label>Name (Hindi)</label><input type="text" id="abNameHi" placeholder="हिंदी नाम"></div>
           <div><label>Center *</label><input type="text" id="abCenter" placeholder="Dausa"></div>
           <div><label>Mobile</label><input type="tel" id="abMob" placeholder="98290..."></div>
         </div>
@@ -270,10 +267,7 @@ function openTab(id, btn) {
 }
 async function apiPost(body) {
   const url = (window.APP_CONFIG && window.APP_CONFIG.PRIMARY_API_URL) || "";
-  if (!url || url.indexOf("PASTE_") === 0) {
-    toast("Pehle config.js mein Apps Script /exec URL dalein.");
-    return { status:"ERROR" };
-  }
+  if (!url || url.indexOf("PASTE_") === 0) { toast("Pehle config.js mein Apps Script /exec URL dalein."); return { status:"ERROR" }; }
   const r = await fetch(url, { method:"POST", body: JSON.stringify({ ...body, pass: adminPass }) });
   return await r.json();
 }
@@ -285,15 +279,12 @@ async function doLogin() {
     document.getElementById("adminMain").style.display = "block";
     renderIssues(res.issues || []);
     toast("Admin login safal!");
-  } else {
-    toast((res && res.message) || "Login fail — Password ya config.js URL check karein.");
-  }
+  } else toast((res && res.message) || "Login fail — Password ya config.js URL check karein.");
 }
 async function loadAdminData() {
   const res = await apiPost({ action:"adminGetAll" });
   if (res && res.status === "OK") renderIssues(res.issues || []);
 }
-
 function prepImageData(file, cb) {
   if (!file) return;
   const fr = new FileReader();
@@ -301,11 +292,9 @@ function prepImageData(file, cb) {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas");
-      const maxW = 540;
-      let w = img.width, h = img.height;
+      const maxW = 540; let w = img.width, h = img.height;
       if (w > maxW) { h = h * (maxW / w); w = maxW; }
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h);
       cb(c.toDataURL("image/jpeg", 0.72));
       toast("Photo ready hai!");
     };
@@ -313,16 +302,11 @@ function prepImageData(file, cb) {
   };
   fr.readAsDataURL(file);
 }
-
-// Point 1: Direct GitHub MP3 Upload
 function prepAudioFile(file) {
   const st = document.getElementById("litAudioStatus");
   pendingAudioB64 = ""; pendingAudioName = "";
   if (!file) { st.textContent = ""; return; }
-  if (file.size > 10 * 1024 * 1024) {
-    document.getElementById("litAudioFile").value = "";
-    return toast("Admin direct upload ke liye MP3 10 MB se chhoti rakhein.");
-  }
+  if (file.size > 10 * 1024 * 1024) { document.getElementById("litAudioFile").value = ""; return toast("MP3 10 MB se chhoti rakhein."); }
   const clean = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "_");
   pendingAudioName = clean.endsWith(".mp3") ? clean : (clean + ".mp3");
   if (!document.getElementById("litLink").value.trim()) document.getElementById("litLink").value = pendingAudioName;
@@ -334,15 +318,11 @@ function prepAudioFile(file) {
   };
   fr.readAsDataURL(file);
 }
-
 async function saveLiterature() {
   const item = {
-    type: document.getElementById("litType").value,
-    status: document.getElementById("litStatus").value,
-    title: document.getElementById("litTitle").value.trim(),
-    category: document.getElementById("litCat").value.trim(),
-    link: document.getElementById("litLink").value.trim(),
-    message: document.getElementById("litMsg").value.trim()
+    type: document.getElementById("litType").value, status: document.getElementById("litStatus").value,
+    title: document.getElementById("litTitle").value.trim(), category: document.getElementById("litCat").value.trim(),
+    link: document.getElementById("litLink").value.trim(), message: document.getElementById("litMsg").value.trim()
   };
   if (!item.title) return toast("Title likhein.");
   if (item.type === "Audio" && pendingAudioB64) {
@@ -355,10 +335,8 @@ async function saveLiterature() {
   const res = await apiPost({ action:"adminSaveLiterature", item });
   toast(res.message || "Save ho gaya!");
   pendingAudioB64 = ""; pendingAudioName = "";
-  document.getElementById("litAudioFile").value = "";
-  document.getElementById("litAudioStatus").textContent = "";
+  document.getElementById("litAudioFile").value = ""; document.getElementById("litAudioStatus").textContent = "";
 }
-
 async function uploadBanner(key, file) {
   prepImageData(file, async (dataUrl) => {
     const res = await apiPost({ action:"adminSaveBanner", key, value: dataUrl });
@@ -366,59 +344,45 @@ async function uploadBanner(key, file) {
   });
 }
 async function saveShanti() {
-  const res = await apiPost({
-    action:"adminSaveShanti",
-    item: { message: document.getElementById("shMsg").value.trim(), author: document.getElementById("shAuthor").value.trim(), image: window._shImg || "" }
-  });
+  const res = await apiPost({ action:"adminSaveShanti", item: { title: document.getElementById("shTitle").value.trim(), message: document.getElementById("shMsg").value.trim(), author: document.getElementById("shAuthor").value.trim(), image: window._shImg || "" } });
   toast(res.message || "Save ho gaya!");
 }
 async function savePhotoPool() {
   if (!window._poolImg) return toast("Pehle photo chunein.");
   const res = await apiPost({ action:"adminSavePhotoPool", category: document.getElementById("poolCat").value, photoData: window._poolImg });
-  window._poolImg = "";
-  toast(res.message || "Pool updated!");
+  window._poolImg = ""; toast(res.message || "Pool updated!");
 }
 async function updateEntityPhoto() {
   if (!window._entImg) return toast("Pehle photo chunein.");
-  const res = await apiPost({
-    action:"adminUpdateEntityPhoto",
-    entityType: document.getElementById("entType").value,
-    nameOrId: document.getElementById("entKey").value.trim(),
-    photoData: window._entImg
-  });
-  window._entImg = "";
-  toast(res.message || "Updated!");
+  const res = await apiPost({ action:"adminUpdateEntityPhoto", entityType: document.getElementById("entType").value, nameOrId: document.getElementById("entKey").value.trim(), photoData: window._entImg });
+  window._entImg = ""; toast(res.message || "Updated!");
 }
 async function savePlace() {
   const types = Array.from(document.querySelectorAll("#plSessionChks input:checked")).map(c => c.value);
   const res = await apiPost({
     action:"adminSavePlace",
-    item: { center: document.getElementById("plCenter").value.trim(), name: document.getElementById("plName").value.trim(), sessionTypes: types, photo: window._plImg || "" }
+    item: {
+      district: document.getElementById("plDist").value, tehsil: document.getElementById("plTehsil").value.trim(),
+      center: document.getElementById("plCenter").value.trim(), village: document.getElementById("plVillage").value.trim(),
+      name: document.getElementById("plName").value.trim(), nameHi: document.getElementById("plNameHi").value.trim(),
+      instType: document.getElementById("plInstType").value, category: document.getElementById("plCat").value,
+      sessionTypes: types, photo: window._plImg || ""
+    }
   });
   toast(res.message || "Place saved!");
 }
 async function saveCenter() {
-  const res = await apiPost({
-    action:"adminSaveCenter",
-    item: { name: document.getElementById("ctName").value.trim(), code: document.getElementById("ctCode").value.trim(), district: document.getElementById("ctDist").value.trim(), tehsil: document.getElementById("ctTeh").value.trim() }
-  });
+  const res = await apiPost({ action:"adminSaveCenter", item: { name: document.getElementById("ctName").value.trim(), nameHi: document.getElementById("ctNameHi").value.trim(), code: document.getElementById("ctCode").value.trim(), district: document.getElementById("ctDist").value.trim(), tehsil: document.getElementById("ctTeh").value.trim() } });
   toast(res.message || "Center saved!");
 }
 async function savePreceptor() {
-  const res = await apiPost({
-    action:"adminSavePreceptor",
-    item: { id: document.getElementById("prId").value.trim(), name: document.getElementById("prName").value.trim(), centers: document.getElementById("prCenters").value.trim(), mobile: document.getElementById("prMob").value.trim(), photo: window._prImg || "" }
-  });
+  const res = await apiPost({ action:"adminSavePreceptor", item: { id: document.getElementById("prId").value.trim(), name: document.getElementById("prName").value.trim(), nameHi: document.getElementById("prNameHi").value.trim(), centers: document.getElementById("prCenters").value.trim(), mobile: document.getElementById("prMob").value.trim(), photo: window._prImg || "" } });
   toast(res.message || "Preceptor saved!");
 }
 async function saveAbhyasi() {
-  const res = await apiPost({
-    action:"adminSaveAbhyasi",
-    item: { id: document.getElementById("abId").value.trim(), name: document.getElementById("abName").value.trim(), center: document.getElementById("abCenter").value.trim(), mobile: document.getElementById("abMob").value.trim(), photo: window._abImg || "" }
-  });
+  const res = await apiPost({ action:"adminSaveAbhyasi", item: { id: document.getElementById("abId").value.trim(), name: document.getElementById("abName").value.trim(), nameHi: document.getElementById("abNameHi").value.trim(), center: document.getElementById("abCenter").value.trim(), mobile: document.getElementById("abMob").value.trim(), photo: window._abImg || "" } });
   toast(res.message || "Abhyasi saved!");
 }
-
 function renderIssues(list) {
   const box = document.getElementById("issuesList");
   if (!list.length) { box.innerHTML = "<div style='color:var(--muted);'>Koi issue report nahi hai.</div>"; return; }
