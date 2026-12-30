@@ -1,0 +1,1686 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FAF6EE">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Meditation Attendance</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./assets/lotus_icon.svg">
+<script src="./config.js"></script>
+<style>
+  :root {
+    --bg: #FAF6EE;
+    --card: #FFFDF8;
+    --soft: #F3EAD9;
+    --navy: #1B2438;
+    --muted: #526074;
+    --gold: #B58938;
+    --gold-bg: #F6ECDA;
+    --sage: #2D6A4F;
+    --sage-bg: #E6F2EC;
+    --border: #DFD3BC;
+    --err: #C62828;
+    --fs: 16px;
+    --c-gold: #C9971C;
+    --c-blue: #2563EB;
+    --c-yellow: #D99B00;
+    --c-orange: #D95B26;
+  }
+  body.evening {
+    --bg: #141B2B;
+    --card: #1D263A;
+    --soft: #253049;
+    --navy: #FAF6EE;
+    --muted: #B6C2D6;
+    --gold: #D1A44E;
+    --gold-bg: #2B2A24;
+    --sage: #3D8B6B;
+    --sage-bg: #1D352C;
+    --border: #33405C;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; overflow-x: hidden;
+    background: var(--bg); color: var(--navy); font-size: var(--fs); line-height: 1.4;
+  }
+  body { padding-bottom: 122px; }
+
+  /* Top-Left Red Offline Badge (Point 10 Base) */
+  #offlineBadge {
+    display: none; position: fixed; top: 8px; left: 8px; z-index: 200;
+    background: var(--err); color: #fff; font-size: 12px; font-weight: 800;
+    padding: 4px 10px; border-radius: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky; top: 0; z-index: 80;
+    background: var(--bg); border-bottom: 1.5px solid var(--border);
+    padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .brand img { width: 34px; height: 34px; flex-shrink: 0; }
+  .brand-title { font-size: 16px; font-weight: 800; line-height: 1.15; color: var(--navy); }
+  .header-actions { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+  .h-pill {
+    background: var(--card); color: var(--navy); border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 5px 9px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px; min-height: 32px;
+  }
+  .h-pill.install-btn {
+    background: var(--sage); color: #fff; border-color: var(--sage);
+  }
+  .h-pill.issue-btn {
+    border-color: var(--gold); color: var(--gold);
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 10px 12px; }
+
+  /* Pending Sync Bar */
+  .sync-bar {
+    display: none; background: #FFF3CD; color: #7C4D00; border: 1.5px solid #F2C94C;
+    border-radius: 12px; padding: 8px 12px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .sync-bar button {
+    background: var(--navy); color: #fff; border: none; border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Shanti Sandesh Banner (Point 6: Bottom-Right Toggle for Thumb) */
+  .shanti-card {
+    position: relative; background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; overflow: hidden; margin-bottom: 12px;
+    box-shadow: 0 3px 10px rgba(27,36,56,0.06);
+  }
+  .shanti-inner {
+    display: grid; grid-template-columns: 1.15fr 0.85fr; min-height: 134px;
+    align-items: center;
+  }
+  .shanti-card.collapsed .shanti-inner { display: none; }
+  .shanti-collapsed-bar {
+    display: none; padding: 10px 52px 10px 14px; font-size: 13.5px; font-weight: 700; color: var(--gold);
+  }
+  .shanti-card.collapsed .shanti-collapsed-bar { display: block; }
+  .shanti-text { padding: 12px 10px 26px 14px; }
+  .shanti-tag {
+    display: inline-block; background: var(--gold); color: #fff;
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 14px; margin-bottom: 6px;
+  }
+  .shanti-msg { font-size: 1em; font-weight: 800; line-height: 1.35; color: var(--navy); }
+  .shanti-author { font-size: 0.78em; color: var(--muted); margin-top: 4px; font-weight: 600; }
+  .shanti-img { width: 100%; height: 100%; min-height: 134px; object-fit: cover; display: block; }
+  .shanti-dots {
+    position: absolute; bottom: 8px; left: 14px; display: flex; gap: 6px; z-index: 3;
+  }
+  .shanti-card.collapsed .shanti-dots { display: none; }
+  .s-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); cursor: pointer; }
+  .s-dot.active { background: var(--gold); width: 18px; border-radius: 6px; }
+  .shanti-toggle {
+    position: absolute; bottom: 8px; right: 8px; z-index: 5;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--card); color: var(--navy); border: 1.5px solid var(--gold);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.14); font-size: 15px; font-weight: 800;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Cards & Form Controls */
+  .card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 15px; padding: 12px 13px; margin-bottom: 11px;
+    box-shadow: 0 2px 8px rgba(27,36,56,0.04);
+  }
+  .card.gold-strip {
+    background: var(--gold-bg); border: 2px solid var(--gold);
+  }
+  .lbl {
+    display: block; font-size: 0.84em; font-weight: 800; color: var(--gold);
+    margin-bottom: 5px;
+  }
+  .inp, select {
+    width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+    border-radius: 11px; font-size: 0.96em; font-weight: 700;
+    background: var(--card); color: var(--navy); min-height: 46px;
+  }
+  .inp:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(181,137,56,0.18); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+  /* Date Box (Point 4: Click anywhere to open, auto-close on pick) */
+  .date-wrap { position: relative; }
+  .date-wrap input[type="date"] { position: relative; cursor: pointer; }
+  .date-wrap input[type="date"]::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
+  }
+
+  /* Custom Preceptor Picker with Photo */
+  .picker-wrap { position: relative; }
+  .picker-btn {
+    width: 100%; padding: 8px 11px; border: 1.5px solid var(--border);
+    border-radius: 12px; background: var(--card); color: var(--navy);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer; min-height: 54px; text-align: left;
+  }
+  .picker-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar {
+    width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
+    border: 2px solid var(--gold); background: var(--soft); flex-shrink: 0;
+  }
+  .avatar-sm { width: 36px; height: 36px; }
+  .picker-menu {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 95;
+    background: var(--card); border: 2px solid var(--gold); border-radius: 12px;
+    margin-top: 4px; max-height: 260px; overflow-y: auto;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+  }
+  .picker-opt {
+    display: flex; align-items: center; gap: 10px; padding: 9px 11px;
+    border-bottom: 1px solid var(--border); cursor: pointer; font-size: 0.92em;
+  }
+  .picker-opt:hover { background: var(--gold-bg); }
+
+  /* Point 17: Meditation Place Photo Card (Shown ONLY after selection) */
+  #placePhotoCard {
+    display: none; margin-top: 9px; border: 1.5px solid var(--border);
+    border-radius: 12px; overflow: hidden; background: var(--soft);
+  }
+  #placePhotoCard img { width: 100%; height: 118px; object-fit: cover; display: block; }
+  .place-meta {
+    padding: 7px 10px; font-size: 0.82em; font-weight: 700; color: var(--navy);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+  }
+
+  /* Live Suggestion Dropdown (Point 8, 9, 15, 16) */
+  .sugg-wrap { position: relative; }
+  .sugg-list {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 90;
+    background: var(--card); border: 2px solid var(--gold); border-radius: 11px;
+    margin-top: 3px; max-height: 220px; overflow-y: auto;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.16);
+  }
+  .sugg-item {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.92em;
+  }
+  .sugg-item:hover { background: var(--gold-bg); }
+
+  /* Chips & Badges */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .chip {
+    background: var(--gold-bg); border: 1.5px solid var(--gold); color: var(--navy);
+    padding: 5px 10px; border-radius: 20px; font-size: 0.84em; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .chip button { background: none; border: none; color: var(--err); font-size: 16px; font-weight: 800; cursor: pointer; padding: 0; }
+  .mob-badge {
+    background: var(--sage-bg); color: var(--sage); border: 1px solid var(--sage);
+    border-radius: 8px; padding: 2px 7px; font-size: 0.78em; font-weight: 800;
+  }
+
+  /* Abhyasi Attendance Rows with 4-Color Left Border */
+  .ab-row {
+    display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border: 1.5px solid var(--border); border-left-width: 6px; border-radius: 12px;
+    margin-bottom: 7px; background: var(--card); cursor: pointer;
+  }
+  .ab-row.b-gold { border-left-color: var(--c-gold); }
+  .ab-row.b-blue { border-left-color: var(--c-blue); }
+  .ab-row.b-yellow { border-left-color: var(--c-yellow); }
+  .ab-row.b-orange { border-left-color: var(--c-orange); }
+  .ab-row.checked { background: var(--sage-bg); border-color: var(--sage); }
+  .ab-info { flex: 1; min-width: 0; }
+  .ab-name { font-size: 0.95em; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-sub { font-size: 0.78em; color: var(--muted); font-weight: 600; }
+  .chk-pill {
+    padding: 5px 10px; border-radius: 16px; font-size: 0.78em; font-weight: 800;
+    border: 1.5px solid var(--border); color: var(--muted); background: var(--bg);
+  }
+  .ab-row.checked .chk-pill { background: var(--sage); color: #fff; border-color: var(--sage); }
+
+  /* Quick Counter */
+  .counter-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .c-btn {
+    padding: 10px 4px; border-radius: 10px; border: 1.5px solid var(--border);
+    background: var(--soft); color: var(--navy); font-weight: 800; font-size: 0.9em; cursor: pointer;
+  }
+  .c-btn.plus { background: var(--gold); color: #fff; border-color: var(--gold); }
+
+  /* Primary Save Button */
+  .btn-save {
+    width: 100%; padding: 14px; border-radius: 14px; border: none;
+    background: var(--sage); color: #fff; font-size: 1.05em; font-weight: 800;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(45,106,79,0.28); margin-top: 6px;
+  }
+  .btn-sm {
+    padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--gold);
+    background: var(--gold-bg); color: var(--navy); font-size: 0.85em; font-weight: 800; cursor: pointer;
+  }
+
+  /* Raised Floating 3-Tab Bottom Navigation Bar */
+  .bottom-nav {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    width: calc(100% - 24px); max-width: 616px; z-index: 85;
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 22px; padding: 6px;
+    box-shadow: 0 8px 24px rgba(27,36,56,0.16);
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
+  }
+  .nav-tab {
+    background: transparent; border: none; border-radius: 16px; padding: 8px 4px;
+    color: var(--muted); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .nav-tab.active {
+    background: var(--gold-bg); color: var(--navy); border: 1.5px solid var(--gold);
+  }
+
+  /* Tab Panes */
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* Visual Banner for Due Sittings & Abhyasi Sitting (Point 7 Admin Changeable) */
+  .tab-banner {
+    width: 100%; height: 120px; object-fit: cover; border-radius: 14px;
+    border: 1.5px solid var(--border); margin-bottom: 10px; display: block;
+  }
+
+  /* Maun Timer Card */
+  .timer-card {
+    text-align: center; background: var(--gold-bg); border: 2px solid var(--gold);
+    border-radius: 14px; padding: 12px; margin-bottom: 10px;
+  }
+  .timer-clock { font-size: 2em; font-weight: 900; color: var(--navy); letter-spacing: 1px; }
+
+  /* Modals */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(20,27,43,0.68);
+    z-index: 150; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal {
+    background: var(--card); color: var(--navy); width: 100%; max-width: 480px;
+    border-radius: 18px; padding: 16px; max-height: 86vh; overflow-y: auto;
+    border-top: 5px solid var(--gold); position: relative;
+  }
+  .close-x {
+    position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
+    border-radius: 50%; border: none; background: var(--err); color: #fff;
+    font-size: 18px; font-weight: 800; cursor: pointer;
+  }
+  .toast {
+    position: fixed; bottom: 105px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: var(--bg); padding: 10px 16px;
+    border-radius: 22px; font-size: 13.5px; font-weight: 700; z-index: 250;
+    display: none; box-shadow: 0 4px 16px rgba(0,0,0,0.3); text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="offlineBadge">No Internet</div>
+<div id="toast" class="toast"></div>
+
+<!-- Top Header -->
+<header class="app-header">
+  <div class="brand">
+    <img src="./assets/lotus_icon.svg" alt="Lotus">
+    <div class="brand-title">Meditation<br>Attendance</div>
+  </div>
+  <div class="header-actions">
+    <button class="h-pill" onclick="changeFont(-1)" title="Chhota font">A-</button>
+    <button class="h-pill" onclick="changeFont(1)" title="Bada font">A+</button>
+    <button class="h-pill" onclick="toggleEvening()" id="themeBtn" title="Evening Mode">🌙</button>
+    <button class="h-pill" onclick="openModal('audioModal')">📖 Sahitya</button>
+    <button class="h-pill" onclick="openHistory()">History</button>
+    <button class="h-pill issue-btn" onclick="openModal('issueModal')">⚠️ Dikkat</button>
+    <button class="h-pill install-btn" id="installBtn" onclick="triggerInstall()" style="display:none;">⬇ Install App</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="syncBar" class="sync-bar">
+    <span id="syncBarText">0 entry pending hai</span>
+    <button onclick="syncPendingQueue()">Sync Now</button>
+  </div>
+
+  <!-- Point 6: Dainik Shanti Sandesh Banner with Bottom-Right Thumb Toggle -->
+  <div id="shantiCard" class="shanti-card">
+    <div class="shanti-collapsed-bar">✦ Dainik Shanti Sandesh</div>
+    <div class="shanti-inner">
+      <div class="shanti-text">
+        <span class="shanti-tag">Dainik Shanti Sandesh</span>
+        <div id="shantiMsg" class="shanti-msg">मौन और प्रार्थना से हृदय में शांति का उदय होता है।</div>
+        <div id="shantiAuthor" class="shanti-author">— सहज मार्ग विचार</div>
+      </div>
+      <img id="shantiImg" class="shanti-img" src="./assets/banner_1.svg" alt="Shanti Sandesh">
+    </div>
+    <div id="shantiDots" class="shanti-dots"></div>
+    <button class="shanti-toggle" id="shantiToggleBtn" onclick="toggleShanti()" aria-label="Toggle Banner">▲</button>
+  </div>
+
+  <!-- ================= TAB 1: ATTENDANCE (CENTER) ================= -->
+  <section id="pane-attendance" class="pane active">
+    <!-- Preceptor Card with Photo (Point 12) -->
+    <div class="card">
+      <span class="lbl">Preceptor (मार्गदर्शक)</span>
+      <input type="hidden" id="preceptorVal">
+      <div class="picker-wrap" id="precWrap">
+        <button type="button" class="picker-btn" onclick="togglePrecMenu()">
+          <div class="picker-main" id="precDisplay">
+            <img class="avatar" src="./assets/preceptor_1.svg" alt="">
+            <span><b>Preceptor chunein...</b></span>
+          </div>
+          <span>▼</span>
+        </button>
+        <div class="picker-menu" id="precMenu">
+          <div style="padding:8px; border-bottom:1px solid var(--border);">
+            <input type="text" class="inp" id="precSearch" placeholder="Preceptor search karein..." oninput="renderPreceptors()">
+          </div>
+          <div id="precList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gold Highlighted Date (Today) + Center + Session Type & Time (Point 4, 11, 14, 15) -->
+    <div class="card gold-strip">
+      <div class="grid-2">
+        <div>
+          <span class="lbl">Date * (Today)</span>
+          <div class="date-wrap" onclick="openCal('dateInput')">
+            <input type="date" id="dateInput" class="inp" onchange="onDatePicked(this)">
+          </div>
+        </div>
+        <div>
+          <span class="lbl">Center *</span>
+          <select id="centerSelect" onchange="onCenterChange()"></select>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:9px;">
+        <div>
+          <span class="lbl">Session Type *</span>
+          <select id="sessionType" onchange="onSessionTypeChange()">
+            <option value="Sunday Satsang">Sunday Satsang</option>
+            <option value="Wednesday Satsang">Wednesday Satsang</option>
+            <option value="Follow Up Session">Follow Up Session</option>
+            <option value="One Day Meditation">One Day Meditation</option>
+            <option value="Two Days Meditation">Two Days Meditation</option>
+            <option value="Three Days Meditation">Three Days Meditation</option>
+            <option value="Home Gathering">Home Gathering</option>
+            <option value="School / College">School / College</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+        <div>
+          <span class="lbl">Session Time *</span>
+          <select id="sessionTime">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- District / Tehsil / Village (Shown ONLY for sessions other than Sunday, Wednesday, Follow Up) -->
+    <div id="locationCard" class="card" style="display:none;">
+      <div class="grid-3">
+        <div>
+          <span class="lbl">District (ज़िला)</span>
+          <input type="text" id="districtInput" class="inp" list="rajDistricts" placeholder="District">
+          <datalist id="rajDistricts">
+            <option value="Dausa"><option value="Alwar"><option value="Bharatpur">
+            <option value="Karauli"><option value="Deeg"><option value="Khairthal-Tijara"><option value="Kotputli-Behror">
+          </datalist>
+        </div>
+        <div>
+          <span class="lbl">Tehsil (तहसील)</span>
+          <input type="text" id="tehsilInput" class="inp" placeholder="Tehsil">
+        </div>
+        <div>
+          <span class="lbl">Village (गाँव)</span>
+          <input type="text" id="villageInput" class="inp" placeholder="Village">
+        </div>
+      </div>
+    </div>
+
+    <!-- Meditation Place + Live Contains Search + Photo Card AFTER Selection (Point 15, 16, 17) -->
+    <div class="card">
+      <span class="lbl" id="placeLabel">Meditation Place (ध्यान स्थल) *</span>
+      <div class="sugg-wrap" id="placeSuggWrap">
+        <input type="text" id="placeInput" class="inp" autocomplete="off"
+               placeholder="Naam ka koi bhi akshar likhein ya chunein..."
+               onfocus="renderPlaceSuggestions()" oninput="onPlaceTyping()">
+        <div id="placeSuggList" class="sugg-list"></div>
+      </div>
+      <!-- Point 17: Photo card appears ONLY after place is selected/entered -->
+      <div id="placePhotoCard">
+        <img id="placePhotoImg" src="./assets/place_1.svg" alt="Meditation Place">
+        <div class="place-meta">
+          <span id="placePhotoName">-</span>
+          <span id="placeLastStats" style="color:var(--sage);">New / First Entry</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Point 8 & 9: Coordinator (non-Sun/Wed) + Volunteer (All) with Unified Name/ID Search & 3-Digit Mobile -->
+    <div class="card">
+      <div id="coordSection" style="display:none; margin-bottom:12px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
+        <span class="lbl">Coordinator (समन्वयक — Naam ya ID likhein)</span>
+        <div class="sugg-wrap" id="coordSuggWrap">
+          <input type="text" id="coordInput" class="inp" autocomplete="off"
+                 placeholder="Coordinator Naam ya poori ID likhein..."
+                 onfocus="renderPersonSugg('coord')" oninput="onPersonTyping('coord')">
+          <div id="coordSuggList" class="sugg-list"></div>
+        </div>
+        <div id="coordSelectedBar" style="display:none; margin-top:7px; align-items:center; justify-content:space-between; gap:8px;">
+          <span id="coordSelectedText" style="font-weight:800; font-size:0.9em;"></span>
+          <span id="coordMobBadge" class="mob-badge"></span>
+          <button type="button" class="btn-sm" onclick="clearPerson('coord')" style="padding:4px 8px;">✕</button>
+        </div>
+        <div id="coordMobWrap" style="display:none; margin-top:7px;">
+          <input type="tel" id="coordMobile" class="inp" maxlength="10" placeholder="Coordinator Mobile Number (10 digits)">
+        </div>
+      </div>
+
+      <div>
+        <span class="lbl">Volunteer (स्वयंसेवक — Naam ya ID likhein)</span>
+        <div class="sugg-wrap" id="volSuggWrap">
+          <input type="text" id="volInput" class="inp" autocomplete="off"
+                 placeholder="Volunteer Naam ya poori ID likhein..."
+                 onfocus="renderPersonSugg('vol')" oninput="onPersonTyping('vol')">
+          <div id="volSuggList" class="sugg-list"></div>
+        </div>
+        <div id="volSelectedBar" style="display:none; margin-top:7px; align-items:center; justify-content:space-between; gap:8px;">
+          <span id="volSelectedText" style="font-weight:800; font-size:0.9em;"></span>
+          <span id="volMobBadge" class="mob-badge"></span>
+          <button type="button" class="btn-sm" onclick="clearPerson('vol')" style="padding:4px 8px;">✕</button>
+        </div>
+        <div id="volMobWrap" style="display:none; margin-top:7px;">
+          <input type="tel" id="volMobile" class="inp" maxlength="10" placeholder="Volunteer Mobile Number (10 digits)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Multi-Day Participants + Total Participants Counter -->
+    <div class="card">
+      <div id="multiDayWrap" style="display:none; margin-bottom:10px;">
+        <span class="lbl">Day-wise Participants</span>
+        <div class="grid-3">
+          <input type="number" id="day1" class="inp" min="0" placeholder="1st Day" oninput="syncMultiDayTotal()">
+          <input type="number" id="day2" class="inp" min="0" placeholder="2nd Day" oninput="syncMultiDayTotal()">
+          <input type="number" id="day3" class="inp" min="0" placeholder="3rd Day" oninput="syncMultiDayTotal()">
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="lbl" style="margin:0;">Total Participants (कुल उपस्थिति) *</span>
+        <span id="selectedAbhBadge" class="mob-badge">0 Abhyasi</span>
+      </div>
+      <input type="number" id="totalParticipants" class="inp" min="0" max="4999" value="0" style="margin-top:6px; font-size:1.15em; text-align:center;">
+      <div class="counter-row">
+        <button type="button" class="c-btn" onclick="adjTotal(-5)">-5</button>
+        <button type="button" class="c-btn" onclick="adjTotal(-1)">-1</button>
+        <button type="button" class="c-btn plus" onclick="adjTotal(1)">+1</button>
+        <button type="button" class="c-btn plus" onclick="adjTotal(5)">+5</button>
+        <button type="button" class="c-btn plus" onclick="adjTotal(10)">+10</button>
+      </div>
+    </div>
+
+    <!-- Abhyasi Attendance List with Circular Photos + Add New (Point 10 Conditional Mobile) -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="lbl" style="margin:0;">Abhyasi Attendance (अभ्यासी उपस्थिति)</span>
+        <button type="button" class="btn-sm" onclick="toggleAddNewBox()">+ Add New</button>
+      </div>
+
+      <!-- Point 10: Add New Abhyasi (Mobile box opens ONLY when user types name) -->
+      <div id="addNewBox" style="display:none; background:var(--soft); padding:10px; border-radius:12px; margin-bottom:10px;">
+        <div style="display:flex; gap:7px;">
+          <input type="text" id="newAbhName" class="inp" placeholder="Naye abhyasi ka naam likhein..." oninput="onNewAbhTyping()">
+          <button type="button" class="btn-sm" onclick="addNewAbhyasi()" style="background:var(--sage); color:#fff; border-color:var(--sage);">Add</button>
+        </div>
+        <div id="newAbhMobWrap" style="display:none; margin-top:7px;">
+          <input type="tel" id="newAbhMob" class="inp" maxlength="10" placeholder="Mobile Number (10 digits, optional)">
+        </div>
+        <div id="newAbhChips" class="chips"></div>
+      </div>
+
+      <!-- Search Abhyasi (NO mobile search as per Base rule) -->
+      <input type="text" id="abhSearch" class="inp" style="margin-bottom:9px;"
+             placeholder="Naam ya ID se search karein..." oninput="renderAbhyasiList()">
+      <div id="abhyasiList" style="max-height:320px; overflow-y:auto;"></div>
+    </div>
+
+    <!-- Event Photos (Max 5) -->
+    <div class="card">
+      <span class="lbl">Event Photos (Max 5 — Auto Compress)</span>
+      <input type="file" id="eventPhotos" class="inp" accept="image/*" multiple onchange="handleEventPhotos(this.files)">
+      <div id="photoPreviewRow" class="chips"></div>
+    </div>
+
+    <button type="button" class="btn-save" onclick="submitAttendance()">Save Attendance ✓</button>
+  </section>
+
+  <!-- ================= TAB 2: DUE SITTINGS (LEFT) ================= -->
+  <section id="pane-due" class="pane">
+    <img id="dueBannerImg" class="tab-banner" src="./assets/banner_due.svg" alt="Due Sittings">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="lbl" style="margin:0;">Due Sittings (ID Abhyasis Only)</span>
+        <span id="dueTotalBadge" class="mob-badge">0 ID</span>
+      </div>
+      <input type="text" id="dueSearch" class="inp" placeholder="Naam ya ID search karein..." oninput="duePage=1; renderDueSittings();">
+      <div style="display:flex; gap:10px; font-size:11.5px; font-weight:700; margin:8px 0; flex-wrap:wrap;">
+        <span style="color:var(--c-gold);">● 0-10d</span>
+        <span style="color:var(--c-blue);">● 11-28d</span>
+        <span style="color:var(--c-yellow);">● 29d-2m</span>
+        <span style="color:var(--c-orange);">● 2m+</span>
+      </div>
+      <div id="dueList"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
+        <button class="btn-sm" onclick="if(duePage>1){duePage--;renderDueSittings();}">← Prev</button>
+        <span id="duePageText" style="font-weight:800; font-size:0.85em;">Page 1 / 1</span>
+        <button class="btn-sm" onclick="duePage++;renderDueSittings();">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: ABHYASI SITTING (RIGHT) ================= -->
+  <section id="pane-sitting" class="pane">
+    <img id="sittingBannerImg" class="tab-banner" src="./assets/banner_sitting.svg" alt="Abhyasi Sitting">
+    <div class="timer-card">
+      <div style="font-size:0.82em; font-weight:800; color:var(--gold);">30:00 Maun Sitting Timer</div>
+      <div id="timerClock" class="timer-clock">30:00</div>
+      <div style="display:flex; justify-content:center; gap:8px; margin-top:6px;">
+        <button class="btn-sm" onclick="toggleTimer()" id="timerBtn">▶ Start</button>
+        <button class="btn-sm" onclick="resetTimer()">↻ Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <span class="lbl">Sitting Date</span>
+          <div class="date-wrap" onclick="openCal('sitDate')">
+            <input type="date" id="sitDate" class="inp" onchange="this.blur()">
+          </div>
+        </div>
+        <div>
+          <span class="lbl">Selected</span>
+          <div id="sitSelectedCount" class="inp" style="display:flex; align-items:center; justify-content:center; color:var(--sage);">0 Selected</div>
+        </div>
+      </div>
+      <input type="text" id="sitSearch" class="inp" style="margin-bottom:8px;" placeholder="Abhyasi naam ya ID search karein..." oninput="renderSittingList()">
+      <div id="sittingList" style="max-height:310px; overflow-y:auto;"></div>
+      <button type="button" class="btn-save" onclick="submitSittings()">Save Sittings ✓</button>
+    </div>
+  </section>
+</div>
+
+<!-- Raised Floating 3-Tab Bottom Navigation Bar -->
+<nav class="bottom-nav">
+  <button class="nav-tab" id="nav-due" onclick="switchTab('due')">
+    <span>🕊️</span><span>Due Sittings</span>
+  </button>
+  <button class="nav-tab active" id="nav-attendance" onclick="switchTab('attendance')">
+    <span>🪷</span><span>Attendance</span>
+  </button>
+  <button class="nav-tab" id="nav-sitting" onclick="switchTab('sitting')">
+    <span>🧘</span><span>Abhyasi Sitting</span>
+  </button>
+</nav>
+
+<!-- Audio & Sahitya Modal (Point 1: Online Stream Only, Never IndexedDB) -->
+<div id="audioModal" class="modal-bg">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('audioModal')">×</button>
+    <h3 style="margin:0 0 10px;">📖 Sahitya & Audio</h3>
+    <div id="audioList"></div>
+  </div>
+</div>
+
+<!-- History Modal (Last 20) -->
+<div id="historyModal" class="modal-bg">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('historyModal')">×</button>
+    <h3 style="margin:0 0 10px;">Pichhli Entries (Last 20)</h3>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- Thank You Modal -->
+<div id="thanksModal" class="modal-bg">
+  <div class="modal" style="text-align:center;">
+    <button class="close-x" onclick="closeModal('thanksModal')">×</button>
+    <img src="./assets/lotus_icon.svg" style="width:54px; height:54px; margin-bottom:6px;">
+    <h3 style="margin:0 0 6px; color:var(--sage);">Dhanyawad!</h3>
+    <div id="thanksBody" style="font-size:0.92em; margin-bottom:12px; text-align:left; background:var(--soft); padding:10px; border-radius:10px;"></div>
+    <div class="grid-2">
+      <button class="btn-save" style="margin:0; background:#1E9E4E;" onclick="shareEntry(lastSavedEntry)">WhatsApp Share</button>
+      <button class="btn-save" style="margin:0; background:var(--navy);" onclick="downloadCsv(lastSavedEntry)">Download CSV</button>
+    </div>
+  </div>
+</div>
+
+<!-- Point 5: 1-Tap User Issue Reporter Modal -->
+<div id="issueModal" class="modal-bg">
+  <div class="modal">
+    <button class="close-x" onclick="closeModal('issueModal')">×</button>
+    <h3 style="margin:0 0 8px;">⚠️ App mein Dikkat Batayein</h3>
+    <p style="font-size:0.85em; color:var(--muted); margin:0 0 10px;">Aapki jankari seedhe Admin tak pahunchegi taaki ise turant theek kiya ja sake.</p>
+    <span class="lbl">Samasya chunein</span>
+    <select id="issueCat" style="margin-bottom:8px;">
+      <option value="List load nahi ho rahi">List load nahi ho rahi</option>
+      <option value="Sync atka hua hai">Sync atka hua hai</option>
+      <option value="Audio nahi chal raha">Audio nahi chal raha</option>
+      <option value="Photo nahi dikh rahi">Photo nahi dikh rahi</option>
+      <option value="Anya dikkat">Anya dikkat</option>
+    </select>
+    <span class="lbl">Kuch aur likhna ho (optional)</span>
+    <textarea id="issueText" class="inp" rows="3" placeholder="Apni baat likhein..."></textarea>
+    <button class="btn-save" onclick="sendUserIssue()">Admin ko Bhejein ✓</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// SAMPLE FALLBACK DATA (Instant first-load look before Sheet sync)
+// ============================================================
+const DEFAULT_POOLS = {
+  Preceptor: ["./assets/preceptor_1.svg","./assets/preceptor_2.svg","./assets/preceptor_3.svg","./assets/preceptor_4.svg"],
+  Abhyasi:   ["./assets/abhyasi_1.svg","./assets/abhyasi_2.svg","./assets/abhyasi_3.svg","./assets/abhyasi_4.svg"],
+  Place:     ["./assets/place_1.svg","./assets/place_2.svg","./assets/place_3.svg","./assets/place_4.svg"]
+};
+
+let appData = {
+  preceptors: [
+    { id:"PR101", name:"Ashok Kumar Sharma", nameHi:"अशोक कुमार शर्मा", center:"Dausa", centers:["Dausa"], mobile:"9414011101", photo:"" },
+    { id:"PR102", name:"Kamlesh Jain", nameHi:"कमलेश जैन", center:"Bandikui", centers:["Bandikui"], mobile:"9414011102", photo:"" },
+    { id:"PR103", name:"Devendra Singh", nameHi:"देवेंद्र सिंह", center:"Mahwa", centers:["Mahwa"], mobile:"9414011103", photo:"" },
+    { id:"PR104", name:"Omprakash Saini", nameHi:"ओमप्रकाश सैनी", center:"Dausa", centers:["Dausa"], mobile:"9414011104", photo:"" }
+  ],
+  centers: [
+    { name:"Dausa", code:"DS-01", district:"Dausa", tehsil:"Dausa", photo:"" },
+    { name:"Bandikui", code:"BK-02", district:"Dausa", tehsil:"Bandikui", photo:"" },
+    { name:"Mahwa", code:"MH-03", district:"Dausa", tehsil:"Mahwa", photo:"" },
+    { name:"Rajgarh", code:"RJ-04", district:"Alwar", tehsil:"Rajgarh", photo:"" }
+  ],
+  places: [
+    { center:"Dausa", name:"Dausa Main Ashram", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], photo:"" },
+    { center:"Dausa", name:"Govt. Senior Secondary School, Somnath Nagar", sessionTypes:["School / College","Follow Up Session"], photo:"" },
+    { center:"Dausa", name:"P.G. College Dausa", sessionTypes:["School / College","Follow Up Session"], photo:"" },
+    { center:"Bandikui", name:"Railway Colony Center", sessionTypes:["Sunday Satsang","Wednesday Satsang","Follow Up Session"], photo:"" },
+    { center:"Mahwa", name:"Jaipur Road Ashram", sessionTypes:["Sunday Satsang","Follow Up Session","One Day Meditation"], photo:"" }
+  ],
+  abhyasis: [
+    { id:"IN100943", name:"Rajesh Sharma", nameHi:"राजेश शर्मा", center:"Dausa", mobile:"9829011001", keypad:false, photo:"" },
+    { id:"IN100944", name:"Sunita Verma", nameHi:"सुनीता वर्मा", center:"Dausa", mobile:"9829011002", keypad:false, photo:"" },
+    { id:"IN100945", name:"Mohan Lal Meena", nameHi:"मोहन लाल मीणा", center:"Dausa", mobile:"9829011003", keypad:true, photo:"" },
+    { id:"IN100946", name:"Rekha Devi", nameHi:"रेखा देवी", center:"Dausa", mobile:"9829011004", keypad:false, photo:"" },
+    { id:"IN100947", name:"Anil Kumar Gupta", nameHi:"अनिल कुमार गुप्ता", center:"Bandikui", mobile:"9829011005", keypad:false, photo:"" }
+  ],
+  shanti: [
+    { message:"मौन और प्रार्थना से हृदय में शांति का उदय होता है।", author:"सहज मार्ग विचार", image:"./assets/banner_1.svg" },
+    { message:"हृदय का खुलापन प्रेम और सरलता को जन्म देता है।", author:"सहज मार्ग विचार", image:"./assets/banner_2.svg" },
+    { message:"सरल सेवा और नियमित अभ्यास ही सच्ची प्रगति है।", author:"सहज मार्ग विचार", image:"./assets/banner_3.svg" },
+    { message:"प्रातःकाल का ध्यान पूरे दिन को शांत और उज्ज्वल बनाता है।", author:"सहज मार्ग विचार", image:"./assets/banner_4.svg" }
+  ],
+  literature: [
+    { type:"Audio", title:"सत्संग संदेश 1", category:"मुख्य संदेश", link:"audio1.mp3", message:"मन को शांत रखकर सुबह का ध्यान शुरू करें।" }
+  ],
+  settings: {},
+  photoPools: { Preceptor:[], Abhyasi:[], Place:[] },
+  lastByPlace: {},
+  lastSittingByAbhyasi: {}
+};
+
+// State
+let selectedAbhyasis = new Set();
+let sittingSelected = new Set();
+let newAbhyasiList = [];
+let eventPhotos = [];
+let coordObj = { name:"", id:"", mobile:"", matchedById:false };
+let volObj = { name:"", id:"", mobile:"", matchedById:false };
+let shantiIdx = 0, shantiTimer = null;
+let duePage = 1;
+let lastSavedEntry = null;
+let deferredPrompt = null;
+let lastKnownDay = "";
+let userPickedDateManually = false;
+let timerSecs = 1800, timerInt = null;
+
+// Deterministic AI Pool Photo Picker (Point 12 & 13)
+function hashStr(s) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) - h) + s.charCodeAt(i);
+  return Math.abs(h);
+}
+function getPoolPhoto(category, name, customUrl) {
+  if (customUrl && customUrl.trim()) return customUrl.trim();
+  const extra = (appData.photoPools && appData.photoPools[category]) ? appData.photoPools[category] : [];
+  const combined = [...DEFAULT_POOLS[category], ...extra];
+  const idx = hashStr(String(name || "default")) % combined.length;
+  return combined[idx];
+}
+
+// Device ID (Persistent)
+function getDeviceId() {
+  let id = localStorage.getItem("med_device_id");
+  if (!id) {
+    id = "DEV-" + Date.now().toString(36).toUpperCase() + "-" + Math.floor(100 + Math.random()*900);
+    localStorage.setItem("med_device_id", id);
+  }
+  return id;
+}
+function getDeviceInfo() {
+  return (navigator.platform || "Device") + " | " + window.innerWidth + "x" + window.innerHeight;
+}
+function todayIso() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function fmtIndianDate(iso) {
+  if (!iso || iso.indexOf("-") === -1) return iso || "";
+  const p = iso.split("-");
+  return p[2] + "-" + p[1] + "-" + p[0];
+}
+function maskMobile3(m) {
+  const s = String(m || "").replace(/\D/g, "");
+  return s.length >= 3 ? ("***" + s.slice(-3)) : "";
+}
+function maskId(id) {
+  const s = String(id || "").trim();
+  if (s.length <= 4) return s;
+  return s.slice(0,2) + "****" + s.slice(-3);
+}
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => t.style.display = "none", 2800);
+}
+
+// API Helper
+async function apiCall(method, body) {
+  const url = (window.APP_CONFIG && window.APP_CONFIG.PRIMARY_API_URL) || "";
+  if (!url || url.indexOf("PASTE_") === 0) return null;
+  try {
+    if (method === "GET") {
+      const r = await fetch(url + "?action=init");
+      return await r.json();
+    }
+    const r = await fetch(url, { method:"POST", body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) {
+    return null;
+  }
+}
+
+// ============================================================
+// INIT, SERVICE WORKER, INSTALL BUTTON (Point 2 & 3), FONT
+// ============================================================
+window.addEventListener("load", async () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  }
+
+  // Restore saved font size permanently
+  const savedFs = Number(localStorage.getItem("med_font_size") || 16);
+  document.documentElement.style.setProperty("--fs", savedFs + "px");
+  if (localStorage.getItem("med_evening") === "1") {
+    document.body.classList.add("evening");
+    document.getElementById("themeBtn").textContent = "☀️";
+  }
+
+  // Load cached master data
+  try {
+    const cached = localStorage.getItem("med_master_v41");
+    if (cached) appData = { ...appData, ...JSON.parse(cached) };
+  } catch(e){}
+
+  // Point 11: Today Auto-Date + 3-month limits
+  setupDateToday(true);
+  applyMasterToUI();
+  updateOnlineStatus();
+  updateSyncBar();
+  startShantiSlider();
+
+  // Check Install button visibility (Point 2)
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  if (!isStandalone) {
+    document.getElementById("installBtn").style.display = "inline-flex";
+  }
+
+  // Live fetch from Sheet
+  if (navigator.onLine) {
+    const res = await apiCall("GET");
+    if (res && res.status === "OK") {
+      appData = { ...appData, ...res };
+      localStorage.setItem("med_master_v41", JSON.stringify(appData));
+      applyMasterToUI();
+    }
+    syncPendingQueue();
+  }
+});
+
+// Point 2: Capture Install Prompt immediately
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBtn").style.display = "inline-flex";
+});
+window.addEventListener("appinstalled", () => {
+  deferredPrompt = null;
+  document.getElementById("installBtn").style.display = "none";
+  toast("App home screen par install ho gaya!");
+});
+async function triggerInstall() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") document.getElementById("installBtn").style.display = "none";
+    deferredPrompt = null;
+  } else {
+    alert("Install karne ke liye browser menu (⋮ ya Share) mein jaakar 'Add to Home Screen / Install App' chunein. Uske baad URL bar bhi chhup jayega.");
+  }
+}
+
+// Point 11: Auto-update to Today if day changes while app is open
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    const nowDay = todayIso();
+    if (nowDay !== lastKnownDay && !userPickedDateManually) {
+      setupDateToday(true);
+      toast("Date aaj (" + fmtIndianDate(nowDay) + ") par update ho gayi.");
+    }
+  }
+});
+
+function setupDateToday(forceToday) {
+  const t = todayIso();
+  lastKnownDay = t;
+  const d = new Date();
+  const minD = new Date(d.getFullYear(), d.getMonth()-3, d.getDate());
+  const minIso = minD.getFullYear() + "-" + String(minD.getMonth()+1).padStart(2,"0") + "-" + String(minD.getDate()).padStart(2,"0");
+  ["dateInput","sitDate"].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.max = t; el.min = minIso;
+    if (forceToday || !el.value) el.value = t;
+  });
+  applyDateRules(t);
+}
+
+// Point 4: Click anywhere opens calendar; picking date auto-closes immediately
+function openCal(id) {
+  const el = document.getElementById(id);
+  if (el && typeof el.showPicker === "function") { try { el.showPicker(); } catch(e){} }
+}
+function onDatePicked(el) {
+  el.blur(); // Auto-close calendar immediately
+  userPickedDateManually = (el.value !== todayIso());
+  applyDateRules(el.value);
+}
+function applyDateRules(iso) {
+  if (!iso) return;
+  const day = new Date(iso + "T00:00:00").getDay();
+  const sSel = document.getElementById("sessionType");
+  if (day === 0) sSel.value = "Sunday Satsang";
+  else if (day === 3) sSel.value = "Wednesday Satsang";
+  else sSel.value = "Follow Up Session";
+  onSessionTypeChange();
+}
+
+// Point 14, 15, 16 + Location/Coordinator visibility
+function onSessionTypeChange() {
+  const sType = document.getElementById("sessionType").value;
+  // Point 14: Wednesday = Evening, sabhi baaki (Sunday, Follow Up, School/College, etc.) = Morning
+  document.getElementById("sessionTime").value = (sType === "Wednesday Satsang") ? "Evening" : "Morning";
+
+  // District/Tehsil/Village shown ONLY for sessions other than Sunday, Wednesday, Follow Up
+  const simpleTypes = ["Sunday Satsang", "Wednesday Satsang", "Follow Up Session"];
+  document.getElementById("locationCard").style.display = simpleTypes.includes(sType) ? "none" : "block";
+
+  // Coordinator hidden on Sunday/Wednesday, shown on all others
+  const hideCoord = ["Sunday Satsang", "Wednesday Satsang"];
+  document.getElementById("coordSection").style.display = hideCoord.includes(sType) ? "none" : "block";
+
+  // Two / Three Days participant boxes
+  const isTwo = (sType === "Two Days Meditation");
+  const isThree = (sType === "Three Days Meditation");
+  document.getElementById("multiDayWrap").style.display = (isTwo || isThree) ? "block" : "none";
+  document.getElementById("day3").style.display = isThree ? "block" : "none";
+
+  // Point 15 label update
+  document.getElementById("placeLabel").textContent = (sType === "School / College")
+    ? "Meditation Place (School / College Search) *"
+    : "Meditation Place (ध्यान स्थल) *";
+}
+
+// Online / Offline indicator
+window.addEventListener("online", () => { updateOnlineStatus(); syncPendingQueue(); });
+window.addEventListener("offline", updateOnlineStatus);
+function updateOnlineStatus() {
+  document.getElementById("offlineBadge").style.display = navigator.onLine ? "none" : "block";
+}
+
+function changeFont(delta) {
+  let cur = Number(localStorage.getItem("med_font_size") || 16);
+  cur = Math.max(13, Math.min(22, cur + delta));
+  localStorage.setItem("med_font_size", cur);
+  document.documentElement.style.setProperty("--fs", cur + "px");
+}
+function toggleEvening() {
+  const on = document.body.classList.toggle("evening");
+  localStorage.setItem("med_evening", on ? "1" : "0");
+  document.getElementById("themeBtn").textContent = on ? "☀️" : "🌙";
+}
+
+// ============================================================
+// SHANTI SANDESH SLIDER (Point 6 Bottom-Right Toggle)
+// ============================================================
+function startShantiSlider() {
+  renderShanti(0);
+  clearInterval(shantiTimer);
+  shantiTimer = setInterval(() => {
+    const list = appData.shanti || [];
+    if (list.length > 1) {
+      shantiIdx = (shantiIdx + 1) % list.length;
+      renderShanti(shantiIdx);
+    }
+  }, 5000);
+}
+function renderShanti(idx) {
+  const list = (appData.shanti && appData.shanti.length) ? appData.shanti : [];
+  if (!list.length) return;
+  shantiIdx = idx % list.length;
+  const item = list[shantiIdx];
+  document.getElementById("shantiMsg").textContent = item.message;
+  document.getElementById("shantiAuthor").textContent = "— " + (item.author || "सहज मार्ग विचार");
+  document.getElementById("shantiImg").src = item.image || ("./assets/banner_" + ((shantiIdx % 4) + 1) + ".svg");
+  document.getElementById("shantiDots").innerHTML = list.map((_, i) =>
+    `<span class="s-dot ${i===shantiIdx?'active':''}" onclick="renderShanti(${i})"></span>`
+  ).join("");
+}
+function toggleShanti() {
+  const card = document.getElementById("shantiCard");
+  const collapsed = card.classList.toggle("collapsed");
+  document.getElementById("shantiToggleBtn").textContent = collapsed ? "▼" : "▲";
+}
+
+// ============================================================
+// APPLY MASTER DATA TO UI (Centers, Preceptors, Banners, Lists)
+// ============================================================
+function applyMasterToUI() {
+  // Point 7: Admin-editable Due & Sitting Banners
+  if (appData.settings && appData.settings.due_banner) {
+    document.getElementById("dueBannerImg").src = appData.settings.due_banner;
+  }
+  if (appData.settings && appData.settings.sitting_banner) {
+    document.getElementById("sittingBannerImg").src = appData.settings.sitting_banner;
+  }
+
+  // Centers
+  const cSel = document.getElementById("centerSelect");
+  const curC = cSel.value || localStorage.getItem("med_last_center") || "";
+  cSel.innerHTML = (appData.centers || []).map(c =>
+    `<option value="${c.name}">${c.name}${c.code ? ' ('+c.code+')' : ''}</option>`
+  ).join("");
+  if (curC && Array.from(cSel.options).some(o => o.value === curC)) cSel.value = curC;
+  onCenterChange();
+
+  // Preceptors (restore saved default preceptor)
+  renderPreceptors();
+  const savedPrec = localStorage.getItem("med_last_prec") || (appData.preceptors[0] && appData.preceptors[0].name) || "";
+  if (savedPrec) {
+    const found = (appData.preceptors || []).find(p => p.name === savedPrec);
+    if (found) selectPreceptor(found.name, found.center, found.photo, true);
+  }
+
+  renderShanti(0);
+  renderAbhyasiList();
+  renderDueSittings();
+  renderSittingList();
+  renderAudioList();
+}
+
+function onCenterChange() {
+  const cName = document.getElementById("centerSelect").value;
+  localStorage.setItem("med_last_center", cName);
+  const cObj = (appData.centers || []).find(c => c.name === cName);
+  if (cObj) {
+    if (!document.getElementById("districtInput").value) document.getElementById("districtInput").value = cObj.district || "";
+    if (!document.getElementById("tehsilInput").value) document.getElementById("tehsilInput").value = cObj.tehsil || "";
+  }
+  renderAbhyasiList();
+  renderDueSittings();
+  renderSittingList();
+}
+
+// Preceptor Picker
+function togglePrecMenu() {
+  const m = document.getElementById("precMenu");
+  m.style.display = (m.style.display === "block") ? "none" : "block";
+  if (m.style.display === "block") renderPreceptors();
+}
+function renderPreceptors() {
+  const q = (document.getElementById("precSearch").value || "").trim().toLowerCase();
+  const list = (appData.preceptors || []).filter(p =>
+    !q || p.name.toLowerCase().includes(q) || (p.nameHi||"").toLowerCase().includes(q) || (p.id||"").toLowerCase().includes(q)
+  );
+  document.getElementById("precList").innerHTML = list.map(p => {
+    const img = getPoolPhoto("Preceptor", p.name, p.photo);
+    return `<div class="picker-opt" onclick="selectPreceptor('${p.name.replace(/'/g,"\\'")}','${(p.center||'').replace(/'/g,"\\'")}','${(p.photo||'').replace(/'/g,"\\'")}',false)">
+      <img class="avatar avatar-sm" src="${img}">
+      <div><b>${p.name}</b><div style="font-size:12px;color:var(--muted);">${p.center || ''} ${p.id ? '• '+p.id : ''}</div></div>
+    </div>`;
+  }).join("");
+}
+function selectPreceptor(name, center, photo, skipCenter) {
+  document.getElementById("preceptorVal").value = name;
+  localStorage.setItem("med_last_prec", name);
+  const img = getPoolPhoto("Preceptor", name, photo);
+  document.getElementById("precDisplay").innerHTML = `<img class="avatar" src="${img}"><span><b>${name}</b></span>`;
+  document.getElementById("precMenu").style.display = "none";
+  if (!skipCenter && center) {
+    const cSel = document.getElementById("centerSelect");
+    if (Array.from(cSel.options).some(o => o.value === center)) {
+      cSel.value = center;
+      onCenterChange();
+    }
+  }
+}
+
+// ============================================================
+// POINT 15, 16, 17: MEDITATION PLACE LIVE SEARCH + PHOTO AFTER SELECT
+// ============================================================
+function getFilteredPlaces(q) {
+  const center = document.getElementById("centerSelect").value;
+  const sType = document.getElementById("sessionType").value;
+  const ql = (q || "").trim().toLowerCase();
+
+  return (appData.places || []).filter(p => {
+    if (center && p.center && p.center !== center) return false;
+    const isSchoolPlace = (p.sessionTypes || []).includes("School / College") ||
+      /school|college|vidyalaya|mahavidyalaya/i.test(p.name);
+
+    // Point 15: School / College -> ONLY schools & colleges
+    if (sType === "School / College" && !isSchoolPlace) return false;
+    // Point 16: Follow Up Session -> ALL places including School / College (no restriction)
+    // Contains match on any letter
+    if (ql && !p.name.toLowerCase().includes(ql)) return false;
+    return true;
+  });
+}
+
+function onPlaceTyping() {
+  const val = document.getElementById("placeInput").value.trim();
+  renderPlaceSuggestions();
+  if (!val) {
+    document.getElementById("placePhotoCard").style.display = "none";
+  } else {
+    showPlacePhotoCard(val);
+  }
+}
+function renderPlaceSuggestions() {
+  const val = document.getElementById("placeInput").value;
+  const matches = getFilteredPlaces(val);
+  const box = document.getElementById("placeSuggList");
+  if (!matches.length) { box.style.display = "none"; return; }
+  box.innerHTML = matches.map(p =>
+    `<div class="sugg-item" onclick="selectPlace('${p.name.replace(/'/g,"\\'")}')">
+      <span><b>${p.name}</b></span>
+      <span style="font-size:11.5px;color:var(--muted);">${(p.sessionTypes||[]).slice(0,2).join(", ")}</span>
+    </div>`
+  ).join("");
+  box.style.display = "block";
+}
+function selectPlace(name) {
+  document.getElementById("placeInput").value = name;
+  document.getElementById("placeSuggList").style.display = "none";
+  showPlacePhotoCard(name);
+}
+function showPlacePhotoCard(name) {
+  const center = document.getElementById("centerSelect").value;
+  const found = (appData.places || []).find(p => p.name.toLowerCase() === name.toLowerCase());
+  const imgUrl = getPoolPhoto("Place", name, found ? found.photo : "");
+  document.getElementById("placePhotoImg").src = imgUrl;
+  document.getElementById("placePhotoName").textContent = name;
+  const key = (center + "::" + name).toLowerCase();
+  const last = appData.lastByPlace && appData.lastByPlace[key];
+  document.getElementById("placeLastStats").textContent = last
+    ? ("Last: " + last.date + " • " + last.total + " Present")
+    : "Selected Place";
+  document.getElementById("placePhotoCard").style.display = "block";
+}
+
+// ============================================================
+// POINT 8 & 9: UNIFIED COORDINATOR & VOLUNTEER (Name/ID + 3-Digit Mobile)
+// ============================================================
+function getAllPeople() {
+  return [...(appData.preceptors || []), ...(appData.abhyasis || [])];
+}
+function onPersonTyping(role) {
+  const inp = document.getElementById(role + "Input");
+  const val = inp.value.trim();
+  const ql = val.toLowerCase();
+  const state = (role === "coord") ? coordObj : volObj;
+
+  if (!val) {
+    clearPerson(role);
+    return;
+  }
+
+  // Exact full ID match -> Auto-Select immediately & hide mobile box!
+  const exactId = getAllPeople().find(p => p.id && p.id.toLowerCase() === ql);
+  if (exactId) {
+    pickPerson(role, exactId, true);
+    return;
+  }
+
+  // Otherwise typed manually (new name) -> show mobile box
+  state.name = val; state.id = ""; state.matchedById = false;
+  document.getElementById(role + "SelectedBar").style.display = "none";
+  document.getElementById(role + "MobWrap").style.display = "block";
+  renderPersonSugg(role);
+}
+
+function renderPersonSugg(role) {
+  const val = document.getElementById(role + "Input").value.trim().toLowerCase();
+  const box = document.getElementById(role + "SuggList");
+  if (!val) { box.style.display = "none"; return; }
+
+  const matches = getAllPeople().filter(p =>
+    (p.name||"").toLowerCase().includes(val) || (p.id||"").toLowerCase().includes(val)
+  ).slice(0, 12);
+
+  if (!matches.length) { box.style.display = "none"; return; }
+  box.innerHTML = matches.map((p, idx) => {
+    const m3 = maskMobile3(p.mobile);
+    return `<div class="sugg-item" onclick="pickPersonById('${role}','${(p.id||'').replace(/'/g,"\\'")}','${p.name.replace(/'/g,"\\'")}')">
+      <span><b>${p.name}</b> ${p.id ? '('+p.id+')' : ''}</span>
+      ${m3 ? `<span class="mob-badge">${m3}</span>` : ''}
+    </div>`;
+  }).join("");
+  box.style.display = "block";
+}
+
+function pickPersonById(role, id, name) {
+  const found = getAllPeople().find(p => (id && p.id === id) || p.name === name);
+  if (found) pickPerson(role, found, Boolean(found.id));
+}
+function pickPerson(role, person, matchedById) {
+  const state = (role === "coord") ? coordObj : volObj;
+  state.name = person.name;
+  state.id = person.id || "";
+  state.mobile = person.mobile || "";
+  state.matchedById = matchedById;
+
+  document.getElementById(role + "Input").value = person.name;
+  document.getElementById(role + "SuggList").style.display = "none";
+  document.getElementById(role + "SelectedText").textContent = person.name + (person.id ? " (" + person.id + ")" : "");
+  const m3 = maskMobile3(person.mobile);
+  const badge = document.getElementById(role + "MobBadge");
+  badge.textContent = m3 || "ID Matched";
+  badge.style.display = "inline-block";
+  document.getElementById(role + "SelectedBar").style.display = "flex";
+
+  // Point 8 & 9 Rule: Agar ID se select hua to Mobile Box HIDE rahega
+  document.getElementById(role + "MobWrap").style.display = matchedById ? "none" : "block";
+}
+function clearPerson(role) {
+  const state = (role === "coord") ? coordObj : volObj;
+  state.name = ""; state.id = ""; state.mobile = ""; state.matchedById = false;
+  document.getElementById(role + "Input").value = "";
+  document.getElementById(role + "Mobile").value = "";
+  document.getElementById(role + "SelectedBar").style.display = "none";
+  document.getElementById(role + "MobWrap").style.display = "none";
+  document.getElementById(role + "SuggList").style.display = "none";
+}
+
+// Close open dropdowns on outside click
+document.addEventListener("click", (e) => {
+  if (!document.getElementById("precWrap").contains(e.target)) document.getElementById("precMenu").style.display = "none";
+  if (!document.getElementById("placeSuggWrap").contains(e.target)) document.getElementById("placeSuggList").style.display = "none";
+  if (!document.getElementById("coordSuggWrap").contains(e.target)) document.getElementById("coordSuggList").style.display = "none";
+  if (!document.getElementById("volSuggWrap").contains(e.target)) document.getElementById("volSuggList").style.display = "none";
+});
+
+// ============================================================
+// ABHYASI ATTENDANCE LIST + ADD NEW (Point 10 Conditional Mobile)
+// ============================================================
+function toggleAddNewBox() {
+  const b = document.getElementById("addNewBox");
+  b.style.display = (b.style.display === "block") ? "none" : "block";
+}
+function onNewAbhTyping() {
+  const val = document.getElementById("newAbhName").value.trim();
+  // Point 10: Type karne par hi mobile box khulega
+  document.getElementById("newAbhMobWrap").style.display = val.length > 0 ? "block" : "none";
+}
+function addNewAbhyasi() {
+  const name = document.getElementById("newAbhName").value.trim();
+  const mob = document.getElementById("newAbhMob").value.trim();
+  if (name.length < 3) return toast("Naam kam se kam 3 akshar ka likhein.");
+  newAbhyasiList.push({ name, mobile: mob });
+  document.getElementById("newAbhName").value = "";
+  document.getElementById("newAbhMob").value = "";
+  document.getElementById("newAbhMobWrap").style.display = "none";
+  renderNewAbhChips();
+  updateTotalFromSelection();
+}
+function removeNewAbh(idx) {
+  newAbhyasiList.splice(idx, 1);
+  renderNewAbhChips();
+  updateTotalFromSelection();
+}
+function renderNewAbhChips() {
+  document.getElementById("newAbhChips").innerHTML = newAbhyasiList.map((n, i) =>
+    `<span class="chip">${n.name}${n.mobile ? ' ('+maskMobile3(n.mobile)+')' : ''} <button onclick="removeNewAbh(${i})">×</button></span>`
+  ).join("");
+}
+
+function renderAbhyasiList() {
+  const q = (document.getElementById("abhSearch").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  let list = (appData.abhyasis || []).filter(a => !center || !a.center || a.center === center);
+  if (q) {
+    // Mobile number se search BAND hai (sirf naam ya ID)
+    list = list.filter(a =>
+      a.name.toLowerCase().includes(q) || (a.nameHi||"").toLowerCase().includes(q) || (a.id||"").toLowerCase().includes(q)
+    );
+  }
+  const borders = ["b-gold","b-blue","b-yellow","b-orange"];
+  document.getElementById("abhyasiList").innerHTML = list.slice(0, 150).map((a, idx) => {
+    const key = a.id || a.name;
+    const isSel = selectedAbhyasis.has(key);
+    const img = getPoolPhoto("Abhyasi", a.name, a.photo);
+    return `<div class="ab-row ${borders[idx % 4]} ${isSel ? 'checked' : ''}" onclick="toggleAbhyasi('${key.replace(/'/g,"\\'")}')">
+      <img class="avatar avatar-sm" src="${img}" alt="">
+      <div class="ab-info">
+        <div class="ab-name">${a.name} ${a.nameHi ? '('+a.nameHi+')' : ''}</div>
+        <div class="ab-sub">${a.id ? 'ID: ' + maskId(a.id) + ' • ' : ''}${a.center || ''}</div>
+      </div>
+      <span class="chk-pill">${isSel ? '✓ Selected' : 'Select'}</span>
+    </div>`;
+  }).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Koi abhyasi nahi mila</div>`;
+  document.getElementById("selectedAbhBadge").textContent = (selectedAbhyasis.size + newAbhyasiList.length) + " Abhyasi";
+}
+
+function toggleAbhyasi(key) {
+  if (selectedAbhyasis.has(key)) selectedAbhyasis.delete(key);
+  else selectedAbhyasis.add(key);
+  renderAbhyasiList();
+  updateTotalFromSelection();
+}
+function updateTotalFromSelection() {
+  const cnt = selectedAbhyasis.size + newAbhyasiList.length;
+  const cur = Number(document.getElementById("totalParticipants").value || 0);
+  if (cnt > cur || cur === 0) document.getElementById("totalParticipants").value = cnt;
+}
+function adjTotal(d) {
+  const el = document.getElementById("totalParticipants");
+  el.value = Math.max(0, Math.min(4999, Number(el.value || 0) + d));
+}
+function syncMultiDayTotal() {
+  const d1 = Number(document.getElementById("day1").value || 0);
+  const d2 = Number(document.getElementById("day2").value || 0);
+  const d3 = Number(document.getElementById("day3").value || 0);
+  document.getElementById("totalParticipants").value = d1 + d2 + d3;
+}
+
+// Event Photos Compression
+async function handleEventPhotos(files) {
+  for (const f of Array.from(files || []).slice(0, 5 - eventPhotos.length)) {
+    const dataUrl = await compressPhoto(f, 960, 0.7);
+    eventPhotos.push({ name: "photo_" + Date.now() + ".jpg", dataUrl });
+  }
+  document.getElementById("photoPreviewRow").innerHTML = eventPhotos.map((p, i) =>
+    `<span class="chip">📷 Photo ${i+1} <button onclick="eventPhotos.splice(${i},1);handleEventPhotos([])">×</button></span>`
+  ).join("");
+}
+function compressPhoto(file, maxW, q) {
+  return new Promise(res => {
+    const fr = new FileReader();
+    fr.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        if (w > maxW) { h = h * (maxW / w); w = maxW; }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", q));
+      };
+      img.src = e.target.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+// ============================================================
+// SUBMIT ATTENDANCE + OFFLINE QUEUE + SHARE / CSV
+// ============================================================
+async function submitAttendance() {
+  const dateIso = document.getElementById("dateInput").value;
+  const center = document.getElementById("centerSelect").value;
+  const place = document.getElementById("placeInput").value.trim();
+  const sType = document.getElementById("sessionType").value;
+  if (!center) return toast("Kripya Center chunein.");
+  if (!place) return toast("Kripya Meditation Place chunein ya likhein.");
+
+  const cObj = (appData.centers || []).find(c => c.name === center) || {};
+  const presentNames = Array.from(selectedAbhyasis).map(k => {
+    const a = (appData.abhyasis || []).find(x => (x.id || x.name) === k);
+    return a ? (a.id ? a.id + " - " + a.name : a.name) : k;
+  });
+
+  const payload = {
+    entryId: "ENT_" + Date.now(),
+    dateIso,
+    dateDisplay: fmtIndianDate(dateIso),
+    sessionType: sType,
+    sessionTime: document.getElementById("sessionTime").value,
+    center,
+    centerCode: cObj.code || "",
+    district: document.getElementById("districtInput").value.trim(),
+    tehsil: document.getElementById("tehsilInput").value.trim(),
+    village: document.getElementById("villageInput").value.trim(),
+    meditationPlace: place,
+    preceptor: document.getElementById("preceptorVal").value,
+    coordinatorName: coordObj.name || document.getElementById("coordInput").value.trim(),
+    coordinatorId: coordObj.id || "",
+    coordinatorMobile: coordObj.matchedById ? coordObj.mobile : document.getElementById("coordMobile").value.trim(),
+    volunteerName: volObj.name || document.getElementById("volInput").value.trim(),
+    volunteerId: volObj.id || "",
+    volunteerMobile: volObj.matchedById ? volObj.mobile : document.getElementById("volMobile").value.trim(),
+    totalParticipants: Number(document.getElementById("totalParticipants").value || 0),
+    day1: document.getElementById("day1").value,
+    day2: document.getElementById("day2").value,
+    day3: document.getElementById("day3").value,
+    presentList: presentNames,
+    newAbhyasis: newAbhyasiList.map(n => n.mobile ? `${n.name} (${n.mobile})` : n.name),
+    photos: [...eventPhotos],
+    deviceId: getDeviceId(),
+    deviceInfo: getDeviceInfo()
+  };
+
+  // Save to offline queue & history immediately
+  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  q.push({ type:"attendance", payload });
+  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+
+  const hist = JSON.parse(localStorage.getItem("med_hist_v41") || "[]");
+  hist.unshift(payload);
+  localStorage.setItem("med_hist_v41", JSON.stringify(hist.slice(0, 20)));
+
+  lastSavedEntry = payload;
+  document.getElementById("thanksBody").innerHTML =
+    `<b>Date:</b> ${payload.dateDisplay}<br><b>Center:</b> ${payload.center}<br><b>Session:</b> ${payload.sessionType} (${payload.sessionTime})<br><b>Place:</b> ${payload.meditationPlace}<br><b>Total Participants:</b> ${payload.totalParticipants}`;
+  openModal("thanksModal");
+
+  // Reset only attendance ticks, new names, total & photos (Keep Preceptor & Center!)
+  selectedAbhyasis.clear();
+  newAbhyasiList = [];
+  eventPhotos = [];
+  document.getElementById("totalParticipants").value = 0;
+  document.getElementById("photoPreviewRow").innerHTML = "";
+  renderNewAbhChips();
+  renderAbhyasiList();
+  updateSyncBar();
+
+  if (navigator.onLine) syncPendingQueue();
+}
+
+async function syncPendingQueue() {
+  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  if (!q.length || !navigator.onLine) return;
+  const remaining = [];
+  for (const item of q) {
+    const action = item.type === "sitting" ? "submitSittings" : (item.type === "issue" ? "reportIssue" : "submitAttendance");
+    const cleanPayload = { ...item.payload };
+    delete cleanPayload.photos;
+    const res = await apiCall("POST", { action, payload: cleanPayload });
+    if (!res || (res.status !== "SUCCESS" && res.status !== "DUPLICATE" && res.status !== "OK")) {
+      remaining.push(item);
+    }
+  }
+  localStorage.setItem("med_queue_v41", JSON.stringify(remaining));
+  updateSyncBar();
+  if (!remaining.length) toast("Sabhi entries Google Sheet mein sync ho gayi!");
+}
+
+function updateSyncBar() {
+  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  const bar = document.getElementById("syncBar");
+  if (q.length > 0) {
+    document.getElementById("syncBarText").textContent = q.length + " entry pending hai (net aate hi sync hogi)";
+    bar.style.display = "flex";
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+async function shareEntry(e) {
+  if (!e) return;
+  const txt =
+    `Meditation Attendance\nDate: ${e.dateDisplay}\nCenter: ${e.center}\nSession: ${e.sessionType} (${e.sessionTime})\nMeditation Place: ${e.meditationPlace}\nPreceptor: ${e.preceptor || '-'}\n` +
+    (e.coordinatorName ? `Coordinator: ${e.coordinatorName}\n` : "") +
+    (e.volunteerName ? `Volunteer: ${e.volunteerName}\n` : "") +
+    `Total Participants: ${e.totalParticipants}`;
+
+  const files = [];
+  for (const p of (e.photos || []).slice(0, 4)) {
+    const blob = await (await fetch(p.dataUrl)).blob();
+    files.push(new File([blob], p.name, { type:"image/jpeg" }));
+  }
+  if (navigator.share && files.length && navigator.canShare && navigator.canShare({ files })) {
+    try { await navigator.share({ text: txt, files }); return; } catch(err){}
+  }
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+}
+
+function downloadCsv(e) {
+  if (!e) return;
+  const rows = [
+    ["Date","Center","Session_Type","Time","Meditation_Place","Preceptor","Coordinator","Volunteer","Total_Participants"],
+    [e.dateDisplay, e.center, e.sessionType, e.sessionTime, e.meditationPlace, e.preceptor, e.coordinatorName, e.volunteerName, e.totalParticipants]
+  ];
+  const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type:"text/csv;charset=utf-8" }));
+  a.download = `Attendance_${e.center}_${e.dateDisplay}.csv`;
+  a.click();
+}
+
+// ============================================================
+// DUE SITTINGS (200/page) & ABHYASI SITTING + 30:00 TIMER
+// ============================================================
+function renderDueSittings() {
+  const q = (document.getElementById("dueSearch").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  let list = (appData.abhyasis || []).filter(a => a.id && (!center || !a.center || a.center === center));
+  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q));
+
+  const perPage = 200;
+  const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+  if (duePage > totalPages) duePage = totalPages;
+  const slice = list.slice((duePage - 1) * perPage, duePage * perPage);
+  const borders = ["b-gold","b-blue","b-yellow","b-orange"];
+
+  document.getElementById("dueTotalBadge").textContent = list.length + " ID";
+  document.getElementById("duePageText").textContent = `Page ${duePage} / ${totalPages}`;
+  document.getElementById("dueList").innerHTML = slice.map((a, i) => {
+    const img = getPoolPhoto("Abhyasi", a.name, a.photo);
+    const waMsg = encodeURIComponent(`Namaste ${a.name} ji, aasha hai aap swasth honge. Samay milne par vyaktigat sitting ke liye zaroor milein.`);
+    return `<div class="ab-row ${borders[i % 4]}" style="cursor:default;">
+      <img class="avatar avatar-sm" src="${img}">
+      <div class="ab-info">
+        <div class="ab-name">${a.name}</div>
+        <div class="ab-sub">ID: ${maskId(a.id)} ${a.keypad ? '• SMS Only' : ''}</div>
+      </div>
+      <div style="display:flex; gap:5px;">
+        ${a.mobile ? `<a class="btn-sm" href="tel:${a.mobile}" style="text-decoration:none;">📞</a>` : ''}
+        ${a.mobile && !a.keypad ? `<a class="btn-sm" href="https://wa.me/91${a.mobile.slice(-10)}?text=${waMsg}" target="_blank" style="text-decoration:none;">💬</a>` : ''}
+      </div>
+    </div>`;
+  }).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Koi ID Abhyasi nahi mila</div>`;
+}
+
+function renderSittingList() {
+  const q = (document.getElementById("sitSearch").value || "").trim().toLowerCase();
+  const center = document.getElementById("centerSelect").value;
+  let list = (appData.abhyasis || []).filter(a => !center || !a.center || a.center === center);
+  if (q) list = list.filter(a => a.name.toLowerCase().includes(q) || (a.id||"").toLowerCase().includes(q));
+  document.getElementById("sittingList").innerHTML = list.slice(0, 150).map(a => {
+    const k = a.id || a.name;
+    const isSel = sittingSelected.has(k);
+    const img = getPoolPhoto("Abhyasi", a.name, a.photo);
+    return `<div class="ab-row b-gold ${isSel?'checked':''}" onclick="toggleSitting('${k.replace(/'/g,"\\'")}')">
+      <img class="avatar avatar-sm" src="${img}">
+      <div class="ab-info"><div class="ab-name">${a.name}</div><div class="ab-sub">${a.id ? maskId(a.id) : 'Regular'}</div></div>
+      <span class="chk-pill">${isSel ? '✓' : '+'}</span>
+    </div>`;
+  }).join("");
+  document.getElementById("sitSelectedCount").textContent = sittingSelected.size + " Selected";
+}
+function toggleSitting(k) {
+  if (sittingSelected.has(k)) sittingSelected.delete(k);
+  else sittingSelected.add(k);
+  renderSittingList();
+}
+async function submitSittings() {
+  if (!sittingSelected.size) return toast("Kam se kam 1 abhyasi chunein.");
+  const list = Array.from(sittingSelected).map(k => {
+    const a = (appData.abhyasis || []).find(x => (x.id || x.name) === k);
+    return { id: a ? a.id : "", name: a ? a.name : k };
+  });
+  const payload = {
+    dateIso: document.getElementById("sitDate").value,
+    dateDisplay: fmtIndianDate(document.getElementById("sitDate").value),
+    center: document.getElementById("centerSelect").value,
+    preceptor: document.getElementById("preceptorVal").value,
+    abhyasis: list,
+    deviceId: getDeviceId()
+  };
+  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  q.push({ type:"sitting", payload });
+  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+  sittingSelected.clear();
+  renderSittingList();
+  updateSyncBar();
+  toast(list.length + " Abhyasi Sittings save ho gayi!");
+  if (navigator.onLine) syncPendingQueue();
+}
+
+// 30:00 Maun Timer
+function toggleTimer() {
+  if (timerInt) {
+    clearInterval(timerInt); timerInt = null;
+    document.getElementById("timerBtn").textContent = "▶ Start";
+  } else {
+    document.getElementById("timerBtn").textContent = "⏸ Pause";
+    timerInt = setInterval(() => {
+      if (timerSecs > 0) {
+        timerSecs--;
+        const m = String(Math.floor(timerSecs/60)).padStart(2,"0");
+        const s = String(timerSecs%60).padStart(2,"0");
+        document.getElementById("timerClock").textContent = m + ":" + s;
+      } else {
+        clearInterval(timerInt); timerInt = null;
+        toast("30:00 Maun Sitting poori hui.");
+      }
+    }, 1000);
+  }
+}
+function resetTimer() {
+  clearInterval(timerInt); timerInt = null; timerSecs = 1800;
+  document.getElementById("timerClock").textContent = "30:00";
+  document.getElementById("timerBtn").textContent = "▶ Start";
+}
+
+// ============================================================
+// AUDIO & SAHITYA (Point 1: Strictly Online Stream from audio/)
+// ============================================================
+function renderAudioList() {
+  const base = (window.APP_CONFIG && window.APP_CONFIG.AUDIO_BASE_URL) || "./audio/";
+  const list = appData.literature || [];
+  document.getElementById("audioList").innerHTML = list.map(item => {
+    if (item.type === "Audio") {
+      const src = item.link.startsWith("http") ? item.link : (base + item.link);
+      return `<div class="card">
+        <div style="font-weight:800; margin-bottom:5px;">🎙️ ${item.title}</div>
+        <audio controls preload="none" style="width:100%; height:38px;" src="${src}"></audio>
+        <div style="font-size:0.86em; margin-top:6px; color:var(--muted);">${item.message || ''}</div>
+      </div>`;
+    }
+    return `<div class="card">
+      <div style="font-weight:800;">📘 ${item.title}</div>
+      <div style="font-size:0.86em; margin-top:4px;">${item.message || ''}</div>
+      ${item.link ? `<a href="${item.link}" target="_blank" style="color:var(--sage);font-weight:800;font-size:0.85em;">Open Book →</a>` : ''}
+    </div>`;
+  }).join("");
+}
+
+// History
+function openHistory() {
+  const hist = JSON.parse(localStorage.getItem("med_hist_v41") || "[]");
+  document.getElementById("historyList").innerHTML = hist.map((e, i) => `
+    <div class="card">
+      <b>${e.center}</b> • ${e.dateDisplay} (${e.sessionType})
+      <div style="font-size:0.84em;color:var(--muted);margin:3px 0 8px;">Place: ${e.meditationPlace} | Total: ${e.totalParticipants}</div>
+      <div class="grid-2">
+        <button class="btn-sm" onclick="shareHistory(${i})">WhatsApp</button>
+        <button class="btn-sm" onclick="csvHistory(${i})">CSV</button>
+      </div>
+    </div>`).join("") || `<div style="text-align:center;color:var(--muted);padding:12px;">Abhi koi history nahi hai.</div>`;
+  openModal("historyModal");
+}
+function shareHistory(i) { shareEntry(JSON.parse(localStorage.getItem("med_hist_v41")||"[]")[i]); }
+function csvHistory(i) { downloadCsv(JSON.parse(localStorage.getItem("med_hist_v41")||"[]")[i]); }
+
+// ============================================================
+// POINT 5: AUTO ERROR LOG + 1-TAP USER ISSUE REPORTER
+// ============================================================
+function queueIssue(source, category, message) {
+  const q = JSON.parse(localStorage.getItem("med_queue_v41") || "[]");
+  q.push({
+    type: "issue",
+    payload: {
+      source, category, message,
+      preceptor: document.getElementById("preceptorVal")?.value || "",
+      center: document.getElementById("centerSelect")?.value || "",
+      screen: document.querySelector(".pane.active")?.id || "",
+      deviceId: getDeviceId(),
+      deviceInfo: getDeviceInfo()
+    }
+  });
+  localStorage.setItem("med_queue_v41", JSON.stringify(q));
+  if (navigator.onLine) syncPendingQueue();
+}
+window.addEventListener("error", (ev) => {
+  queueIssue("AutoError", "JS Error", (ev.message || "Error") + " @" + (ev.lineno || ""));
+});
+function sendUserIssue() {
+  const cat = document.getElementById("issueCat").value;
+  const txt = document.getElementById("issueText").value.trim() || cat;
+  queueIssue("UserReport", cat, txt);
+  document.getElementById("issueText").value = "";
+  closeModal("issueModal");
+  toast("Dhanyawad! Aapki baat Admin tak pahunch gayi hai.");
+}
+
+// Navigation & Modals
+function switchTab(tab) {
+  document.querySelectorAll(".pane").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
+  document.getElementById("pane-" + tab).classList.add("active");
+  document.getElementById("nav-" + tab).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function openModal(id) { document.getElementById(id).style.display = "flex"; }
+function closeModal(id) { document.getElementById(id).style.display = "none"; }
+</script>
+</body>
+</html>

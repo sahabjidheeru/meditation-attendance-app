@@ -1,0 +1,19 @@
+{
+  "name": "Meditation Attendance",
+  "short_name": "Meditation",
+  "description": "Offline-ready Meditation Attendance & Preceptor Sitting App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF6EE",
+  "theme_color": "#FAF6EE",
+  "icons": [
+    {
+      "src": "./assets/lotus_icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
