@@ -1,28 +1,31 @@
-const CACHE_NAME = "meditation-pwa-v43";
+const CACHE_NAME = "ekaatm-meditation-pwa-v45";
+const AUDIO_CACHE = "meditation-audio-v1";
 const ASSETS = [
   "./",
   "./index.html",
-  "./admin.html",
   "./config.js",
   "./manifest.json",
-  "./assets/lotus_icon.svg",
-  "./assets/banner_1.svg",
-  "./assets/banner_2.svg",
-  "./assets/banner_3.svg",
-  "./assets/banner_4.svg",
-  "./assets/due_sitting_art.svg",
-  "./assets/center_meditation_art.svg"
+  "./assets/logo.png",
+  "./assets/icon-192.png",
+  "./assets/icon-512.png",
+  "./assets/confirm_lotus.jpg"
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
+  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((k) => k !== CACHE_NAME && k !== AUDIO_CACHE)
+          .map((k) => caches.delete(k))
+      )
     )
   );
   self.clients.claim();
@@ -31,20 +34,27 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = e.request.url;
-  // Never cache Apps Script calls or MP3 audio streams
-  if (url.includes("script.google.com") || url.includes("googleusercontent.com") || /\.mp3(\?|$)/i.test(url)) {
-    return;
-  }
+  if (url.includes("script.google.com") || /\.mp3(\?|$)/i.test(url)) return;
   e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const net = fetch(e.request).then((resp) => {
-        if (resp && resp.status === 200 && resp.type === "basic") {
-          const clone = resp.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return resp;
-      }).catch(() => cached);
-      return cached || net;
+    caches.match(e.request).then((cached) =>
+      cached || fetch(e.request).catch(() => caches.match("./index.html"))
+    )
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./index.html";
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((windowClients) => {
+      if (targetUrl.startsWith("http")) {
+        return clients.openWindow(targetUrl);
+      }
+      for (let i = 0; i < windowClients.length; i++) {
+        const client = windowClients[i];
+        if ("focus" in client) return client.focus();
+      }
+      return clients.openWindow(targetUrl);
     })
   );
 });
