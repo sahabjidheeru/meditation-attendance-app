@@ -9,6 +9,36 @@
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="./config.js"></script>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  
+<!-- ================= ONE-HANDED SESSION TYPE BOTTOM SHEET (Design 5) ================= -->
+<div id="sessionSheet" class="bs-bg" onclick="if(event.target===this) closeBottomSheet('sessionSheet')">
+  <div class="bs-sheet">
+    <div class="bs-handle"></div>
+    <div style="font-weight:800; font-size:16px; color:var(--navy); margin-bottom:10px; text-align:center;">📋 अन्य सत्र चुनें (Session Type)</div>
+    <div id="sessionSheetList"></div>
+  </div>
+</div>
+
+<!-- ================= ONE-HANDED PRECEPTOR BOTTOM SHEET (Design 4) ================= -->
+<div id="precSheet" class="bs-bg" onclick="if(event.target===this) closeBottomSheet('precSheet')">
+  <div class="bs-sheet">
+    <div class="bs-handle"></div>
+    <div style="font-weight:800; font-size:16px; color:var(--navy); margin-bottom:8px; text-align:center;">🙏 Preceptor चुनें</div>
+    <input type="text" id="precSearch" placeholder="🔍 Search Preceptor name, center or ID..." oninput="renderPrecMenu()" style="margin-bottom:10px;" />
+    <div id="precList" style="max-height:52vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      const appId = (window.APP_CONFIG && window.APP_CONFIG.ONESIGNAL_APP_ID) || "";
+      if (appId && !appId.startsWith("YOUR_")) {
+        try { await OneSignal.init({ appId, notifyButton: { enable: true } }); } catch (e) {}
+      }
+    });
+  </script>
   <style>
     :root {
       --bg: #FAF6EE;
@@ -64,15 +94,6 @@
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
     }
     .h-btn:active { background: rgba(255,255,255,0.28); }
-    .h-btn.music-playing {
-      background: rgba(212, 166, 74, 0.35); border-color: #F2D08B; color: #FFF8EC;
-      animation: musicPulse 1.2s ease-in-out infinite;
-    }
-    .h-btn.music-off { opacity: 0.72; }
-    @keyframes musicPulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 208, 139, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(242, 208, 139, 0); }
-    }
     .hdr-row2 {
       display: flex; align-items: center; justify-content: space-between; gap: 5px;
       margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
@@ -277,72 +298,40 @@
     }
     .place-opt:hover, .place-opt:active { background: var(--gold-light); }
 
-    /* Total Participants Card — Design 2: One-Handed Center Hero Counter (Soft Light-Blue) */
+    /* Total Participants Card — Soft Light-Blue Style (Exact Screenshot Layout) */
     .total-blue-card {
-      background: linear-gradient(145deg, #EFF6FF 0%, #E0F2FE 100%) !important;
+      background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%) !important;
       border: 1.5px solid #93C5FD !important;
-      border-radius: 18px !important;
-      padding: 15px 14px !important;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.09) !important;
-      text-align: center;
+      border-radius: 16px !important;
+      padding: 14px !important;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08) !important;
     }
     body.theme-sandhya .total-blue-card {
-      background: linear-gradient(145deg, #17253B 0%, #1E293B 100%) !important;
-      border-color: #3B82F6 !important;
+      background: #17253B !important; border-color: #3B82F6 !important;
     }
-    .total-d2-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 12px; text-align: left;
+    .total-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .total-heading { font-size: 16px; font-weight: 800; color: #1E3A8A; line-height: 1.2; }
-    .total-sub-info {
-      font-size: 12px; font-weight: 800; color: #1D4ED8;
-      background: #FFFFFF; border: 1px solid #BFDBFE;
-      padding: 3px 10px; border-radius: 99px; white-space: nowrap;
-    }
+    .total-heading { font-size: 16.5px; font-weight: 800; color: #1E3A8A; line-height: 1.2; }
+    .total-sub-info { font-size: 13px; font-weight: 700; color: #475569; margin-top: 3px; }
     body.theme-sandhya .total-heading { color: #BFDBFE; }
-    body.theme-sandhya .total-sub-info { background: #0F172A; color: #93C5FD; border-color: #3B82F6; }
-
-    .hero-counter-row {
-      display: flex; align-items: center; justify-content: center; gap: 16px;
-      margin: 6px 0 14px;
-    }
-    .hero-circle-btn {
-      width: 58px; height: 58px; border-radius: 50%;
-      border: 2px solid #60A5FA; background: #FFFFFF; color: #1E3A8A;
-      font-size: 30px; font-weight: 900; line-height: 1;
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .hero-circle-btn.plus {
-      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-      color: #FFFFFF; border-color: #1D4ED8;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
-    }
-    .hero-circle-btn:active { transform: scale(0.92); }
-    body.theme-sandhya .hero-circle-btn { background: #0F172A; color: #93C5FD; border-color: #3B82F6; }
-    body.theme-sandhya .hero-circle-btn.plus { background: #2563EB; color: #FFFFFF; border-color: #60A5FA; }
-
-    .total-num-hero {
-      width: 122px !important; flex: 0 0 122px; height: 60px; text-align: center;
-      font-size: 30px !important; font-weight: 900; padding: 6px 8px !important;
-      border: 2.5px solid #3B82F6 !important; border-radius: 16px !important;
+    body.theme-sandhya .total-sub-info { color: #94A3B8; }
+    .total-num-blue {
+      width: 112px !important; flex: 0 0 112px; height: 50px; text-align: center;
+      font-size: 23px !important; font-weight: 900; padding: 6px 8px !important;
+      border: 2px solid #60A5FA !important; border-radius: 12px !important;
       background: #FFFFFF !important; color: #1E3A8A !important;
-      box-shadow: 0 3px 10px rgba(37,99,235,0.14), inset 0 1px 3px rgba(0,0,0,0.05);
-      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.12);
     }
-    body.theme-sandhya .total-num-hero {
-      background: #0F172A !important; color: #EFF6FF !important; border-color: #60A5FA !important;
+    body.theme-sandhya .total-num-blue {
+      background: #0F172A !important; color: #93C5FD !important; border-color: #3B82F6 !important;
     }
-
-    .total-quick-pills {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    .total-btn-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
     }
     .step-btn {
-      padding: 10px 4px; border-radius: 12px; border: 1.5px solid #93C5FD;
-      background: #FFFFFF; color: #1E3A8A; font-size: 15px; font-weight: 800;
+      padding: 11px 4px; border-radius: 12px; border: 1.5px solid #93C5FD;
+      background: #FFFFFF; color: #1E3A8A; font-size: 16px; font-weight: 800;
       cursor: pointer; text-align: center;
       box-shadow: 0 1px 4px rgba(37,99,235,0.08);
     }
@@ -541,6 +530,209 @@
     }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
+
+    /* ===== v52 LOCKED DESIGNS (Modern Sunrise Minimal + Points 1-7) ===== */
+    :root {
+      --bg: #FDF7EE;
+      --card: #FFFDF9;
+      --border: #EADCC8;
+    }
+    /* Point 6: Modern Sunrise Minimal Heartfulness Thought Banner (Peach-Pink-Gold + Watercolor Lotus) */
+    .sandesh-banner {
+      background: linear-gradient(135deg, #FFF5EC 0%, #FDE7DB 52%, #FCE2CC 100%) !important;
+      border: 1.5px solid #F0C9B2 !important;
+      box-shadow: 0 6px 18px rgba(196, 128, 92, 0.14) !important;
+    }
+    body.theme-sandhya .sandesh-banner {
+      background: linear-gradient(135deg, #1E2940 0%, #2B243D 100%) !important;
+      border-color: #4B3E60 !important;
+    }
+    .sandesh-tag {
+      background: rgba(255, 255, 255, 0.88) !important;
+      color: #9A4A2E !important;
+      border: 1px solid #EDC2AA !important;
+    }
+    body.theme-sandhya .sandesh-tag { background: #2D3A54 !important; color: #F2D08B !important; border-color: #D4A64A !important; }
+
+    /* Point 4: Date & Session — Design 5 (Ultra-Compact 2-Tap, 60+ Friendly 52px+ Buttons) */
+    .ds5-date-btn {
+      width: 100%; min-height: 54px; padding: 10px 14px;
+      border: 1.8px solid var(--gold); border-radius: 14px;
+      background: linear-gradient(135deg, #FFFDF8 0%, #FAF0DF 100%);
+      color: var(--navy); font-size: 16.5px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    body.theme-sandhya .ds5-date-btn { background: #202C45; color: #FFF8EC; }
+    .ds5-time-pill {
+      font-size: 12.5px; font-weight: 800; padding: 5px 10px; border-radius: 99px;
+      background: #1B2438; color: #FFF8EC; border: none; cursor: pointer;
+    }
+    body.theme-sandhya .ds5-time-pill { background: #D4A64A; color: #1B2438; }
+    .ds5-sess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ds5-sess-btn {
+      min-height: 52px; padding: 10px 8px; border-radius: 13px;
+      border: 1.5px solid var(--border); background: var(--card); color: var(--text);
+      font-size: 14px; font-weight: 800; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      transition: all 0.18s;
+    }
+    .ds5-sess-btn.active {
+      background: linear-gradient(135deg, #1B2438 0%, #2C3E66 100%);
+      color: #FFF8EC; border-color: var(--gold); box-shadow: 0 4px 10px rgba(27,36,56,0.2);
+    }
+    .ds5-more-btn {
+      grid-column: 1 / -1; min-height: 48px; padding: 10px 12px; border-radius: 13px;
+      border: 1.5px dashed var(--gold); background: var(--gold-light); color: var(--navy);
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .ds5-more-btn.active { background: #1B2438; color: #FFF8EC; border-style: solid; }
+
+    /* Point 6: Meditation Place — Modern Sunrise Minimal Card */
+    .mp-sunrise-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #FFF7EE 100%) !important;
+      border: 1.5px solid #EBD6BE !important; border-radius: 18px !important;
+      box-shadow: 0 4px 14px rgba(181, 137, 56, 0.10) !important;
+    }
+    body.theme-sandhya .mp-sunrise-card { background: #1B2438 !important; border-color: #364766 !important; }
+    .mp-top-flex { display: flex; align-items: flex-start; gap: 11px; }
+    .mp-lotus-box {
+      width: 64px; height: 64px; border-radius: 16px; flex-shrink: 0;
+      background: linear-gradient(135deg, #FDECE1 0%, #F9DEC9 100%);
+      border: 1.5px solid #EBC4A8; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+    }
+    .mp-lotus-box img { width: 100%; height: 100%; object-fit: cover; }
+    .mp-meta-gold { font-size: 12.5px; font-weight: 800; color: #B57428; margin: 2px 0 6px; }
+    body.theme-sandhya .mp-meta-gold { color: #F2D08B; }
+    .mp-map-pill {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
+      padding: 6px 13px; border-radius: 99px; text-decoration: none;
+      background: #FFF1E6; color: #9A4A2E; border: 1.5px solid #E8BFA3;
+      font-size: 12.5px; font-weight: 800;
+    }
+    .mp-map-pill.disabled { opacity: 0.4; pointer-events: none; }
+    body.theme-sandhya .mp-map-pill { background: #26324A; color: #F2D08B; border-color: #D4A64A; }
+    .mp-footer-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 11px; padding-top: 9px; border-top: 1px solid #EFE2D2;
+      font-size: 12.5px; font-weight: 700;
+    }
+    body.theme-sandhya .mp-footer-strip { border-top-color: #2D3A54; }
+    .mp-verified { color: #15803D; font-weight: 800; font-size: 12px; display: inline-flex; align-items: center; gap: 3px; }
+    body.theme-sandhya .mp-verified { color: #52B788; }
+
+    /* Point 5: Preceptor Card — Design 4 (1-Tap Quick-Switch Strip + Bottom Sheet) */
+    .prec-quick-strip {
+      display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px 2px;
+      scrollbar-width: none;
+    }
+    .prec-quick-strip::-webkit-scrollbar { display: none; }
+    .prec-chip {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      padding: 5px 10px 5px 5px; border-radius: 99px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .prec-chip.active {
+      background: #1B2438; color: #FFF8EC; border-color: var(--gold);
+    }
+    .prec-chip-av {
+      width: 28px; height: 28px; border-radius: 50%; overflow: hidden;
+      background: var(--gold-light); color: var(--navy); font-weight: 800; font-size: 12px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .prec-chip-av img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Point 2: Abhyasi Picker — Design 1 (Dual Action Split Tiles) */
+    .ab-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .ab-tile {
+      min-height: 76px; padding: 11px 10px; border-radius: 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between;
+      text-align: left; transition: transform 0.12s;
+    }
+    .ab-tile:active { transform: scale(0.98); }
+    .ab-tile-gold {
+      background: linear-gradient(135deg, #FEF6E4 0%, #F8E5BF 100%);
+      border: 1.8px solid #D4A03C; color: #5C3D0C;
+    }
+    .ab-tile-green {
+      background: linear-gradient(135deg, #ECFDF3 0%, #D1FADF 100%);
+      border: 1.8px solid #2D8A56; color: #14532D;
+    }
+    body.theme-sandhya .ab-tile-gold { background: #2A2417; border-color: #D4A64A; color: #F7D98C; }
+    body.theme-sandhya .ab-tile-green { background: #162E22; border-color: #52B788; color: #A7F3D0; }
+    .ab-tile-title { font-size: 14.5px; font-weight: 800; line-height: 1.2; }
+    .ab-tile-sub { font-size: 11.5px; opacity: 0.85; font-weight: 700; margin-top: 3px; }
+
+    /* Point 7: Total Participants — Design 2 (One-Handed Center Hero Counter) */
+    .tp-hero-card {
+      background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%) !important;
+      border: 1.5px solid #93C5FD !important; border-radius: 18px !important;
+      padding: 15px 14px !important; text-align: center;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.10) !important;
+    }
+    body.theme-sandhya .tp-hero-card { background: #162338 !important; border-color: #3B82F6 !important; }
+    .tp-hero-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .tp-hero-title { font-size: 16px; font-weight: 800; color: #1E3A8A; }
+    .tp-hero-pill {
+      font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+      background: rgba(255,255,255,0.85); color: #1E40AF; border: 1px solid #93C5FD;
+    }
+    body.theme-sandhya .tp-hero-title { color: #BFDBFE; }
+    body.theme-sandhya .tp-hero-pill { background: #0F172A; color: #93C5FD; border-color: #3B82F6; }
+    .tp-hero-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; margin: 4px 0 12px;
+    }
+    .tp-round-btn {
+      width: 60px; height: 60px; border-radius: 50%; flex-shrink: 0;
+      border: 2px solid #3B82F6; background: #FFFFFF; color: #1E3A8A;
+      font-size: 30px; font-weight: 900; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(37,99,235,0.16);
+    }
+    .tp-round-btn.plus { background: #2563EB; color: #FFFFFF; border-color: #1D4ED8; }
+    .tp-round-btn:active { transform: scale(0.94); }
+    body.theme-sandhya .tp-round-btn { background: #1E293B; color: #BFDBFE; }
+    body.theme-sandhya .tp-round-btn.plus { background: #2563EB; color: #FFFFFF; }
+    .tp-hero-input {
+      width: 126px !important; height: 62px; text-align: center;
+      font-size: 30px !important; font-weight: 900;
+      border: 2.5px solid #60A5FA !important; border-radius: 16px !important;
+      background: #FFFFFF !important; color: #1E3A8A !important;
+      box-shadow: inset 0 2px 5px rgba(37,99,235,0.08);
+    }
+    body.theme-sandhya .tp-hero-input { background: #0F172A !important; color: #93C5FD !important; border-color: #3B82F6 !important; }
+    .tp-quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tp-q-btn {
+      padding: 10px 6px; border-radius: 11px; border: 1.5px solid #93C5FD;
+      background: rgba(255,255,255,0.92); color: #1E3A8A; font-size: 14.5px; font-weight: 800; cursor: pointer;
+    }
+    .tp-q-btn:active { background: #2563EB; color: #fff; }
+    body.theme-sandhya .tp-q-btn { background: #1E293B; color: #BFDBFE; border-color: #3B82F6; }
+
+    /* One-Handed Bottom Sheet (for Session Types & Preceptors) */
+    .bs-bg {
+      display: none; position: fixed; inset: 0; z-index: 160;
+      background: rgba(15, 23, 42, 0.55); align-items: flex-end; justify-content: center;
+    }
+    .bs-bg.open { display: flex; }
+    .bs-sheet {
+      width: 100%; max-width: 560px; max-height: 78vh; overflow-y: auto;
+      background: var(--card); color: var(--text);
+      border-radius: 22px 22px 0 0; padding: 14px 14px 24px;
+      border-top: 4px solid var(--gold); box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+    }
+    .bs-handle { width: 44px; height: 5px; border-radius: 99px; background: #CBD5E1; margin: 0 auto 10px; }
+    .bs-opt {
+      width: 100%; min-height: 50px; padding: 11px 14px; margin-bottom: 8px;
+      border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg);
+      color: var(--text); font-size: 15px; font-weight: 800; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .bs-opt.active { background: #1B2438; color: #FFF8EC; border-color: var(--gold); }
+
   </style>
 </head>
 <body>
@@ -558,7 +750,6 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button class="h-btn" id="musicToggleBtn" onclick="toggleWelcomeMusicPref()" title="Welcome Music On/Off">🔊</button>
       <button class="h-btn" onclick="changeFont(-1)" title="Font Chhota">A-</button>
       <button class="h-btn" onclick="changeFont(1)" title="Font Bada">A+</button>
       <button class="h-btn" onclick="cycleTheme()" title="Theme Badlein">🎨</button>
@@ -581,16 +772,15 @@
     <section id="sandeshBanner" class="sandesh-banner">
       <img id="sandeshBgImg" class="sandesh-bg-img" style="display:none;" alt="Banner" />
       <div id="sandeshBgScrim" class="sandesh-bg-scrim" style="display:none;"></div>
-      <svg class="thought-art" viewBox="0 0 200 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="92" cy="54" r="24" fill="#FFFDF6" opacity="0.85"/>
-        <path d="M20 170 Q95 110 200 128 L200 170 Z" fill="#C7DEC1" opacity="0.72"/>
-        <path d="M72 170 Q112 132 132 170 Z" fill="#F2E4C8" opacity="0.7"/>
-        <rect x="148" y="88" width="6" height="54" rx="3" fill="#8C735B" opacity="0.78"/>
-        <ellipse cx="151" cy="68" rx="36" ry="28" fill="#8FB988" opacity="0.65"/>
-        <ellipse cx="170" cy="76" rx="22" ry="18" fill="#78A873" opacity="0.55"/>
-        <path d="M90 106 L116 86 L142 106 Z" fill="#D5BC93" opacity="0.85"/>
-        <rect x="96" y="106" width="40" height="28" fill="#EFE4CE" opacity="0.9"/>
-        <rect x="103" y="112" width="26" height="22" rx="2" fill="#FAF6EE"/>
+      <svg class="thought-art" viewBox="0 0 210 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="138" cy="64" r="46" fill="#FFE6D5" opacity="0.72"/>
+        <ellipse cx="142" cy="144" rx="56" ry="14" fill="#F4C7B8" opacity="0.45"/>
+        <path d="M142 136 C128 106, 128 72, 142 52 C156 72, 156 106, 142 136 Z" fill="#F4A4B4" opacity="0.88"/>
+        <path d="M142 136 C116 118, 98 92, 102 68 C122 80, 136 104, 142 136 Z" fill="#F7BAC6" opacity="0.82"/>
+        <path d="M142 136 C168 118, 186 92, 182 68 C162 80, 148 104, 142 136 Z" fill="#F7BAC6" opacity="0.82"/>
+        <path d="M142 138 C108 134, 84 116, 78 96 C104 102, 124 118, 142 138 Z" fill="#FAD2DA" opacity="0.78"/>
+        <path d="M142 138 C176 134, 200 116, 206 96 C180 102, 160 118, 142 138 Z" fill="#FAD2DA" opacity="0.78"/>
+        <circle cx="142" cy="110" r="8" fill="#F5C97B" opacity="0.85"/>
       </svg>
       <button type="button" id="sandeshToggleBtn" class="sandesh-toggle-btn" onclick="toggleSandeshManual()" aria-label="Toggle Banner">▲</button>
       <div class="sandesh-head">
@@ -617,39 +807,46 @@
   <!-- ================= TAB 1: ATTENDANCE ================= -->
   <section id="tab-attendance" class="tab-pane active">
 
-    <!-- 1. Date & Session -->
+    <!-- 1. Date & Session — Design 5 (Ultra-Compact 2-Tap, 60+ Friendly) -->
     <div class="card">
-      <div class="card-title">📅 तारीख़ और सत्र</div>
-      <div class="grid-2">
-        <div>
-          <label>Date * (कहीं भी टैप करें)</label>
-          <div class="date-trigger" id="dateDisplayBtn" onclick="openCalendarModal()">
-            <span id="dateDisplayText">--/--/----</span>
-            <span>📅</span>
-          </div>
-          <input type="hidden" id="dateIso" />
-        </div>
-        <div>
-          <label>Session Time *</label>
-          <select id="sessionTime" onchange="saveDraft()">
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-          </select>
-        </div>
+      <div class="card-title">
+        <span>📅 तारीख़ और सत्र</span>
+        <button type="button" id="ds5TimeCycleBtn" class="ds5-time-pill" onclick="cycleSessionTime()">🌅 Morning ↻</button>
       </div>
-      <div style="margin-top:9px;">
-        <label>Session Type *</label>
-        <select id="sessionType" onchange="onSessionTypeChange(); saveDraft();">
-          <option value="Sunday Satsang">Sunday Satsang</option>
-          <option value="Wednesday Satsang">Wednesday Satsang</option>
-          <option value="Follow Up Session">Follow Up Session</option>
-          <option value="One Day Meditation">One Day Meditation</option>
-          <option value="Two Days Meditation">Two Days Meditation</option>
-          <option value="Three Days Meditation">Three Days Meditation</option>
-          <option value="Home Gathering">Home Gathering</option>
-          <option value="Others">Others</option>
-        </select>
+      <button type="button" class="ds5-date-btn" id="dateDisplayBtn" onclick="openCalendarModal()">
+        <span>📅 <span id="dateDisplayText">--/--/----</span> <small id="dateDayBadge" style="font-weight:700; opacity:0.75;"></small></span>
+        <span style="font-size:13px; color:var(--gold);">बदलें ▼</span>
+      </button>
+      <input type="hidden" id="dateIso" />
+      <select id="sessionTime" onchange="syncTimePillUI(); saveDraft();" style="display:none;">
+        <option value="Morning">Morning</option>
+        <option value="Afternoon">Afternoon</option>
+        <option value="Evening">Evening</option>
+      </select>
+      <select id="sessionType" onchange="onSessionTypeChange(); syncSessionButtonsUI(); saveDraft();" style="display:none;">
+        <option value="Sunday Satsang">Sunday Satsang</option>
+        <option value="Wednesday Satsang">Wednesday Satsang</option>
+        <option value="Follow Up Session">Follow Up Session</option>
+        <option value="One Day Meditation">One Day Meditation</option>
+        <option value="Two Days Meditation">Two Days Meditation</option>
+        <option value="Three Days Meditation">Three Days Meditation</option>
+        <option value="Home Gathering">Home Gathering</option>
+        <option value="Others">Others</option>
+      </select>
+
+      <div class="ds5-sess-grid">
+        <button type="button" id="btnSessSun" class="ds5-sess-btn" onclick="pickQuickSession('Sunday Satsang')">
+          <span>☀️ रविवार सत्संग</span>
+          <small style="font-size:11px; opacity:0.8;">Sunday Satsang</small>
+        </button>
+        <button type="button" id="btnSessWed" class="ds5-sess-btn" onclick="pickQuickSession('Wednesday Satsang')">
+          <span>🪔 बुधवार सत्संग</span>
+          <small style="font-size:11px; opacity:0.8;">Wednesday Satsang</small>
+        </button>
+        <button type="button" id="btnSessOther" class="ds5-more-btn" onclick="openSessionBottomSheet()">
+          <span id="btnSessOtherLbl">➕ अन्य सत्र चुनें (Follow Up / 1-3 Day / Gathering)</span>
+          <span>▲</span>
+        </button>
       </div>
     </div>
 
@@ -679,47 +876,48 @@
       <input type="hidden" id="zonalCodeInput" />
     </div>
 
-    <!-- 3. Meditation Place (Auto-scroll target, NEVER locks, Tehsil filter vs Type-all, Larger Photo, Modern GPS Icon) -->
-    <div class="card" id="placeCardSection">
-      <div class="card-title">
-        <span>🪷 Meditation Place</span>
-        <span id="placeFilterHint" style="font-size:11.5px; color:var(--muted); font-weight:700;"></span>
-      </div>
-      <div class="row-flex">
-        <div id="selectedPlaceThumb" class="place-photo-lg" title="Meditation Place Photo">🪷</div>
-        <div class="dd-wrap" style="flex:1;" id="placeDdWrap">
-          <input type="text" id="placeInput" placeholder="Meditation Place चुनें या टाइप करें..."
-                 autocomplete="off"
-                 onclick="openPlaceMenu(false)"
-                 onfocus="openPlaceMenu(false)"
-                 oninput="openPlaceMenu(true)" />
-          <div id="placeMenu" class="dd-menu"></div>
+    <!-- 3. Meditation Place (Modern Sunrise Minimal — Option 1) -->
+    <div class="card mp-sunrise-card" id="placeCardSection">
+      <div class="mp-top-flex">
+        <div id="selectedPlaceThumb" class="mp-lotus-box" title="Meditation Place Photo">🪷</div>
+        <div style="flex:1; min-width:0;">
+          <div style="font-size:15.5px; font-weight:800; color:var(--navy); line-height:1.2;">ध्यान स्थल (Meditation Place)</div>
+          <div id="placeFilterHint" class="mp-meta-gold">तहसील व Zone चुनने पर ऑटो-फ़िल होगा</div>
+          <div class="dd-wrap" id="placeDdWrap">
+            <input type="text" id="placeInput" placeholder="ध्यान स्थल चुनें या टाइप करें..."
+                   autocomplete="off"
+                   onclick="openPlaceMenu(false)"
+                   onfocus="openPlaceMenu(false)"
+                   oninput="openPlaceMenu(true)" />
+            <div id="placeMenu" class="dd-menu"></div>
+          </div>
+          <a id="placeGpsBtn" href="#" target="_blank" rel="noopener" class="mp-map-pill disabled">📍 नक्शा (Map)</a>
         </div>
-        <a id="placeGpsBtn" href="#" target="_blank" rel="noopener" class="gps-icon-btn disabled" title="Place Map खोलें">📍</a>
+      </div>
+      <div class="mp-footer-strip">
+        <span id="mpFooterPrec" style="color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🙏 Preceptor: चुनें</span>
+        <span class="mp-verified">✓ Verified Center</span>
       </div>
     </div>
 
-    <!-- 4. Preceptor (English Names + Larger Photo 56px + Masked ID) -->
+    <!-- 4. Preceptor (English Name) — Design 4 (1-Tap Quick-Switch Strip + Bottom Sheet) -->
     <div class="card">
-      <div class="card-title">🙏 Preceptor (English Name)</div>
-      <div class="dd-wrap" id="precDdWrap">
-        <button type="button" class="prec-btn" onclick="togglePrecMenu()">
-          <div class="prec-info" id="precSelectedView">
-            <div class="prec-photo-lg">🙏</div>
-            <div>
-              <div style="font-weight:800; font-size:15px;">-- Select Preceptor --</div>
-              <div style="font-size:12px; color:var(--muted);">Tap to choose Preceptor with photo</div>
-            </div>
-          </div>
-          <span>▼</span>
-        </button>
-        <div id="precMenu" class="dd-menu">
-          <div class="dd-search">
-            <input type="text" id="precSearch" placeholder="Search Preceptor name or ID..." oninput="renderPrecMenu()" />
-          </div>
-          <div id="precList"></div>
-        </div>
+      <div class="card-title">
+        <span>🙏 Preceptor (English Name)</span>
+        <button type="button" class="btn-gold" style="padding:4px 10px; font-size:12px;" onclick="openPrecBottomSheet()">सभी / बदलें ▲</button>
       </div>
+      <button type="button" class="prec-btn" onclick="openPrecBottomSheet()">
+        <div class="prec-info" id="precSelectedView">
+          <div class="prec-photo-lg">🙏</div>
+          <div>
+            <div style="font-weight:800; font-size:15.5px;">-- Select Preceptor --</div>
+            <div style="font-size:12px; color:var(--muted);">टैप करें या नीचे 1-टैप से चुनें</div>
+          </div>
+        </div>
+        <span style="color:var(--gold); font-weight:800;">▼</span>
+      </button>
+      <!-- 1-Tap Quick-Switch Strip -->
+      <div id="precQuickStrip" class="prec-quick-strip"></div>
 
       <!-- Coordinator -->
       <div id="coordBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--gold);">
@@ -740,68 +938,64 @@
       </div>
     </div>
 
-    <!-- 5. Abhyasi Picker + Add New Abhyasi (Name, Photo, Mobile Last 3 Digits ONLY) -->
+    <!-- 5. Abhyasi Picker — Design 1 (Dual Action Split Tiles) -->
     <div class="card">
-      <button type="button" class="abhyasi-launch" onclick="openAbhyasiPicker()">
-        <div>
-          <div style="font-size:15.5px; font-weight:800;">👥 अभ्यासी चुनें (<span id="abCountBadge">0</span> चुने गए)</div>
-          <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">नाम, फ़ोटो व मोबाइल के अंतिम 3 अंक के साथ चुनें</div>
-        </div>
-        <span class="zone-pill" style="padding:6px 10px;">खोलें ➔</span>
-      </button>
-
-      <!-- + Add New Abhyasi Section -->
-      <div style="margin-top:10px;">
-        <button type="button" class="add-new-toggle" onclick="toggleAddNewBox()">
-          <span>➕ नया अभ्यासी जोड़ें (Add New Abhyasi)</span>
-          <span id="addNewArrow">▼</span>
+      <div class="ab-split-grid">
+        <button type="button" class="ab-tile ab-tile-gold" onclick="openAbhyasiPicker()">
+          <div class="ab-tile-title">👥 अभ्यासी चुनें</div>
+          <div class="ab-tile-sub"><b id="abCountBadge">0</b> चुने गए • लिस्ट खोलें ➔</div>
         </button>
-        <div id="addNewBody" class="add-new-body">
-          <div class="new-ab-photo-wrap">
-            <div id="newAbPhotoPreview" class="new-ab-preview">👤</div>
-            <div style="flex:1;">
-              <label>अभ्यासी की फ़ोटो (वैकल्पिक)</label>
-              <input type="file" id="newAbPhotoInput" accept="image/*" onchange="handleNewAbPhoto(this.files)" style="font-size:13px; padding:6px;" />
-            </div>
+        <button type="button" class="ab-tile ab-tile-green" onclick="toggleAddNewBox()">
+          <div class="ab-tile-title">➕ नया अभ्यासी</div>
+          <div class="ab-tile-sub">नाम, फ़ोटो व 3-अंक <span id="addNewArrow">▼</span></div>
+        </button>
+      </div>
+
+      <div id="addNewBody" class="add-new-body">
+        <div class="new-ab-photo-wrap">
+          <div id="newAbPhotoPreview" class="new-ab-preview">👤</div>
+          <div style="flex:1;">
+            <label>अभ्यासी की फ़ोटो (वैकल्पिक)</label>
+            <input type="file" id="newAbPhotoInput" accept="image/*" onchange="handleNewAbPhoto(this.files)" style="font-size:13px; padding:6px;" />
           </div>
-          <div class="grid-2" style="margin-bottom:8px;">
-            <div>
-              <label>नया नाम (Name) *</label>
-              <input type="text" id="newAbName" placeholder="पूरा नाम लिखें..." oninput="checkNewAbDuplicate()" />
-            </div>
-            <div>
-              <label>मोबाइल के अंतिम 3 अंक *</label>
-              <input type="text" inputmode="numeric" maxlength="3" id="newAbMob3" placeholder="जैसे: 412"
-                     oninput="enforceLast3Digits(this)" />
-            </div>
-          </div>
-          <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
-            🔒 सुरक्षा के लिए मोबाइल के <b>केवल अंतिम 3 अंक</b> ही दर्ज होंगे (3 अंक से ज़्यादा नहीं लेगा), ताकि एक ही नाम के दो लोगों की पहचान आसानी से हो सके।
-          </div>
-          <div id="newAbDupHint" style="display:none; font-size:12px; background:var(--gold-light); border:1px solid var(--gold); border-radius:8px; padding:6px 8px; margin-bottom:8px;"></div>
-          <button type="button" class="btn-green" style="padding:11px;" onclick="addNewAbhyasiNow()">
-            ✓ नया अभ्यासी लिस्ट में जोड़ें
-          </button>
         </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>नया नाम (Name) *</label>
+            <input type="text" id="newAbName" placeholder="पूरा नाम लिखें..." oninput="checkNewAbDuplicate()" />
+          </div>
+          <div>
+            <label>मोबाइल के अंतिम 3 अंक *</label>
+            <input type="text" inputmode="numeric" maxlength="3" id="newAbMob3" placeholder="जैसे: 412"
+                   oninput="enforceLast3Digits(this)" />
+          </div>
+        </div>
+        <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px;">
+          🔒 सुरक्षा के लिए मोबाइल के <b>केवल अंतिम 3 अंक</b> ही दर्ज होंगे।
+        </div>
+        <div id="newAbDupHint" style="display:none; font-size:12px; background:var(--gold-light); border:1px solid var(--gold); border-radius:8px; padding:6px 8px; margin-bottom:8px;"></div>
+        <button type="button" class="btn-green" style="padding:11px;" onclick="addNewAbhyasiNow()">
+          ✓ नया अभ्यासी लिस्ट में जोड़ें
+        </button>
       </div>
     </div>
 
-    <!-- 6. Total Participants (Design 2: One-Handed Center Hero Counter) -->
-    <div class="card total-blue-card">
-      <div class="total-d2-head">
-        <div class="total-heading">Total Participants *</div>
-        <div id="totalSubInfo" class="total-sub-info">Preceptor: 0</div>
+    <!-- 6. Total Participants * — Design 2 (One-Handed Center Hero Counter) -->
+    <div class="card tp-hero-card">
+      <div class="tp-hero-head">
+        <span class="tp-hero-title">🔢 Total Participants *</span>
+        <span id="totalSubInfo" class="tp-hero-pill">Preceptor: 0 • Abhyasi: 0</span>
       </div>
-      <div class="hero-counter-row">
-        <button type="button" class="hero-circle-btn" onclick="stepTotal(-1)" aria-label="Decrease 1">−</button>
-        <input type="number" inputmode="numeric" id="totalPresent" class="total-num-hero" value="0" min="0" max="4999"
+      <div class="tp-hero-row">
+        <button type="button" class="tp-round-btn" onclick="stepTotal(-1)" aria-label="Minus 1">−</button>
+        <input type="number" inputmode="numeric" id="totalPresent" class="tp-hero-input" value="0" min="0" max="4999"
                onwheel="this.blur()" oninput="manualTotalEdit()" />
-        <button type="button" class="hero-circle-btn plus" onclick="stepTotal(1)" aria-label="Increase 1">+</button>
+        <button type="button" class="tp-round-btn plus" onclick="stepTotal(1)" aria-label="Plus 1">+</button>
       </div>
-      <div class="total-quick-pills">
-        <button type="button" class="step-btn" onclick="stepTotal(-5)">-5</button>
-        <button type="button" class="step-btn" onclick="stepTotal(5)">+5</button>
-        <button type="button" class="step-btn" onclick="stepTotal(10)">+10</button>
+      <div class="tp-quick-row">
+        <button type="button" class="tp-q-btn" onclick="stepTotal(-5)">−5</button>
+        <button type="button" class="tp-q-btn" onclick="stepTotal(5)">+5</button>
+        <button type="button" class="tp-q-btn" onclick="stepTotal(10)">+10</button>
       </div>
     </div>
 
@@ -1192,6 +1386,118 @@ let activeAudioId = null;
 let webAudioCtx = null;
 let webAudioNodes = [];
 
+
+/* ==================== v52 LOCKED FEATURES JS ==================== */
+let welcomeMusicCfg = { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10, volume: 60 };
+let welcomeAudioEl = null, welcomePlayedOnce = false;
+
+function normalizeAudioUrl(raw) {
+  const s = String(raw || "").trim();
+  const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1 && m1[1]) return "https://drive.google.com/uc?export=download&id=" + m1[1];
+  const m2 = s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (m2 && m2[1]) return "https://drive.google.com/uc?export=download&id=" + m2[1];
+  return s;
+}
+
+function startWelcomeMusic() {
+  if (welcomePlayedOnce) return;
+  if (!welcomeMusicCfg || welcomeMusicCfg.enabled === "No" || !welcomeMusicCfg.url) return;
+  welcomePlayedOnce = true;
+  const raw = normalizeAudioUrl(welcomeMusicCfg.url);
+  const src = (raw.startsWith("data:") || raw.startsWith("http")) ? raw : ((CONFIG.AUDIO_BASE_URL || "./audio/") + raw);
+  const dur = Math.max(3, Math.min(30, Number(welcomeMusicCfg.duration || 10)));
+  const targetVol = Math.max(0.1, Math.min(1, Number(welcomeMusicCfg.volume || 60) / 100));
+  try {
+    welcomeAudioEl = new Audio(src);
+    welcomeAudioEl.volume = targetVol;
+    welcomeAudioEl.play().then(() => {
+      setTimeout(() => { try { welcomeAudioEl.pause(); welcomeAudioEl.currentTime = 0; } catch (e) {} }, dur * 1000);
+    }).catch(() => { welcomePlayedOnce = false; });
+  } catch (e) {}
+}
+window.addEventListener("pointerdown", () => startWelcomeMusic(), { once: true, passive: true });
+
+function closeBottomSheet(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.remove("open");
+}
+
+/* Design 5: Date & Session 2-Tap Controls */
+function syncTimePillUI() {
+  const t = document.getElementById("sessionTime").value || "Morning";
+  const ico = t === "Morning" ? "🌅" : t === "Afternoon" ? "☀️" : "🌇";
+  const btn = document.getElementById("ds5TimeCycleBtn");
+  if (btn) btn.textContent = `${ico} ${t} ↻`;
+}
+function cycleSessionTime() {
+  const sel = document.getElementById("sessionTime");
+  const order = ["Morning", "Afternoon", "Evening"];
+  sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
+  syncTimePillUI();
+  saveDraft();
+}
+function syncSessionButtonsUI() {
+  const val = document.getElementById("sessionType").value;
+  const bSun = document.getElementById("btnSessSun");
+  const bWed = document.getElementById("btnSessWed");
+  const bOth = document.getElementById("btnSessOther");
+  const lbl = document.getElementById("btnSessOtherLbl");
+  if (bSun) bSun.classList.toggle("active", val === "Sunday Satsang");
+  if (bWed) bWed.classList.toggle("active", val === "Wednesday Satsang");
+  const isOther = val !== "Sunday Satsang" && val !== "Wednesday Satsang";
+  if (bOth) bOth.classList.toggle("active", isOther);
+  if (lbl) lbl.textContent = isOther ? ("✓ " + val + " (बदलें)") : "➕ अन्य सत्र चुनें (Follow Up / 1-3 Day / Gathering)";
+}
+function pickQuickSession(val) {
+  const sel = document.getElementById("sessionType");
+  sel.value = val;
+  if (val === "Sunday Satsang") document.getElementById("sessionTime").value = "Morning";
+  if (val === "Wednesday Satsang") document.getElementById("sessionTime").value = "Evening";
+  syncTimePillUI();
+  syncSessionButtonsUI();
+  onSessionTypeChange();
+  saveDraft();
+}
+function openSessionBottomSheet() {
+  const sel = document.getElementById("sessionType");
+  const cur = sel.value;
+  const opts = Array.from(sel.options).map(o => o.value);
+  document.getElementById("sessionSheetList").innerHTML = opts.map(name => `
+    <button type="button" class="bs-opt ${name === cur ? "active" : ""}" onclick="pickQuickSession('${name.replace(/'/g, "\'")}'); closeBottomSheet('sessionSheet');">
+      <span>${name}</span><span>${name === cur ? "✓" : "➔"}</span>
+    </button>`).join("");
+  document.getElementById("sessionSheet").classList.add("open");
+}
+
+/* Design 4: Preceptor 1-Tap Quick-Switch Strip + Bottom Sheet */
+function openPrecBottomSheet() {
+  renderPrecMenu();
+  document.getElementById("precSheet").classList.add("open");
+}
+function renderPrecQuickStrip() {
+  const strip = document.getElementById("precQuickStrip");
+  if (!strip) return;
+  const selCenter = (document.getElementById("centerInput").value || "").trim().toLowerCase();
+  let list = [...appPreceptors];
+  if (selCenter) {
+    list.sort((a, b) => {
+      const am = (a.center || "").toLowerCase().includes(selCenter) ? 0 : 1;
+      const bm = (b.center || "").toLowerCase().includes(selCenter) ? 0 : 1;
+      return am - bm;
+    });
+  }
+  strip.innerHTML = list.slice(0, 10).map(p => {
+    const idx = appPreceptors.indexOf(p);
+    const isAct = selectedPreceptor && selectedPreceptor.name === p.name;
+    const av = p.photo ? `<img src="${p.photo}" alt="P" />` : p.name.charAt(0).toUpperCase();
+    return `<button type="button" class="prec-chip ${isAct ? "active" : ""}" onclick="selectPreceptor(${idx})">
+      <span class="prec-chip-av">${av}</span>
+      <span>${p.name.split(" ")[0]}</span>
+    </button>`;
+  }).join("");
+}
+
 /* ---------------- HELPERS ---------------- */
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -1351,12 +1657,16 @@ window.addEventListener("touchmove", (e) => {
 function setSelectedDate(iso) {
   document.getElementById("dateIso").value = iso;
   document.getElementById("dateDisplayText").textContent = formatIndianDate(iso);
+  const db = document.getElementById("dateDayBadge");
+  if (db) db.textContent = "(" + getDayName(iso) + ")";
   const d = new Date(iso + "T00:00:00").getDay();
   const sType = document.getElementById("sessionType");
   const sTime = document.getElementById("sessionTime");
   if (d === 0) { sType.value = "Sunday Satsang"; sTime.value = "Morning"; }
   else if (d === 3) { sType.value = "Wednesday Satsang"; sTime.value = "Evening"; }
-  else { sTime.value = "Morning"; }
+  else { sType.value = "Follow Up Session"; sTime.value = "Morning"; }
+  syncTimePillUI();
+  syncSessionButtonsUI();
   onSessionTypeChange();
   saveDraft();
 }
@@ -1438,6 +1748,9 @@ function selectCenter(idx) {
   document.getElementById("zonalCodeInput").value = c.zone || "";
   document.getElementById("districtInput").value = c.district || "";
   document.getElementById("tehsilInput").value = c.tehsil || "";
+  const fh = document.getElementById("placeFilterHint");
+  if (fh) fh.textContent = `तहसील: ${c.tehsil || "-"} • ${c.zone || ""}`;
+  renderPrecQuickStrip();
   document.getElementById("centerMenu").classList.remove("open");
 
   selectedPlaceObj = null;
@@ -1535,7 +1848,7 @@ function renderPrecMenu() {
       <div class="prec-photo-lg">${av}</div>
       <div>
         <div style="font-weight:800; font-size:15px;">${p.name}</div>
-        <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
+        <div style="font-size:12px; color:var(--muted);">${p.center || "-"}${(p.id && p.id !== "-") ? (" • ID: " + maskId(p.id)) : ""}</div>
       </div>
     </div>`;
   }).join("");
@@ -1545,14 +1858,39 @@ function selectPreceptor(idx) {
   if (!p) return;
   selectedPreceptor = p;
   const av = p.photo ? `<img src="${p.photo}" alt="Preceptor" />` : p.name.charAt(0).toUpperCase();
+  const masked = (p.id && String(p.id).trim() && String(p.id).trim() !== "-") ? (" • ID: " + maskId(p.id)) : "";
   document.getElementById("precSelectedView").innerHTML = `
     <div class="prec-photo-lg">${av}</div>
     <div>
-      <div style="font-weight:800; font-size:15px;">${p.name}</div>
-      <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
+      <div style="font-weight:800; font-size:15.5px;">${p.name}</div>
+      <div style="font-size:12px; color:var(--muted);">${p.center || "-"}${masked}</div>
     </div>`;
-  document.getElementById("precMenu").classList.remove("open");
+  const fp = document.getElementById("mpFooterPrec");
+  if (fp) fp.textContent = "🙏 " + p.name;
+  closeBottomSheet("precSheet");
+  // Auto-select Preceptor's first center if center is empty
+  if (!document.getElementById("centerInput").value.trim() && p.center) {
+    const firstC = p.center.split(",")[0].trim().toLowerCase();
+    const cIdx = appCenters.findIndex(c => c.name.toLowerCase() === firstC);
+    if (cIdx >= 0) {
+      const c = appCenters[cIdx];
+      selectedCenterObj = c;
+      document.getElementById("centerInput").value = c.name;
+      document.getElementById("zonalCodeInput").value = c.zone || "";
+      document.getElementById("districtInput").value = c.district || "";
+      document.getElementById("tehsilInput").value = c.tehsil || "";
+  const fh = document.getElementById("placeFilterHint");
+  if (fh) fh.textContent = `तहसील: ${c.tehsil || "-"} • ${c.zone || ""}`;
+  renderPrecQuickStrip();
+      const fh = document.getElementById("placeFilterHint");
+      if (fh) fh.textContent = `तहसील: ${c.tehsil || "-"} • ${c.zone || ""}`;
+    }
+  }
+  renderPrecQuickStrip();
   updateTotalSubInfo();
+  renderPrecQuickStrip();
+  syncTimePillUI();
+  syncSessionButtonsUI();
   if (Number(document.getElementById("totalPresent").value || 0) === 0) document.getElementById("totalPresent").value = 1;
   saveDraft();
 }
@@ -1575,7 +1913,7 @@ function renderGsPrecMenu() {
       <div class="prec-photo-sm">${av}</div>
       <div>
         <div style="font-weight:800; font-size:14.5px;">${p.name}</div>
-        <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
+        <div style="font-size:12px; color:var(--muted);">${p.center || "-"}${(p.id && p.id !== "-") ? (" • ID: " + maskId(p.id)) : ""}</div>
       </div>
     </div>`;
   }).join("");
@@ -1597,7 +1935,7 @@ function selectGsPreceptor(idx) {
     <div class="prec-photo-sm">${av}</div>
     <div>
       <div style="font-weight:800; font-size:14.5px;">${p.name}</div>
-      <div style="font-size:11.5px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
+      <div style="font-size:11.5px; color:var(--muted);">${p.center || "-"}${(p.id && p.id !== "-") ? (" • ID: " + maskId(p.id)) : ""}</div>
     </div>`;
   document.getElementById("gsPrecMenu").classList.remove("open");
 }
@@ -2111,156 +2449,7 @@ function fmtAudTime(sec) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
-/* ---------------- 10-SECOND APP-OPEN WELCOME MUSIC (ADMIN-SAVED + USER ON/OFF ICON) ---------------- */
-let welcomeMusicCfg = { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10 };
-let welcomeAudioEl = null;
-let welcomeStopTimer = null;
-let welcomeFadeTimer = null;
-let welcomeWebNodes = [];
-let welcomeIsPlaying = false;
-let welcomeHasPlayedOnce = false;
-let welcomeArmedTouch = false;
-
-function isWelcomeMusicMutedByUser() {
-  return localStorage.getItem("ekaatm_music_off") === "1";
-}
-
-function updateMusicToggleIcon() {
-  const btn = document.getElementById("musicToggleBtn");
-  if (!btn) return;
-  const muted = isWelcomeMusicMutedByUser();
-  btn.textContent = muted ? "🔇" : "🔊";
-  btn.classList.toggle("music-off", muted);
-  btn.classList.toggle("music-playing", !muted && welcomeIsPlaying);
-  btn.title = muted ? "म्यूज़िक बंद है — चालू करने के लिए टैप करें" : "म्यूज़िक चालू है — बंद करने के लिए टैप करें";
-}
-
-function stopWelcomeMusic() {
-  if (welcomeStopTimer) { clearTimeout(welcomeStopTimer); welcomeStopTimer = null; }
-  if (welcomeFadeTimer) { clearInterval(welcomeFadeTimer); welcomeFadeTimer = null; }
-  if (welcomeAudioEl) {
-    try { welcomeAudioEl.pause(); welcomeAudioEl.currentTime = 0; } catch (e) {}
-    welcomeAudioEl = null;
-  }
-  welcomeWebNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
-  welcomeWebNodes = [];
-  welcomeIsPlaying = false;
-  updateMusicToggleIcon();
-}
-
-function playBuiltInWelcomeChime(durSec) {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return false;
-    if (!webAudioCtx) webAudioCtx = new AudioCtx();
-    if (webAudioCtx.state === "suspended") webAudioCtx.resume();
-    if (webAudioCtx.state === "suspended") return false;
-
-    const now = webAudioCtx.currentTime;
-    const master = webAudioCtx.createGain();
-    master.gain.setValueAtTime(0.001, now);
-    master.gain.linearRampToValueAtTime(0.16, now + 1.0);
-    master.gain.setValueAtTime(0.16, now + Math.max(1.5, durSec - 1.5));
-    master.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
-    master.connect(webAudioCtx.destination);
-
-    [174, 261.63, 392, 528].forEach((f, idx) => {
-      const osc = webAudioCtx.createOscillator();
-      const g = webAudioCtx.createGain();
-      osc.type = idx === 0 ? "sine" : "triangle";
-      osc.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(idx === 0 ? 0.45 : (idx === 3 ? 0.08 : 0.14), now);
-      osc.connect(g); g.connect(master);
-      osc.start(now);
-      osc.stop(now + durSec + 0.05);
-      welcomeWebNodes.push(osc);
-    });
-
-    welcomeIsPlaying = true;
-    welcomeHasPlayedOnce = true;
-    updateMusicToggleIcon();
-    welcomeStopTimer = setTimeout(() => stopWelcomeMusic(), durSec * 1000);
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-function armFirstTouchWelcomeMusic() {
-  if (welcomeArmedTouch || welcomeHasPlayedOnce || isWelcomeMusicMutedByUser()) return;
-  welcomeArmedTouch = true;
-  const onFirstTap = (ev) => {
-    document.removeEventListener("pointerdown", onFirstTap, true);
-    document.removeEventListener("touchstart", onFirstTap, true);
-    welcomeArmedTouch = false;
-    if (ev && ev.target && ev.target.closest && ev.target.closest("#musicToggleBtn")) return;
-    if (!welcomeHasPlayedOnce && !isWelcomeMusicMutedByUser() && welcomeMusicCfg.enabled !== "No") {
-      startWelcomeMusic(true);
-    }
-  };
-  document.addEventListener("pointerdown", onFirstTap, { capture: true, passive: true });
-  document.addEventListener("touchstart", onFirstTap, { capture: true, passive: true });
-}
-
-function startWelcomeMusic(fromUserGesture) {
-  if (isWelcomeMusicMutedByUser()) { updateMusicToggleIcon(); return; }
-  if (!welcomeMusicCfg || welcomeMusicCfg.enabled === "No") return;
-  if (activeAudioId) return; // Don't interrupt user playing audio modal
-
-  stopWelcomeMusic();
-  const durSec = Math.max(3, Math.min(30, Number(welcomeMusicCfg.duration || 10)));
-  const rawUrl = String(welcomeMusicCfg.url || "").trim();
-
-  if (rawUrl) {
-    const src = rawUrl.startsWith("http") ? rawUrl : (CONFIG.AUDIO_BASE_URL + rawUrl);
-    welcomeAudioEl = new Audio(src);
-    welcomeAudioEl.volume = 0.85;
-    const p = welcomeAudioEl.play();
-    if (p && typeof p.then === "function") {
-      p.then(() => {
-        welcomeIsPlaying = true;
-        welcomeHasPlayedOnce = true;
-        updateMusicToggleIcon();
-        // Gentle fade-out in last 1 second and stop strictly at durSec
-        const fadeStart = Math.max(1000, (durSec - 1) * 1000);
-        setTimeout(() => {
-          if (!welcomeAudioEl) return;
-          welcomeFadeTimer = setInterval(() => {
-            if (!welcomeAudioEl) { clearInterval(welcomeFadeTimer); return; }
-            welcomeAudioEl.volume = Math.max(0, welcomeAudioEl.volume - 0.12);
-          }, 120);
-        }, fadeStart);
-        welcomeStopTimer = setTimeout(() => stopWelcomeMusic(), durSec * 1000);
-      }).catch(() => {
-        welcomeAudioEl = null;
-        if (!fromUserGesture) armFirstTouchWelcomeMusic();
-        else playBuiltInWelcomeChime(durSec);
-      });
-    }
-    welcomeAudioEl.onended = () => stopWelcomeMusic();
-  } else {
-    // No custom audio uploaded by Admin yet -> soft peaceful 10s chime
-    const ok = playBuiltInWelcomeChime(durSec);
-    if (!ok && !fromUserGesture) armFirstTouchWelcomeMusic();
-  }
-}
-
-function toggleWelcomeMusicPref() {
-  const currentlyMuted = isWelcomeMusicMutedByUser();
-  if (!currentlyMuted) {
-    localStorage.setItem("ekaatm_music_off", "1");
-    stopWelcomeMusic();
-    toast("🔇 म्यूज़िक बंद कर दिया गया");
-  } else {
-    localStorage.setItem("ekaatm_music_off", "0");
-    updateMusicToggleIcon();
-    toast("🔊 म्यूज़िक चालू कर दिया गया");
-    startWelcomeMusic(true);
-  }
-}
-
 function stopAllAudio() {
-  stopWelcomeMusic();
   try { htmlAudio.pause(); htmlAudio.currentTime = 0; } catch (e) {}
   webAudioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
   webAudioNodes = [];
@@ -2681,7 +2870,7 @@ function saveDraft() {
 document.addEventListener("click", (e) => {
   if (!e.target.closest("#centerDdWrap")) document.getElementById("centerMenu").classList.remove("open");
   if (!e.target.closest("#placeDdWrap")) document.getElementById("placeMenu").classList.remove("open");
-  if (!e.target.closest("#precDdWrap")) document.getElementById("precMenu").classList.remove("open");
+  if (document.getElementById("precMenu") && !e.target.closest("#precDdWrap")) document.getElementById("precMenu").classList.remove("open");
   if (!e.target.closest("#gsPrecDdWrap")) document.getElementById("gsPrecMenu").classList.remove("open");
 });
 
@@ -2751,6 +2940,7 @@ async function syncFromSheet() {
       }
       renderFindCenters();
       renderSittingAbhyasiList();
+      renderPrecQuickStrip();
     }
   } catch (e) {}
 }
@@ -2785,13 +2975,9 @@ window.addEventListener("DOMContentLoaded", () => {
     if (cachedAbs && cachedAbs.length) appAbhyasis = [...cachedAbs, ...appAbhyasis.filter(x => !cachedAbs.some(c => c.name === x.name))];
     const cachedSessions = JSON.parse(localStorage.getItem("ekaatm_session_types") || "[]");
     if (cachedSessions && cachedSessions.length) applySessionTypesList(cachedSessions);
-  } catch (e) {}
-  try {
     const cachedWm = JSON.parse(localStorage.getItem("ekaatm_welcome_music") || "null");
     if (cachedWm) welcomeMusicCfg = cachedWm;
   } catch (e) {}
-  updateMusicToggleIcon();
-  setTimeout(() => startWelcomeMusic(false), 350);
   startSandeshSlider();
   initBannerSwipe();
   updateTotalSubInfo();

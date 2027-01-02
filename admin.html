@@ -222,49 +222,46 @@
 
   <!-- ================= 2. AUDIO ================= -->
   <section id="pane-audio" class="pane">
-    <!-- App Open 10-Second Welcome Music Card -->
-    <div class="card" style="border-top:4px solid #2563EB; background:linear-gradient(145deg, #F8FAFF 0%, #EFF6FF 100%);">
-      <div class="card-title">
-        <span>🎵 ऐप खुलने का Welcome Music (10 सेकंड)</span>
-        <span id="wmStatusPill" class="pill pill-on">Active</span>
-      </div>
-      <div style="font-size:12.5px; color:var(--muted); margin-bottom:9px;">
-        जो Audio फ़ाइल आप यहाँ सेव करेंगे, वह यूज़र के ऐप खोलते ही <b>10 सेकंड</b> तक बजेगी। यूज़र के मोबाइल हेडर में 🔊 / 🔇 आइकन रहेगा जिससे वे कभी भी बंद या चालू कर सकेंगे।
-      </div>
+    <div class="card" style="border-left:5px solid #2563EB;">
+      <div class="card-title"><span>🎵 Welcome Meditation Music (ऐप खुलने पर शांत संगीत)</span></div>
       <div class="grid-2 mb-8">
         <div>
-          <label>Status (ऐप खुलने पर बजे?)</label>
+          <label>Status</label>
           <select id="wmEnabled">
-            <option value="Yes">Yes — चालू (बजेगा)</option>
+            <option value="Yes">Yes — चालू</option>
             <option value="No">No — बंद</option>
           </select>
         </div>
         <div>
-          <label>अवधि (सेकंड — डिफ़ॉल्ट 10)</label>
+          <label>Duration (सेकंड: 3–30)</label>
           <input type="number" id="wmDuration" value="10" min="3" max="30" />
         </div>
       </div>
       <div class="mb-8">
-        <label>Music नाम / Title</label>
-        <input type="text" id="wmTitle" placeholder="जैसे: Heartfulness Welcome Flute" value="Welcome Meditation Music" />
+        <label>Background Audio Volume: <b id="wmVolLabel">60%</b></label>
+        <input type="range" id="wmVolume" min="10" max="100" step="5" value="60"
+               oninput="document.getElementById('wmVolLabel').textContent = this.value + '%'"
+               style="width:100%; accent-color:var(--gold);" />
+      </div>
+      <div class="mb-8">
+        <label>Music Title</label>
+        <input type="text" id="wmTitle" value="Welcome Meditation Music" placeholder="Welcome Meditation Music" />
       </div>
       <div class="upload-box">
-        <label>🎙️ सीधे फ़ोन/कंप्यूटर से Welcome Music चुनें (MP3 / M4A / WAV — अधिकतम 15 MB)</label>
+        <label>🎙️ MP3 फ़ाइल चुनें (या नीचे Drive / GitHub लिंक पेस्ट करें)</label>
         <input type="file" id="wmFile" accept="audio/*,.mp3,.m4a,.wav,.ogg" onchange="handleWmFile(this.files)" />
         <div id="wmFileHint" style="font-size:12px; color:var(--sage); font-weight:700; margin-top:4px;"></div>
       </div>
       <div class="mb-8">
-        <label>या GitHub फ़ाइल का नाम (welcome.mp3) / सीधा Audio URL पेस्ट करें</label>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="wmUrl" placeholder="welcome.mp3 या https://... (खाली = शांत ध्यान धुन)" />
-          <button type="button" class="btn-gold" onclick="clearWmAudio()">✖</button>
-        </div>
+        <label>Audio URL / Google Drive Link / GitHub Filename</label>
+        <input type="text" id="wmUrl" placeholder="welcome.mp3 या https://drive.google.com/file/d/..." />
       </div>
       <div class="grid-2">
-        <button type="button" class="btn-gold" id="wmTestBtn" onclick="testWmAudio()">▶ 10s टेस्ट सुनें</button>
-        <button type="button" class="btn-green" id="wmSaveBtn" onclick="saveWelcomeMusic()">✓ Welcome Music सेव करें</button>
+        <button type="button" id="wmTestBtn" class="btn-gold" onclick="testWmAudio()">▶ Test Audio</button>
+        <button type="button" id="wmSaveBtn" class="btn-green" onclick="saveWelcomeMusic()">✓ Music सेव करें</button>
       </div>
     </div>
+
     <div class="card">
       <div class="card-title"><span id="aHeading">🎧 नया Audio जोड़ें / अपलोड करें</span><button type="button" class="btn-gold" onclick="resetAudio()">↺ नया</button></div>
       <input type="hidden" id="aRow" />
@@ -481,15 +478,95 @@ const hasApi = () => Boolean(CONFIG.API_URL && !CONFIG.API_URL.includes("PASTE_Y
 
 let state = {
   banners: [], audios: [], centers: [], places: [], preceptors: [],
-  abhyasis: [], sessionTypes: [], reminders: [], groupSittings: [],
-  welcomeMusic: { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10 }
+  abhyasis: [], sessionTypes: [], reminders: [], groupSittings: [], welcomeMusic: { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10, volume: 60 }
 };
-let pendingWm = { base64: "", fileName: "", mimeType: "audio/mpeg", previewUrl: "" };
-let wmPreviewAudio = null;
-let wmPreviewTimer = null;
 let pendingImg = { banner: "", place: "", preceptor: "", abhyasi: "" };
 let pendingImgPreview = { banner: "", place: "", preceptor: "", abhyasi: "" };
 let pendingAudio = { base64: "", fileName: "", mimeType: "audio/mpeg" };
+let pendingWm = { base64: "", fileName: "", mimeType: "audio/mpeg", previewUrl: "" };
+let wmPreviewAudio = null, wmPreviewTimer = null;
+
+function normalizeAudioUrl(raw) {
+  const s = String(raw || "").trim();
+  const m1 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (m1 && m1[1]) return "https://drive.google.com/uc?export=download&id=" + m1[1];
+  const m2 = s.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+  if (m2 && m2[1]) return "https://drive.google.com/uc?export=download&id=" + m2[1];
+  return s;
+}
+function handleWmFile(files) {
+  if (!files || !files.length) return;
+  const f = files[0];
+  if (f.size > 15 * 1024 * 1024) { toast("❌ Audio 15 MB से छोटा होना चाहिए।"); document.getElementById("wmFile").value = ""; return; }
+  document.getElementById("wmFileHint").textContent = "⏳ पढ़ा जा रहा है: " + f.name;
+  const r = new FileReader();
+  r.onload = (e) => {
+    const res = String(e.target.result || "");
+    pendingWm.previewUrl = res;
+    pendingWm.base64 = res.split(",")[1] || "";
+    pendingWm.fileName = f.name;
+    pendingWm.mimeType = f.type || "audio/mpeg";
+    document.getElementById("wmFileHint").textContent = "✓ तैयार: " + f.name;
+  };
+  r.readAsDataURL(f);
+}
+function renderWelcomeMusicUI() {
+  const wm = state.welcomeMusic || { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10, volume: 60 };
+  document.getElementById("wmEnabled").value = wm.enabled === "No" ? "No" : "Yes";
+  document.getElementById("wmDuration").value = wm.duration || 10;
+  document.getElementById("wmTitle").value = wm.title || "Welcome Meditation Music";
+  document.getElementById("wmUrl").value = wm.url || "";
+  const vol = Math.max(10, Math.min(100, Number(wm.volume || 60)));
+  document.getElementById("wmVolume").value = vol;
+  document.getElementById("wmVolLabel").textContent = vol + "%";
+}
+function stopWmTest() {
+  if (wmPreviewTimer) { clearTimeout(wmPreviewTimer); wmPreviewTimer = null; }
+  if (wmPreviewAudio) { try { wmPreviewAudio.pause(); wmPreviewAudio.currentTime = 0; } catch (e) {} wmPreviewAudio = null; }
+  const b = document.getElementById("wmTestBtn");
+  if (b) b.textContent = "▶ Test Audio";
+}
+function testWmAudio() {
+  if (wmPreviewAudio) { stopWmTest(); return; }
+  const raw = pendingWm.previewUrl || normalizeAudioUrl(document.getElementById("wmUrl").value);
+  if (!raw) { toast("कोई Audio फ़ाइल चुनें या URL डालें।"); return; }
+  const src = (raw.startsWith("data:") || raw.startsWith("http")) ? raw : ((CONFIG.AUDIO_BASE_URL || "./audio/") + raw);
+  const dur = Math.max(3, Math.min(30, Number(document.getElementById("wmDuration").value || 10)));
+  const vol = Math.max(10, Math.min(100, Number(document.getElementById("wmVolume").value || 60))) / 100;
+  wmPreviewAudio = new Audio(src);
+  wmPreviewAudio.volume = vol;
+  document.getElementById("wmTestBtn").textContent = "⏹ रोकें (" + dur + "s)";
+  wmPreviewAudio.play().then(() => {
+    wmPreviewTimer = setTimeout(() => stopWmTest(), dur * 1000);
+  }).catch(() => {
+    stopWmTest();
+    toast("Audio चलने में दिक्कत आई — Choose File या GitHub MP3 ट्राई करें।");
+  });
+  wmPreviewAudio.onended = () => stopWmTest();
+}
+async function saveWelcomeMusic() {
+  const p = {
+    enabled: document.getElementById("wmEnabled").value,
+    duration: Math.max(3, Math.min(30, Number(document.getElementById("wmDuration").value || 10))),
+    volume: Math.max(10, Math.min(100, Number(document.getElementById("wmVolume").value || 60))),
+    title: (document.getElementById("wmTitle").value || "").trim() || "Welcome Meditation Music",
+    url: normalizeAudioUrl(document.getElementById("wmUrl").value),
+    audioBase64: pendingWm.base64,
+    fileName: pendingWm.fileName,
+    mimeType: pendingWm.mimeType
+  };
+  const btn = document.getElementById("wmSaveBtn"); btn.disabled = true; btn.textContent = "⏳ सेव हो रहा है...";
+  const r = await apiPost("saveWelcomeMusic", p);
+  if (r.status === "OK" && r.welcomeMusic) {
+    state.welcomeMusic = r.welcomeMusic;
+  } else {
+    state.welcomeMusic = { enabled: p.enabled, duration: p.duration, volume: p.volume, title: p.title, url: pendingWm.previewUrl || p.url };
+  }
+  pendingWm = { base64: "", fileName: "", mimeType: "audio/mpeg", previewUrl: "" };
+  document.getElementById("wmFile").value = ""; document.getElementById("wmFileHint").textContent = "";
+  btn.disabled = false; btn.textContent = "✓ Music सेव करें";
+  syncAllToLocal(); renderWelcomeMusicUI(); toast("✓ Welcome Music व Volume सेव हो गया!");
+}
 
 function toast(msg) {
   const t = document.getElementById("toast");
@@ -582,7 +659,6 @@ function syncAllToLocal() {
     localStorage.setItem("ekaatm_admin_state_v52", JSON.stringify(state));
     localStorage.setItem("ekaatm_banners", JSON.stringify(state.banners.filter(x => x.active !== "No").map(b => ({ text: b.message || "", author: b.title || "Heartfulness Thought", photoUrl: b.photoUrl || "" }))));
     localStorage.setItem("ekaatm_audios", JSON.stringify(state.audios.filter(x => x.active !== "No")));
-    if (state.welcomeMusic) localStorage.setItem("ekaatm_welcome_music", JSON.stringify(state.welcomeMusic));
     localStorage.setItem("ekaatm_centers", JSON.stringify(state.centers.filter(x => x.status !== "Inactive")));
     localStorage.setItem("ekaatm_places", JSON.stringify(state.places));
     localStorage.setItem("ekaatm_preceptors", JSON.stringify(state.preceptors.filter(x => x.status !== "Inactive")));
@@ -590,12 +666,13 @@ function syncAllToLocal() {
     localStorage.setItem("ekaatm_session_types", JSON.stringify(state.sessionTypes.filter(x => x.status !== "Inactive").map(s => s.name)));
     localStorage.setItem("ekaatm_reminders", JSON.stringify(state.reminders.filter(x => x.status !== "Inactive")));
     localStorage.setItem("ekaatm_group_sittings", JSON.stringify(state.groupSittings.filter(x => x.status !== "Inactive")));
+    if (state.welcomeMusic) localStorage.setItem("ekaatm_welcome_music", JSON.stringify(state.welcomeMusic));
   } catch (e) {}
 }
 
 function renderAll() {
-  renderBanners(); renderWelcomeMusicUI(); renderAudios(); renderCenters(); renderPlaces();
-  renderPreceptors(); renderAbhyasis(); renderSessions(); renderReminders(); renderGroups();
+  renderBanners(); renderAudios(); renderCenters(); renderPlaces();
+  renderPreceptors(); renderAbhyasis(); renderSessions(); renderReminders(); renderGroups(); renderWelcomeMusicUI();
 }
 
 async function loadAllAdminData() {
@@ -606,7 +683,6 @@ async function loadAllAdminData() {
       if (d.status === "OK") {
         state.banners = d.banners || [];
         state.audios = d.audios || [];
-        if (d.welcomeMusic) state.welcomeMusic = d.welcomeMusic;
         state.centers = d.centers || [];
         state.places = d.places || [];
         state.preceptors = d.preceptors || [];
@@ -614,6 +690,7 @@ async function loadAllAdminData() {
         state.sessionTypes = d.sessionTypes || [];
         state.reminders = d.reminders || [];
         state.groupSittings = d.groupSittings || [];
+        if (d.welcomeMusic) state.welcomeMusic = d.welcomeMusic;
         syncAllToLocal();
         renderAll();
         toast("✓ Google Sheet से सभी डेटा सिंक हो गया!");
@@ -705,97 +782,6 @@ function renderBanners() {
     </div>`).join("") || `<div style="text-align:center;color:var(--muted);">कोई Banner नहीं है।</div>`;
 }
 
-/* ---------- 2A. WELCOME MUSIC (10s APP OPEN) ---------- */
-function renderWelcomeMusicUI() {
-  const wm = state.welcomeMusic || { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10 };
-  document.getElementById("wmEnabled").value = wm.enabled === "No" ? "No" : "Yes";
-  document.getElementById("wmDuration").value = wm.duration || 10;
-  document.getElementById("wmTitle").value = wm.title || "Welcome Meditation Music";
-  document.getElementById("wmUrl").value = wm.url || "";
-  const pill = document.getElementById("wmStatusPill");
-  if (pill) {
-    pill.textContent = wm.enabled === "No" ? "Off" : ("Active • " + (wm.duration || 10) + "s");
-    pill.className = "pill " + (wm.enabled === "No" ? "pill-off" : "pill-on");
-  }
-}
-function handleWmFile(files) {
-  if (!files || !files.length) return;
-  const f = files[0];
-  if (f.size > 15 * 1024 * 1024) { toast("❌ Audio 15 MB से छोटा होना चाहिए।"); document.getElementById("wmFile").value = ""; return; }
-  document.getElementById("wmFileHint").textContent = "⏳ फ़ाइल पढ़ी जा रही है: " + f.name;
-  const r = new FileReader();
-  r.onload = (e) => {
-    const res = String(e.target.result || "");
-    pendingWm.previewUrl = res;
-    pendingWm.base64 = res.split(",")[1] || "";
-    pendingWm.fileName = f.name;
-    pendingWm.mimeType = f.type || "audio/mpeg";
-    document.getElementById("wmFileHint").textContent = "✓ तैयार: " + f.name + " — अब Save दबाएँ!";
-    if (!document.getElementById("wmTitle").value.trim() || document.getElementById("wmTitle").value === "Welcome Meditation Music") {
-      document.getElementById("wmTitle").value = f.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-    }
-  };
-  r.readAsDataURL(f);
-}
-function clearWmAudio() {
-  pendingWm = { base64: "", fileName: "", mimeType: "audio/mpeg", previewUrl: "" };
-  document.getElementById("wmUrl").value = "";
-  document.getElementById("wmFile").value = "";
-  document.getElementById("wmFileHint").textContent = "";
-}
-function stopWmTest() {
-  if (wmPreviewTimer) { clearTimeout(wmPreviewTimer); wmPreviewTimer = null; }
-  if (wmPreviewAudio) { try { wmPreviewAudio.pause(); wmPreviewAudio.currentTime = 0; } catch (e) {} wmPreviewAudio = null; }
-  const b = document.getElementById("wmTestBtn");
-  if (b) b.textContent = "▶ 10s टेस्ट सुनें";
-}
-function testWmAudio() {
-  if (wmPreviewAudio) { stopWmTest(); return; }
-  const raw = pendingWm.previewUrl || (document.getElementById("wmUrl").value || "").trim();
-  if (!raw) { toast("कोई Audio फ़ाइल चुनें या URL डालें (खाली होने पर ऐप में शांत ध्यान धुन बजेगी)।"); return; }
-  const src = (raw.startsWith("data:") || raw.startsWith("http")) ? raw : ((CONFIG.AUDIO_BASE_URL || "./audio/") + raw);
-  const dur = Math.max(3, Math.min(30, Number(document.getElementById("wmDuration").value || 10)));
-  wmPreviewAudio = new Audio(src);
-  document.getElementById("wmTestBtn").textContent = "⏹ रोकें (" + dur + "s)";
-  wmPreviewAudio.play().then(() => {
-    wmPreviewTimer = setTimeout(() => stopWmTest(), dur * 1000);
-  }).catch(() => {
-    stopWmTest();
-    toast("ऑडियो चलने में दिक्कत आई — फ़ाइल या लिंक जाँचें।");
-  });
-  wmPreviewAudio.onended = () => stopWmTest();
-}
-async function saveWelcomeMusic() {
-  stopWmTest();
-  const p = {
-    enabled: document.getElementById("wmEnabled").value,
-    duration: Math.max(3, Math.min(30, Number(document.getElementById("wmDuration").value || 10))),
-    title: (document.getElementById("wmTitle").value || "").trim() || "Welcome Meditation Music",
-    url: (document.getElementById("wmUrl").value || "").trim(),
-    audioBase64: pendingWm.base64,
-    fileName: pendingWm.fileName,
-    mimeType: pendingWm.mimeType
-  };
-  const btn = document.getElementById("wmSaveBtn");
-  btn.disabled = true; btn.textContent = "⏳ सेव हो रहा है...";
-  const r = await apiPost("saveWelcomeMusic", p);
-  if (r.status === "OK" && r.welcomeMusic) {
-    state.welcomeMusic = r.welcomeMusic;
-  } else {
-    state.welcomeMusic = {
-      enabled: p.enabled, duration: p.duration, title: p.title,
-      url: p.url || pendingWm.fileName || ""
-    };
-  }
-  pendingWm = { base64: "", fileName: "", mimeType: "audio/mpeg", previewUrl: "" };
-  document.getElementById("wmFile").value = "";
-  document.getElementById("wmFileHint").textContent = "";
-  btn.disabled = false; btn.textContent = "✓ Welcome Music सेव करें";
-  syncAllToLocal();
-  renderWelcomeMusicUI();
-  toast("✓ Welcome Music सेव और लाइव अपडेट हो गया!");
-}
-
 /* ---------- 2. AUDIO ---------- */
 function resetAudio() {
   document.getElementById("aRow").value = ""; document.getElementById("aHeading").textContent = "🎧 नया Audio जोड़ें / अपलोड करें";
@@ -821,7 +807,7 @@ async function saveAudio() {
     title: (document.getElementById("aTitle").value || "").trim(),
     category: (document.getElementById("aCategory").value || "").trim() || "ध्यान संदेश",
     message: (document.getElementById("aMessage").value || "").trim(),
-    audio: (document.getElementById("aAudioUrl").value || "").trim(),
+    audio: normalizeAudioUrl(document.getElementById("aAudioUrl").value),
     audioBase64: pendingAudio.base64, fileName: pendingAudio.fileName, mimeType: pendingAudio.mimeType
   };
   if (!p.title) { toast("Audio Title आवश्यक है।"); return; }

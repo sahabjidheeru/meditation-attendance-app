@@ -5,6 +5,8 @@ window.APP_CONFIG = {
   // GitHub Pages / Hosting audio folder ka base path:
   AUDIO_BASE_URL: "./audio/",
   // Admin Panel (admin.html) kholne ka PIN (apni pasand se badal sakte hain):
-  ADMIN_PIN: "3221",
+  ADMIN_PIN: "1234",
+  // OneSignal Push Notification App ID (optional):
+  ONESIGNAL_APP_ID: "YOUR_ONESIGNAL_APP_ID",
   APP_VERSION: "v52"
 };
