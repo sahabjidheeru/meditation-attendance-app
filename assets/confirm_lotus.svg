@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="42%" r="40%">
+      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="320" rx="22" fill="url(#sky)"/>
+  <circle cx="300" cy="135" r="120" fill="url(#sun)"/>
+  <path d="M300 68 C328 114, 344 156, 300 222 C256 156, 272 114, 300 68 Z" fill="#D97706"/>
+  <path d="M300 222 C262 206, 212 184, 206 130 C248 142, 278 172, 300 222 Z" fill="#F59E0B" opacity="0.9"/>
+  <path d="M300 222 C338 206, 388 184, 394 130 C352 142, 322 172, 300 222 Z" fill="#F59E0B" opacity="0.9"/>
+  <path d="M300 222 C245 224, 185 215, 165 178 C215 182, 260 198, 300 222 Z" fill="#B45309" opacity="0.6"/>
+  <path d="M300 222 C355 224, 415 215, 435 178 C385 182, 340 198, 300 222 Z" fill="#B45309" opacity="0.6"/>
+  <text x="300" y="278" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#78350F">हर दिल ध्यान, हर दिन ध्यान</text>
+</svg>

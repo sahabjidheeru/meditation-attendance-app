@@ -1,10 +1,12 @@
-const CACHE_NAME = "meditation-pwa-v46";
+const CACHE_NAME = "meditation-pwa-v47";
 const ASSETS = [
   "./",
   "./index.html",
   "./config.js",
   "./manifest.json",
-  "./assets/logo.svg",
+  "./assets/logo.png",
+  "./assets/icon-192.png",
+  "./assets/daaji.jpg",
   "./assets/confirm_lotus.svg"
 ];
 

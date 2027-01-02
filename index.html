@@ -6,7 +6,8 @@
   <meta name="google" content="notranslate">
   <meta name="theme-color" content="#1B2438">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/logo.png" type="image/png">
+  <link rel="apple-touch-icon" href="./assets/icon-192.png">
   <title>हार्टफुलनेस ध्यान उपस्थिति (v46)</title>
   <script src="./config.js"></script>
   <!-- OneSignal Web Push SDK v16 -->
@@ -83,7 +84,10 @@
     }
     .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
     .brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
-    .brand img { width: 2.3rem; height: 2.3rem; border-radius: 0.55rem; flex-shrink: 0; }
+    .brand img { width: 2.5rem; height: 2.5rem; border-radius: 0.6rem; flex-shrink: 0; background: #FFFFFF; object-fit: contain; padding: 2px; }
+    .daaji-submit-wrap { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 0.85rem; }
+    .daaji-submit-photo { width: 7.5rem; height: 7.5rem; border-radius: 50%; object-fit: cover; object-position: center top; border: 3px solid var(--accent); box-shadow: 0 6px 16px rgba(27, 36, 56, 0.16); background: #FAF6EE; }
+    .daaji-submit-caption { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 0.45rem; }
     .brand-title { font-size: 1.05rem; font-weight: 800; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-sub { font-size: 0.72rem; color: #FDE68A; font-weight: 600; margin-top: 1px; }
 
@@ -423,7 +427,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img src="./assets/logo.svg" alt="Logo">
+        <img src="./assets/logo.png" alt="Logo">
         <div>
           <h1 class="brand-title">हार्टफुलनेस ध्यान उपस्थिति</h1>
           <div class="brand-sub" id="istClockBadge">IST समय लोड हो रहा है...</div>
@@ -636,6 +640,9 @@
 
         <!-- Point 2.8: Auto-Scroll to Confirm Button -->
         <div class="card" id="confirmBtnCard">
+          <div class="daaji-submit-wrap">
+            <img src="./assets/daaji.jpg" alt="Daaji" class="daaji-submit-photo">
+          </div>
           <button type="button" class="btn-main btn-green" onclick="openConfirmPreview()">✓ Confirm / प्रीव्यू देखें</button>
         </div>
       </div>
@@ -647,6 +654,9 @@
         <table class="summary-table" id="confirmSummaryTable"></table>
 
         <div id="confirmActionBtns" class="no-print">
+          <div class="daaji-submit-wrap">
+            <img src="./assets/daaji.jpg" alt="Daaji" class="daaji-submit-photo">
+          </div>
           <button type="button" id="finalSaveBtn" class="btn-main btn-green" onclick="finalSubmitAttendance()">✅ कन्फ़र्म करें और सेव करें</button>
           <button type="button" id="downloadPdfBtn" class="btn-main btn-navy hidden" onclick="window.print()">📄 PDF डाउनलोड / प्रिंट करें</button>
           <button type="button" id="shareWaBtn" class="btn-main btn-gold hidden" onclick="shareAttendanceWhatsApp()">📲 WhatsApp पर भेजें (फ़ोटो सहित)</button>
@@ -761,13 +771,13 @@ let appData = {
     { name: "Dausa Meditation Hall", center: "Dausa", district: "Dausa", tehsil: "Dausa", mapUrl: "https://maps.google.com/?q=Dausa+Rajasthan", photo: "./assets/confirm_lotus.svg" }
   ],
   preceptors: [
-    { name: "S.R. Kumhar", nameHi: "एस.आर. कुम्हार", center: "Behror", id: "INSKAG064", mobile: "9829000001", photo: "./assets/logo.svg" },
-    { name: "Jagdish Prasad Sharma", nameHi: "जगदीश प्रसाद शर्मा", center: "Dausa", id: "INJPAA154", mobile: "9829000002", photo: "./assets/logo.svg" },
-    { name: "Rajeshwari Devi", nameHi: "राजेश्वरी देवी", center: "Jaipur", id: "INRDAA011", mobile: "9829000003", photo: "./assets/logo.svg" }
+    { name: "S.R. Kumhar", nameHi: "एस.आर. कुम्हार", center: "Behror", id: "INSKAG064", mobile: "9829000001", photo: "./assets/logo.png" },
+    { name: "Jagdish Prasad Sharma", nameHi: "जगदीश प्रसाद शर्मा", center: "Dausa", id: "INJPAA154", mobile: "9829000002", photo: "./assets/logo.png" },
+    { name: "Rajeshwari Devi", nameHi: "राजेश्वरी देवी", center: "Jaipur", id: "INRDAA011", mobile: "9829000003", photo: "./assets/logo.png" }
   ],
   abhyasis: [
-    { key: "ab_1", name: "Ramesh Kumar", nameHi: "रमेश कुमार", id: "INRK001", center: "Behror", place: "Paradise Sr. Sec. School", mobile: "9829111111", keypad: false, photo: "./assets/logo.svg" },
-    { key: "ab_2", name: "Shanti Devi", nameHi: "शांति देवी", id: "INSD002", center: "Behror", place: "Paradise Sr. Sec. School", mobile: "9829222222", keypad: true, photo: "./assets/logo.svg" }
+    { key: "ab_1", name: "Ramesh Kumar", nameHi: "रमेश कुमार", id: "INRK001", center: "Behror", place: "Paradise Sr. Sec. School", mobile: "9829111111", keypad: false, photo: "./assets/logo.png" },
+    { key: "ab_2", name: "Shanti Devi", nameHi: "शांति देवी", id: "INSD002", center: "Behror", place: "Paradise Sr. Sec. School", mobile: "9829222222", keypad: true, photo: "./assets/logo.png" }
   ],
   lastPreceptorByPlace: {
     "paradise sr. sec. school": "S.R. Kumhar",
@@ -1337,7 +1347,7 @@ function openPreceptorSuggestions(showAll) {
         return `
           <div class="suggest-item" onclick="selectPreceptor('${escapeJs(pr.name)}')">
             <div class="prec-item">
-              <img class="prec-photo-lg" src="${escapeHtml(pr.photo || './assets/logo.svg')}" alt="" onerror="this.src='./assets/logo.svg'">
+              <img class="prec-photo-lg" src="${escapeHtml(pr.photo || './assets/logo.png')}" alt="" onerror="this.src='./assets/logo.png'">
               <div class="prec-info">
                 <div class="prec-name">${escapeHtml(pr.name)}</div>
                 <div class="place-sub">${escapeHtml(pr.nameHi || "")}${pr.center ? " • " + escapeHtml(pr.center) : ""}</div>
@@ -1353,12 +1363,12 @@ function openPreceptorSuggestions(showAll) {
 }
 
 function selectPreceptor(precName) {
-  const pr = (appData.preceptors || []).find((x) => x.name === precName) || { name: precName, photo: "./assets/logo.svg", center: "" };
+  const pr = (appData.preceptors || []).find((x) => x.name === precName) || { name: precName, photo: "./assets/logo.png", center: "" };
   selectedPrecObj = pr;
   document.getElementById("preceptorInput").value = pr.name;
   closeBox("preceptorSuggestBox");
 
-  document.getElementById("selectedPrecPhoto").src = pr.photo || "./assets/logo.svg";
+  document.getElementById("selectedPrecPhoto").src = pr.photo || "./assets/logo.png";
   document.getElementById("selectedPrecName").textContent = pr.name;
   document.getElementById("selectedPrecMeta").textContent = [pr.nameHi, pr.center, pr.id].filter(Boolean).join(" • ");
   document.getElementById("selectedPrecBox").classList.add("show");
@@ -1411,7 +1421,7 @@ function renderAbhyasiList() {
     return `
       <div class="ab-row ${chk ? 'checked' : ''}" onclick="toggleAbhyasiCheck('${escapeJs(ab.key)}')">
         <input type="checkbox" class="ab-check" ${chk ? 'checked' : ''} onclick="event.stopPropagation(); toggleAbhyasiCheck('${escapeJs(ab.key)}')">
-        <img class="ab-photo" src="${escapeHtml(ab.photo || './assets/logo.svg')}" alt="" onerror="this.src='./assets/logo.svg'">
+        <img class="ab-photo" src="${escapeHtml(ab.photo || './assets/logo.png')}" alt="" onerror="this.src='./assets/logo.png'">
         <div style="flex:1;">
           <div style="font-weight:800;">${escapeHtml(ab.name)} ${ab.keypad ? '📞' : ''}</div>
           <div class="place-sub">${escapeHtml(ab.nameHi || "")} ${ab.id ? "• " + escapeHtml(ab.id) : ""}</div>
@@ -1457,7 +1467,7 @@ function saveNewAbhyasiInline() {
     center: selectedCenterObj ? selectedCenterObj.name : "",
     place: selectedPlaceObj ? selectedPlaceObj.name : "",
     keypad: false,
-    photo: newAbTempPhoto ? newAbTempPhoto.dataUrl : "./assets/logo.svg"
+    photo: newAbTempPhoto ? newAbTempPhoto.dataUrl : "./assets/logo.png"
   };
   appData.abhyasis = appData.abhyasis || [];
   appData.abhyasis.unshift(newObj);
@@ -1710,7 +1720,7 @@ function checkLocalReminders() {
       if ("Notification" in window && Notification.permission === "granted") {
         new Notification("🧘 Group Sitting शुरू हो गई है!", {
           body: `Preceptor: ${r.preceptor} • समय: ${r.time} IST`,
-          icon: "./assets/logo.svg"
+          icon: "./assets/logo.png"
         });
       }
     }
@@ -1857,7 +1867,7 @@ function renderSittingAbhyasis() {
     return `
       <div class="gs-slot-card" style="display:flex; align-items:center; justify-content:space-between; gap:0.6rem;">
         <div style="display:flex; align-items:center; gap:0.6rem;">
-          <img class="ab-photo" src="${escapeHtml(ab.photo || './assets/logo.svg')}" alt="" onerror="this.src='./assets/logo.svg'">
+          <img class="ab-photo" src="${escapeHtml(ab.photo || './assets/logo.png')}" alt="" onerror="this.src='./assets/logo.png'">
           <div>
             <div style="font-weight:800;">${escapeHtml(ab.name)} ${ab.keypad ? '📞' : ''}</div>
             <div class="place-sub">${escapeHtml(ab.center || "")} ${ab.id ? "• " + escapeHtml(ab.id) : ""}</div>
