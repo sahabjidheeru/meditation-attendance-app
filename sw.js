@@ -1,4 +1,4 @@
-const CACHE_NAME = "ekaatm-meditation-pwa-v48";
+const CACHE_NAME = "ekaatm-meditation-pwa-v52";
 const AUDIO_CACHE = "meditation-audio-v1";
 const ASSETS = [
   "./",

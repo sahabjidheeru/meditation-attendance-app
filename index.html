@@ -64,6 +64,15 @@
       cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
     }
     .h-btn:active { background: rgba(255,255,255,0.28); }
+    .h-btn.music-playing {
+      background: rgba(212, 166, 74, 0.35); border-color: #F2D08B; color: #FFF8EC;
+      animation: musicPulse 1.2s ease-in-out infinite;
+    }
+    .h-btn.music-off { opacity: 0.72; }
+    @keyframes musicPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(242, 208, 139, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(242, 208, 139, 0); }
+    }
     .hdr-row2 {
       display: flex; align-items: center; justify-content: space-between; gap: 5px;
       margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
@@ -268,40 +277,72 @@
     }
     .place-opt:hover, .place-opt:active { background: var(--gold-light); }
 
-    /* Total Participants Card — Soft Light-Blue Style (Exact Screenshot Layout) */
+    /* Total Participants Card — Design 2: One-Handed Center Hero Counter (Soft Light-Blue) */
     .total-blue-card {
-      background: linear-gradient(135deg, #EFF6FF 0%, #E0F2FE 100%) !important;
+      background: linear-gradient(145deg, #EFF6FF 0%, #E0F2FE 100%) !important;
       border: 1.5px solid #93C5FD !important;
-      border-radius: 16px !important;
-      padding: 14px !important;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.08) !important;
+      border-radius: 18px !important;
+      padding: 15px 14px !important;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.09) !important;
+      text-align: center;
     }
     body.theme-sandhya .total-blue-card {
-      background: #17253B !important; border-color: #3B82F6 !important;
+      background: linear-gradient(145deg, #17253B 0%, #1E293B 100%) !important;
+      border-color: #3B82F6 !important;
     }
-    .total-top-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    .total-d2-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px; text-align: left;
     }
-    .total-heading { font-size: 16.5px; font-weight: 800; color: #1E3A8A; line-height: 1.2; }
-    .total-sub-info { font-size: 13px; font-weight: 700; color: #475569; margin-top: 3px; }
+    .total-heading { font-size: 16px; font-weight: 800; color: #1E3A8A; line-height: 1.2; }
+    .total-sub-info {
+      font-size: 12px; font-weight: 800; color: #1D4ED8;
+      background: #FFFFFF; border: 1px solid #BFDBFE;
+      padding: 3px 10px; border-radius: 99px; white-space: nowrap;
+    }
     body.theme-sandhya .total-heading { color: #BFDBFE; }
-    body.theme-sandhya .total-sub-info { color: #94A3B8; }
-    .total-num-blue {
-      width: 112px !important; flex: 0 0 112px; height: 50px; text-align: center;
-      font-size: 23px !important; font-weight: 900; padding: 6px 8px !important;
-      border: 2px solid #60A5FA !important; border-radius: 12px !important;
+    body.theme-sandhya .total-sub-info { background: #0F172A; color: #93C5FD; border-color: #3B82F6; }
+
+    .hero-counter-row {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      margin: 6px 0 14px;
+    }
+    .hero-circle-btn {
+      width: 58px; height: 58px; border-radius: 50%;
+      border: 2px solid #60A5FA; background: #FFFFFF; color: #1E3A8A;
+      font-size: 30px; font-weight: 900; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.14);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .hero-circle-btn.plus {
+      background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+      color: #FFFFFF; border-color: #1D4ED8;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+    }
+    .hero-circle-btn:active { transform: scale(0.92); }
+    body.theme-sandhya .hero-circle-btn { background: #0F172A; color: #93C5FD; border-color: #3B82F6; }
+    body.theme-sandhya .hero-circle-btn.plus { background: #2563EB; color: #FFFFFF; border-color: #60A5FA; }
+
+    .total-num-hero {
+      width: 122px !important; flex: 0 0 122px; height: 60px; text-align: center;
+      font-size: 30px !important; font-weight: 900; padding: 6px 8px !important;
+      border: 2.5px solid #3B82F6 !important; border-radius: 16px !important;
       background: #FFFFFF !important; color: #1E3A8A !important;
-      box-shadow: 0 2px 6px rgba(37,99,235,0.12);
+      box-shadow: 0 3px 10px rgba(37,99,235,0.14), inset 0 1px 3px rgba(0,0,0,0.05);
+      letter-spacing: 0.5px;
     }
-    body.theme-sandhya .total-num-blue {
-      background: #0F172A !important; color: #93C5FD !important; border-color: #3B82F6 !important;
+    body.theme-sandhya .total-num-hero {
+      background: #0F172A !important; color: #EFF6FF !important; border-color: #60A5FA !important;
     }
-    .total-btn-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+
+    .total-quick-pills {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
     }
     .step-btn {
-      padding: 11px 4px; border-radius: 12px; border: 1.5px solid #93C5FD;
-      background: #FFFFFF; color: #1E3A8A; font-size: 16px; font-weight: 800;
+      padding: 10px 4px; border-radius: 12px; border: 1.5px solid #93C5FD;
+      background: #FFFFFF; color: #1E3A8A; font-size: 15px; font-weight: 800;
       cursor: pointer; text-align: center;
       box-shadow: 0 1px 4px rgba(37,99,235,0.08);
     }
@@ -513,10 +554,11 @@
       <img src="./assets/logo.png" alt="Logo" class="brand-logo" />
       <div>
         <div class="brand-title">Heartfulness Ekaatm</div>
-        <div class="brand-sub">Meditation Attendance • v48</div>
+        <div class="brand-sub">Meditation Attendance • v52</div>
       </div>
     </div>
     <div class="hdr-actions">
+      <button class="h-btn" id="musicToggleBtn" onclick="toggleWelcomeMusicPref()" title="Welcome Music On/Off">🔊</button>
       <button class="h-btn" onclick="changeFont(-1)" title="Font Chhota">A-</button>
       <button class="h-btn" onclick="changeFont(1)" title="Font Bada">A+</button>
       <button class="h-btn" onclick="cycleTheme()" title="Theme Badlein">🎨</button>
@@ -744,19 +786,20 @@
       </div>
     </div>
 
-    <!-- 6. Total Participants (Soft Light-Blue Card — Exact Screenshot Layout) -->
+    <!-- 6. Total Participants (Design 2: One-Handed Center Hero Counter) -->
     <div class="card total-blue-card">
-      <div class="total-top-row">
-        <div>
-          <div class="total-heading">Total Participants *</div>
-          <div id="totalSubInfo" class="total-sub-info">Preceptor: 0 • Abhyasi: 0</div>
-        </div>
-        <input type="number" inputmode="numeric" id="totalPresent" class="total-num-blue" value="0" min="0" max="4999"
-               onwheel="this.blur()" oninput="manualTotalEdit()" />
+      <div class="total-d2-head">
+        <div class="total-heading">Total Participants *</div>
+        <div id="totalSubInfo" class="total-sub-info">Preceptor: 0</div>
       </div>
-      <div class="total-btn-grid">
-        <button type="button" class="step-btn" onclick="stepTotal(-1)">-1</button>
-        <button type="button" class="step-btn" onclick="stepTotal(1)">+1</button>
+      <div class="hero-counter-row">
+        <button type="button" class="hero-circle-btn" onclick="stepTotal(-1)" aria-label="Decrease 1">−</button>
+        <input type="number" inputmode="numeric" id="totalPresent" class="total-num-hero" value="0" min="0" max="4999"
+               onwheel="this.blur()" oninput="manualTotalEdit()" />
+        <button type="button" class="hero-circle-btn plus" onclick="stepTotal(1)" aria-label="Increase 1">+</button>
+      </div>
+      <div class="total-quick-pills">
+        <button type="button" class="step-btn" onclick="stepTotal(-5)">-5</button>
         <button type="button" class="step-btn" onclick="stepTotal(5)">+5</button>
         <button type="button" class="step-btn" onclick="stepTotal(10)">+10</button>
       </div>
@@ -2068,7 +2111,156 @@ function fmtAudTime(sec) {
   return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 }
 
+/* ---------------- 10-SECOND APP-OPEN WELCOME MUSIC (ADMIN-SAVED + USER ON/OFF ICON) ---------------- */
+let welcomeMusicCfg = { enabled: "Yes", url: "", title: "Welcome Meditation Music", duration: 10 };
+let welcomeAudioEl = null;
+let welcomeStopTimer = null;
+let welcomeFadeTimer = null;
+let welcomeWebNodes = [];
+let welcomeIsPlaying = false;
+let welcomeHasPlayedOnce = false;
+let welcomeArmedTouch = false;
+
+function isWelcomeMusicMutedByUser() {
+  return localStorage.getItem("ekaatm_music_off") === "1";
+}
+
+function updateMusicToggleIcon() {
+  const btn = document.getElementById("musicToggleBtn");
+  if (!btn) return;
+  const muted = isWelcomeMusicMutedByUser();
+  btn.textContent = muted ? "🔇" : "🔊";
+  btn.classList.toggle("music-off", muted);
+  btn.classList.toggle("music-playing", !muted && welcomeIsPlaying);
+  btn.title = muted ? "म्यूज़िक बंद है — चालू करने के लिए टैप करें" : "म्यूज़िक चालू है — बंद करने के लिए टैप करें";
+}
+
+function stopWelcomeMusic() {
+  if (welcomeStopTimer) { clearTimeout(welcomeStopTimer); welcomeStopTimer = null; }
+  if (welcomeFadeTimer) { clearInterval(welcomeFadeTimer); welcomeFadeTimer = null; }
+  if (welcomeAudioEl) {
+    try { welcomeAudioEl.pause(); welcomeAudioEl.currentTime = 0; } catch (e) {}
+    welcomeAudioEl = null;
+  }
+  welcomeWebNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
+  welcomeWebNodes = [];
+  welcomeIsPlaying = false;
+  updateMusicToggleIcon();
+}
+
+function playBuiltInWelcomeChime(durSec) {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return false;
+    if (!webAudioCtx) webAudioCtx = new AudioCtx();
+    if (webAudioCtx.state === "suspended") webAudioCtx.resume();
+    if (webAudioCtx.state === "suspended") return false;
+
+    const now = webAudioCtx.currentTime;
+    const master = webAudioCtx.createGain();
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(0.16, now + 1.0);
+    master.gain.setValueAtTime(0.16, now + Math.max(1.5, durSec - 1.5));
+    master.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+    master.connect(webAudioCtx.destination);
+
+    [174, 261.63, 392, 528].forEach((f, idx) => {
+      const osc = webAudioCtx.createOscillator();
+      const g = webAudioCtx.createGain();
+      osc.type = idx === 0 ? "sine" : "triangle";
+      osc.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(idx === 0 ? 0.45 : (idx === 3 ? 0.08 : 0.14), now);
+      osc.connect(g); g.connect(master);
+      osc.start(now);
+      osc.stop(now + durSec + 0.05);
+      welcomeWebNodes.push(osc);
+    });
+
+    welcomeIsPlaying = true;
+    welcomeHasPlayedOnce = true;
+    updateMusicToggleIcon();
+    welcomeStopTimer = setTimeout(() => stopWelcomeMusic(), durSec * 1000);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function armFirstTouchWelcomeMusic() {
+  if (welcomeArmedTouch || welcomeHasPlayedOnce || isWelcomeMusicMutedByUser()) return;
+  welcomeArmedTouch = true;
+  const onFirstTap = (ev) => {
+    document.removeEventListener("pointerdown", onFirstTap, true);
+    document.removeEventListener("touchstart", onFirstTap, true);
+    welcomeArmedTouch = false;
+    if (ev && ev.target && ev.target.closest && ev.target.closest("#musicToggleBtn")) return;
+    if (!welcomeHasPlayedOnce && !isWelcomeMusicMutedByUser() && welcomeMusicCfg.enabled !== "No") {
+      startWelcomeMusic(true);
+    }
+  };
+  document.addEventListener("pointerdown", onFirstTap, { capture: true, passive: true });
+  document.addEventListener("touchstart", onFirstTap, { capture: true, passive: true });
+}
+
+function startWelcomeMusic(fromUserGesture) {
+  if (isWelcomeMusicMutedByUser()) { updateMusicToggleIcon(); return; }
+  if (!welcomeMusicCfg || welcomeMusicCfg.enabled === "No") return;
+  if (activeAudioId) return; // Don't interrupt user playing audio modal
+
+  stopWelcomeMusic();
+  const durSec = Math.max(3, Math.min(30, Number(welcomeMusicCfg.duration || 10)));
+  const rawUrl = String(welcomeMusicCfg.url || "").trim();
+
+  if (rawUrl) {
+    const src = rawUrl.startsWith("http") ? rawUrl : (CONFIG.AUDIO_BASE_URL + rawUrl);
+    welcomeAudioEl = new Audio(src);
+    welcomeAudioEl.volume = 0.85;
+    const p = welcomeAudioEl.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        welcomeIsPlaying = true;
+        welcomeHasPlayedOnce = true;
+        updateMusicToggleIcon();
+        // Gentle fade-out in last 1 second and stop strictly at durSec
+        const fadeStart = Math.max(1000, (durSec - 1) * 1000);
+        setTimeout(() => {
+          if (!welcomeAudioEl) return;
+          welcomeFadeTimer = setInterval(() => {
+            if (!welcomeAudioEl) { clearInterval(welcomeFadeTimer); return; }
+            welcomeAudioEl.volume = Math.max(0, welcomeAudioEl.volume - 0.12);
+          }, 120);
+        }, fadeStart);
+        welcomeStopTimer = setTimeout(() => stopWelcomeMusic(), durSec * 1000);
+      }).catch(() => {
+        welcomeAudioEl = null;
+        if (!fromUserGesture) armFirstTouchWelcomeMusic();
+        else playBuiltInWelcomeChime(durSec);
+      });
+    }
+    welcomeAudioEl.onended = () => stopWelcomeMusic();
+  } else {
+    // No custom audio uploaded by Admin yet -> soft peaceful 10s chime
+    const ok = playBuiltInWelcomeChime(durSec);
+    if (!ok && !fromUserGesture) armFirstTouchWelcomeMusic();
+  }
+}
+
+function toggleWelcomeMusicPref() {
+  const currentlyMuted = isWelcomeMusicMutedByUser();
+  if (!currentlyMuted) {
+    localStorage.setItem("ekaatm_music_off", "1");
+    stopWelcomeMusic();
+    toast("🔇 म्यूज़िक बंद कर दिया गया");
+  } else {
+    localStorage.setItem("ekaatm_music_off", "0");
+    updateMusicToggleIcon();
+    toast("🔊 म्यूज़िक चालू कर दिया गया");
+    startWelcomeMusic(true);
+  }
+}
+
 function stopAllAudio() {
+  stopWelcomeMusic();
   try { htmlAudio.pause(); htmlAudio.currentTime = 0; } catch (e) {}
   webAudioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
   webAudioNodes = [];
@@ -2499,6 +2691,15 @@ function updateOnlineStatus() {
 window.addEventListener("online", updateOnlineStatus);
 window.addEventListener("offline", updateOnlineStatus);
 
+function applySessionTypesList(list) {
+  if (!Array.isArray(list) || !list.length) return;
+  const sel = document.getElementById("sessionType");
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = list.map(s => `<option value="${s}">${s}</option>`).join("");
+  if (list.includes(prev)) sel.value = prev;
+}
+
 async function syncFromSheet() {
   if (!navigator.onLine || !CONFIG.API_URL || CONFIG.API_URL.includes("PASTE_YOUR")) return;
   try {
@@ -2522,12 +2723,20 @@ async function syncFromSheet() {
         appCenters = Array.from(map.values());
       }
       if (data.places && data.places.length) appPlaces = data.places;
+      if (data.sessionTypes && data.sessionTypes.length) {
+        applySessionTypesList(data.sessionTypes);
+        try { localStorage.setItem("ekaatm_session_types", JSON.stringify(data.sessionTypes)); } catch (e) {}
+      }
       if (data.preceptors && data.preceptors.length) appPreceptors = data.preceptors;
       if (data.abhyasis && data.abhyasis.length) {
         const savedNew = JSON.parse(localStorage.getItem("ekaatm_new_abhyasis") || "[]");
         appAbhyasis = [...savedNew, ...data.abhyasis];
       }
       if (data.audioMessages && data.audioMessages.length) appAudios = [...data.audioMessages, ...DEFAULT_AUDIOS];
+      if (data.welcomeMusic) {
+        welcomeMusicCfg = data.welcomeMusic;
+        try { localStorage.setItem("ekaatm_welcome_music", JSON.stringify(welcomeMusicCfg)); } catch (e) {}
+      }
       if (data.groupSittings && data.groupSittings.length) {
         localStorage.setItem("ekaatm_group_sittings", JSON.stringify(data.groupSittings));
         renderGroupSittings();
@@ -2560,7 +2769,29 @@ window.addEventListener("DOMContentLoaded", () => {
   try {
     const cachedBanners = JSON.parse(localStorage.getItem("ekaatm_banners") || "[]");
     if (cachedBanners && cachedBanners.length) SANDESH_LIST = cachedBanners;
+    const cachedAudios = JSON.parse(localStorage.getItem("ekaatm_audios") || "[]");
+    if (cachedAudios && cachedAudios.length) appAudios = [...cachedAudios, ...DEFAULT_AUDIOS];
+    const cachedCenters = JSON.parse(localStorage.getItem("ekaatm_centers") || "[]");
+    if (cachedCenters && cachedCenters.length) {
+      const m = new Map(); DEFAULT_CENTERS.forEach(c => m.set(c.name.toLowerCase(), c));
+      cachedCenters.forEach(c => m.set(c.name.toLowerCase(), c));
+      appCenters = Array.from(m.values());
+    }
+    const cachedPlaces = JSON.parse(localStorage.getItem("ekaatm_places") || "[]");
+    if (cachedPlaces && cachedPlaces.length) appPlaces = cachedPlaces;
+    const cachedPrecs = JSON.parse(localStorage.getItem("ekaatm_preceptors") || "[]");
+    if (cachedPrecs && cachedPrecs.length) appPreceptors = cachedPrecs;
+    const cachedAbs = JSON.parse(localStorage.getItem("ekaatm_abhyasis_admin") || "[]");
+    if (cachedAbs && cachedAbs.length) appAbhyasis = [...cachedAbs, ...appAbhyasis.filter(x => !cachedAbs.some(c => c.name === x.name))];
+    const cachedSessions = JSON.parse(localStorage.getItem("ekaatm_session_types") || "[]");
+    if (cachedSessions && cachedSessions.length) applySessionTypesList(cachedSessions);
   } catch (e) {}
+  try {
+    const cachedWm = JSON.parse(localStorage.getItem("ekaatm_welcome_music") || "null");
+    if (cachedWm) welcomeMusicCfg = cachedWm;
+  } catch (e) {}
+  updateMusicToggleIcon();
+  setTimeout(() => startWelcomeMusic(false), 350);
   startSandeshSlider();
   initBannerSwipe();
   updateTotalSubInfo();
