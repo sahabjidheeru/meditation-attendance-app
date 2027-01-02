@@ -1,20 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#FEF3C7"/>
-      <stop offset="100%" stop-color="#FDE68A"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCE7E1"/>
+      <stop offset="50%" stop-color="#FFF4E0"/>
+      <stop offset="100%" stop-color="#FCE1E9"/>
     </linearGradient>
-    <radialGradient id="sun" cx="50%" cy="42%" r="40%">
-      <stop offset="0%" stop-color="#FFFBEB" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
-    </radialGradient>
   </defs>
-  <rect width="600" height="320" rx="22" fill="url(#sky)"/>
-  <circle cx="300" cy="135" r="120" fill="url(#sun)"/>
-  <path d="M300 68 C328 114, 344 156, 300 222 C256 156, 272 114, 300 68 Z" fill="#D97706"/>
-  <path d="M300 222 C262 206, 212 184, 206 130 C248 142, 278 172, 300 222 Z" fill="#F59E0B" opacity="0.9"/>
-  <path d="M300 222 C338 206, 388 184, 394 130 C352 142, 322 172, 300 222 Z" fill="#F59E0B" opacity="0.9"/>
-  <path d="M300 222 C245 224, 185 215, 165 178 C215 182, 260 198, 300 222 Z" fill="#B45309" opacity="0.6"/>
-  <path d="M300 222 C355 224, 415 215, 435 178 C385 182, 340 198, 300 222 Z" fill="#B45309" opacity="0.6"/>
-  <text x="300" y="278" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#78350F">हर दिल ध्यान, हर दिन ध्यान</text>
+  <rect width="600" height="300" rx="22" fill="url(#sky)"/>
+  <path d="M300 54 C326 100, 340 142, 300 202 C260 142, 274 100, 300 54 Z" fill="#EC4899" opacity="0.88"/>
+  <path d="M300 202 C264 188, 218 168, 212 118 C252 128, 280 156, 300 202 Z" fill="#F472B6" opacity="0.85"/>
+  <path d="M300 202 C336 188, 382 168, 388 118 C348 128, 320 156, 300 202 Z" fill="#F472B6" opacity="0.85"/>
+  <text x="300" y="258" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#78350F">हर दिल ध्यान, हर दिन ध्यान</text>
 </svg>
