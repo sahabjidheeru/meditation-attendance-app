@@ -1,8 +1,9 @@
-const CACHE_NAME = "ekaatm-meditation-pwa-v46";
+const CACHE_NAME = "ekaatm-meditation-pwa-v48";
 const AUDIO_CACHE = "meditation-audio-v1";
 const ASSETS = [
   "./",
   "./index.html",
+  "./admin.html",
   "./config.js",
   "./manifest.json",
   "./assets/logo.png",
