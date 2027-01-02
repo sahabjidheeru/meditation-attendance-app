@@ -1,6 +1,7 @@
 {
-  "name": "Heartfulness Meditation Attendance",
-  "short_name": "Meditation App",
+  "name": "Heartfulness Ekaatm Portal — Meditation Attendance",
+  "short_name": "Ekaatm Dhyan",
+  "description": "Heartfulness Meditation Attendance, Due Sittings & Group Sitting App (v46)",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF6EE",
@@ -10,12 +11,14 @@
     {
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "./assets/logo.png",
+      "src": "./assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
