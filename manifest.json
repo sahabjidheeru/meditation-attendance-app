@@ -1,20 +1,21 @@
 {
-  "name": "Heartfulness Companion App",
-  "short_name": "Inner Stillness",
+  "name": "Heartfulness Meditation Attendance",
+  "short_name": "Meditation App",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF6EE",
-  "theme_color": "#FAF6EE",
+  "theme_color": "#1B2438",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "assets/icon-192.png",
+      "src": "./assets/logo.svg",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/svg+xml"
     },
     {
-      "src": "assets/heartfulness-logo.png",
+      "src": "./assets/logo.svg",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/svg+xml"
     }
   ]
 }
