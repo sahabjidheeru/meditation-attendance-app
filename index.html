@@ -1,2118 +1,269 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#1B2438" />
-  <title>Heartfulness Ekaatm Portal — Meditation Attendance</title>
-  <link rel="icon" type="image/png" href="./assets/logo.png" />
-  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <link rel="manifest" href="./manifest.json" />
-  <script src="./config.js"></script>
-  <style>
-    :root {
-      --bg: #FAF6EE;
-      --card: #FFFFFF;
-      --navy: #1B2438;
-      --gold: #B58938;
-      --gold-light: #F7EFE0;
-      --sage: #2D6A4F;
-      --sage-bg: #EBF5EF;
-      --border: #E5DCCB;
-      --text: #1B2438;
-      --muted: #5C667A;
-      --err: #C53030;
-      --fs: 16px;
-    }
-    body.theme-neel {
-      --bg: #F1F5FA; --card: #FFFFFF; --navy: #162B4D; --gold: #2E6DA4;
-      --gold-light: #E6F0FA; --border: #D4E1F0; --text: #162B4D;
-    }
-    body.theme-sandhya {
-      --bg: #121826; --card: #1B2438; --navy: #F2D08B; --gold: #D4A64A;
-      --gold-light: #26324A; --sage: #52B788; --sage-bg: #1E3329;
-      --border: #2D3A54; --text: #F4EFE6; --muted: #A9B4C7;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; overflow-x: hidden;
-      background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
-      font-size: var(--fs); line-height: 1.45;
-    }
+  <meta name="theme-color" content="#FAF6EE" />
+  <meta name="description" content="Serene meditation, daily practice tracker, spiritual diary, and connect portal." />
+  <title>Heartfulness Companion App</title>
 
-    /* Header (No Google Translator) */
-    .app-header {
-      position: sticky; top: 0; z-index: 60;
-      background: linear-gradient(135deg, #1B2438 0%, #273552 100%);
-      color: #FFF; padding: 8px 10px;
-      border-bottom: 2.5px solid var(--gold);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
-    }
-    .hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .brand-box { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .brand-logo {
-      width: 42px; height: 42px; border-radius: 10px; object-fit: cover;
-      border: 1.5px solid #F2D08B; background: #FFF8EC; flex-shrink: 0;
-    }
-    .brand-title { font-size: 15.5px; font-weight: 800; line-height: 1.15; color: #FFF8EC; }
-    .brand-sub { font-size: 11px; color: #E8C984; }
-    .hdr-actions { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; }
-    .h-btn {
-      background: rgba(255,255,255,0.13); color: #FFF; border: 1px solid rgba(242,208,139,0.5);
-      border-radius: 8px; padding: 6px 8px; font-size: 12px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 3px;
-    }
-    .h-btn:active { background: rgba(255,255,255,0.28); }
-    .hdr-row2 {
-      display: flex; align-items: center; justify-content: space-between; gap: 5px;
-      margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12);
-      overflow-x: auto;
-    }
-    .offline-pill {
-      display: none; background: #DC2626; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 3px 8px; border-radius: 99px; white-space: nowrap;
-    }
-    .offline-pill.show { display: inline-block; }
+  <!-- App Icon & PWA Manifest -->
+  <link rel="icon" type="image/png" href="assets/heartfulness-logo.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
 
-    .container { max-width: 560px; margin: 0 auto; padding: 10px 10px 115px; }
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 
-    /* Dainik Shanti Sandesh Banner (Scroll-Collapse Lock!) */
-    .sandesh-banner {
-      background: linear-gradient(135deg, #FFFDF8 0%, #F7EFE0 100%);
-      border: 1.5px solid var(--gold); border-left: 5px solid var(--gold);
-      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
-      box-shadow: 0 3px 10px rgba(181,137,56,0.12);
-      transition: padding 0.25s ease;
-    }
-    body.theme-sandhya .sandesh-banner { background: #1E2940; }
-    .sandesh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .sandesh-tag { font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 0.3px; }
-    .sandesh-dots { display: flex; gap: 5px; align-items: center; }
-    .s-dot { width: 7px; height: 7px; border-radius: 50%; background: #D7C7A8; cursor: pointer; }
-    .s-dot.active { background: var(--gold); width: 16px; border-radius: 99px; }
-    .sandesh-body { margin-top: 8px; font-size: 14.5px; color: var(--text); font-weight: 600; line-height: 1.5; min-height: 44px; }
-    .sandesh-author { font-size: 12px; color: var(--muted); margin-top: 4px; text-align: right; font-weight: 700; }
-    .sandesh-banner.collapsed { padding: 6px 12px; border-radius: 10px; }
-    .sandesh-banner.collapsed .sandesh-body,
-    .sandesh-banner.collapsed .sandesh-author,
-    .sandesh-banner.collapsed .sandesh-dots { display: none; }
-    .sandesh-mini-txt {
-      display: none; font-size: 12.5px; color: var(--text); font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
-    }
-    .sandesh-banner.collapsed .sandesh-mini-txt { display: block; }
-
-    /* Cards & Inputs */
-    .card {
-      background: var(--card); border: 1.5px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .card-title {
-      font-size: 15px; font-weight: 800; color: var(--navy);
-      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    }
-    label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    input[type="text"], input[type="number"], input[type="url"], input[type="time"], select, textarea {
-      width: 100%; padding: 10px 11px; border: 1.5px solid var(--border);
-      border-radius: 10px; background: var(--card); color: var(--text);
-      font-size: 15px; font-family: inherit; outline: none;
-    }
-    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .row-flex { display: flex; align-items: center; gap: 6px; }
-
-    /* Date Instant Box */
-    .date-trigger {
-      width: 100%; padding: 10px 11px; border: 1.5px solid var(--border);
-      border-radius: 10px; background: var(--card); color: var(--text);
-      font-size: 15px; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .date-trigger:active { border-color: var(--gold); background: var(--gold-light); }
-
-    /* Custom Dropdowns */
-    .dd-wrap { position: relative; }
-    .dd-menu {
-      display: none; position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px;
-      background: var(--card); border: 1.5px solid var(--gold); border-radius: 12px;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.16); z-index: 80;
-      max-height: 270px; overflow-y: auto;
-    }
-    .dd-menu.open { display: block; }
-    .dd-search { position: sticky; top: 0; background: var(--card); padding: 7px; border-bottom: 1px solid var(--border); z-index: 2; }
-    .cen-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; cursor: pointer; border-bottom: 1px solid var(--border); white-space: nowrap;
-    }
-    .cen-item:hover, .cen-item:active { background: var(--gold-light); }
-    .cen-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
-    .zone-pill {
-      background: var(--gold-light); color: var(--navy); border: 1px solid var(--gold);
-      font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 99px; flex-shrink: 0;
-    }
-
-    /* Map Icon (Used in Meditation Place & Rajasthan Center Finder ONLY) */
-    .gps-icon-btn {
-      width: 42px; height: 42px; border-radius: 10px; border: 1.5px solid var(--gold);
-      background: var(--gold-light); color: var(--navy); cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-      flex-shrink: 0; font-size: 20px; text-decoration: none;
-    }
-    .gps-icon-btn.disabled { opacity: 0.35; pointer-events: none; }
-
-    /* Larger Photos for Preceptor (54px) and Meditation Place (56px) */
-    .prec-btn {
-      width: 100%; padding: 8px 10px; border: 1.5px solid var(--border);
-      border-radius: 12px; background: var(--card); color: var(--text);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      cursor: pointer; text-align: left;
-    }
-    .prec-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .prec-photo-lg {
-      width: 54px; height: 54px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--gold); background: var(--gold-light);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px; font-weight: 800; color: var(--navy); flex-shrink: 0; overflow: hidden;
-    }
-    .prec-photo-lg img { width: 100%; height: 100%; object-fit: cover; }
-    .prec-photo-sm {
-      width: 42px; height: 42px; border-radius: 50%; object-fit: cover;
-      border: 1.5px solid var(--gold); background: var(--gold-light);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; font-weight: 800; color: var(--navy); flex-shrink: 0; overflow: hidden;
-    }
-    .prec-photo-sm img { width: 100%; height: 100%; object-fit: cover; }
-    .place-photo-lg {
-      width: 56px; height: 56px; border-radius: 10px; object-fit: cover;
-      border: 1.5px solid var(--gold); background: var(--gold-light);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; flex-shrink: 0; overflow: hidden;
-    }
-    .place-photo-lg img { width: 100%; height: 100%; object-fit: cover; }
-    .place-opt {
-      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
-      cursor: pointer; border-bottom: 1px solid var(--border);
-    }
-    .place-opt:hover, .place-opt:active { background: var(--gold-light); }
-
-    /* Compact Total Present Row: Digit Input + ONLY -1, +1, +5, +10 */
-    .total-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      margin-top: 6px; flex-wrap: nowrap;
-    }
-    .step-btn {
-      flex: 1; padding: 11px 4px; border-radius: 10px; border: 1.5px solid var(--gold);
-      background: var(--gold-light); color: var(--navy); font-size: 15px; font-weight: 800;
-      cursor: pointer; text-align: center;
-    }
-    .step-btn:active { background: var(--gold); color: #FFF; }
-    .total-num-compact {
-      width: 74px !important; flex: 0 0 74px; text-align: center;
-      font-size: 19px !important; font-weight: 800; padding: 9px 4px !important;
-      border: 2px solid var(--navy) !important; border-radius: 10px;
-    }
-
-    /* Abhyasi Picker Launch + Full Screen Modal */
-    .abhyasi-launch {
-      width: 100%; padding: 12px 14px; border: 2px solid var(--gold); border-radius: 12px;
-      background: var(--gold-light); color: var(--navy); cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; text-align: left;
-    }
-    .fs-modal {
-      display: none; position: fixed; inset: 0; z-index: 140; background: var(--bg);
-      flex-direction: column;
-    }
-    .fs-modal.open { display: flex; }
-    .fs-hdr {
-      background: #1B2438; color: #fff; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .fs-close {
-      width: 40px; height: 40px; border-radius: 50%; border: none;
-      background: #DC2626; color: #fff; font-size: 24px; font-weight: 800; cursor: pointer;
-    }
-    .fs-body { flex: 1; overflow-y: auto; padding: 8px 12px; position: relative; }
-    .ab-row {
-      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
-      background: var(--card); border: 1.5px solid var(--border); border-radius: 12px;
-      margin-bottom: 8px; cursor: pointer;
-    }
-    .ab-row.selected { background: var(--sage-bg); border-color: var(--sage); }
-    .ab-photo {
-      width: 44px; height: 44px; border-radius: 50%; object-fit: cover;
-      border: 1.5px solid var(--gold); background: var(--gold-light);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: var(--navy); flex-shrink: 0; overflow: hidden;
-    }
-    .ab-photo img { width: 100%; height: 100%; object-fit: cover; }
-    .ab-check {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gold);
-      display: flex; align-items: center; justify-content: center; font-weight: 800;
-      margin-left: auto; flex-shrink: 0;
-    }
-    .ab-row.selected .ab-check { background: var(--sage); border-color: var(--sage); color: #fff; }
-    .ab-sec-lbl {
-      font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase;
-      margin: 8px 2px 6px; display: flex; justify-content: space-between;
-    }
-
-    /* Buttons */
-    .btn-primary {
-      width: 100%; padding: 14px; border-radius: 12px; border: none;
-      background: linear-gradient(135deg, #1B2438 0%, #2C3E66 100%);
-      color: #FFF8EC; font-size: 16px; font-weight: 800; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(27,36,56,0.25);
-    }
-    .btn-green {
-      width: 100%; padding: 13px; border-radius: 12px; border: none;
-      background: #15803D; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    .btn-gold {
-      padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--gold);
-      background: var(--gold-light); color: var(--navy); font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .btn-pdf {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: #B91C1C; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-    .btn-xlsx {
-      width: 100%; padding: 12px; border-radius: 12px; border: none;
-      background: #1E40AF; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer;
-    }
-
-    /* Raised Floating Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 24px); max-width: 480px; z-index: 70;
-      background: #1B2438; border: 2px solid var(--gold); border-radius: 20px;
-      padding: 6px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 6px;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
-    }
-    .nav-btn {
-      background: transparent; color: #D7DFEE; border: none; border-radius: 14px;
-      padding: 9px 4px; font-size: 12.5px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
-    .nav-btn.active { background: linear-gradient(135deg, #D4A64A, #B58938); color: #1B2438; font-weight: 800; }
-
-    /* Modals */
-    .modal-bg {
-      display: none; position: fixed; inset: 0; z-index: 150;
-      background: rgba(15, 23, 42, 0.62); align-items: center; justify-content: center; padding: 14px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal-box {
-      background: var(--card); color: var(--text); border-radius: 18px;
-      width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
-      padding: 18px; position: relative; border-top: 5px solid var(--gold);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
-    }
-    .modal-close {
-      position: absolute; top: 10px; right: 10px; width: 34px; height: 34px;
-      border-radius: 50%; border: none; background: #DC2626; color: #fff;
-      font-size: 20px; font-weight: 800; cursor: pointer;
-    }
-
-    /* Custom Instant Calendar */
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
-    .cal-dow { text-align: center; font-size: 12px; font-weight: 800; color: var(--muted); padding: 4px 0; }
-    .cal-day {
-      padding: 10px 0; text-align: center; border-radius: 10px; font-weight: 700;
-      font-size: 14px; cursor: pointer; border: 1px solid transparent;
-    }
-    .cal-day:hover { background: var(--gold-light); border-color: var(--gold); }
-    .cal-day.selected { background: #1B2438; color: #FFF8EC; }
-    .cal-day.disabled { opacity: 0.25; pointer-events: none; }
-    .cal-day.sun { color: #B45309; }
-    .cal-day.selected.sun { color: #FFF8EC; }
-
-    /* Confirmation Photo & Preceptor Highlight */
-    .confirm-img {
-      width: 100%; max-width: 220px; height: auto; border-radius: 16px;
-      display: block; margin: 0 auto 10px; border: 2px solid var(--gold);
-      box-shadow: 0 6px 18px rgba(181,137,56,0.22);
-    }
-    .confirm-prec-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--gold-light); border: 1.5px solid var(--gold);
-      color: var(--navy); font-weight: 800; font-size: 14.5px;
-      padding: 6px 14px; border-radius: 99px; margin: 6px 0 8px;
-    }
-    .sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 8px 0 14px; text-align: left; }
-    .sum-pill { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 7px 9px; }
-    .sum-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .sum-val { font-size: 13.5px; font-weight: 800; color: var(--text); margin-top: 2px; word-break: break-word; }
-
-    /* Due Sittings 4-color borders */
-    .due-card {
-      background: var(--card); border: 1.5px solid var(--border); border-left-width: 5px;
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .due-gold { border-left-color: #C9971C; }
-    .due-blue { border-left-color: #2563EB; }
-    .due-yellow { border-left-color: #D99B00; }
-    .due-orange { border-left-color: #D95B26; }
-
-    /* Event Media Previews (Photo + PDF + Video) */
-    .photo-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .photo-thumb {
-      position: relative; width: 82px; height: 82px; border-radius: 10px; overflow: hidden;
-      border: 1.5px solid var(--gold); background: var(--gold-light);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 4px; text-align: center;
-    }
-    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-    .media-badge { font-size: 22px; line-height: 1; }
-    .media-name { font-size: 10px; font-weight: 800; color: var(--navy); margin-top: 3px; word-break: break-all; max-height: 26px; overflow: hidden; }
-    .photo-del {
-      position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 50%;
-      background: #DC2626; color: #fff; border: none; font-size: 13px; font-weight: 800; cursor: pointer; z-index: 2;
-    }
-
-    #toast {
-      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
-      background: #1B2438; color: #FFF8EC; border: 1.5px solid var(--gold);
-      padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700;
-      z-index: 220; display: none; max-width: 92%; text-align: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
-    }
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-  </style>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-
-<div id="toast"></div>
-
-<!-- Header (Option 1 Logo, No Google Translator) -->
-<header class="app-header">
-  <div class="hdr-top">
-    <div class="brand-box">
-      <img src="./assets/logo.png" alt="Logo" class="brand-logo" />
-      <div>
-        <div class="brand-title">Heartfulness Ekaatm</div>
-        <div class="brand-sub">Meditation Attendance • v45</div>
-      </div>
-    </div>
-    <div class="hdr-actions">
-      <button class="h-btn" onclick="changeFont(-1)" title="Font Chhota">A-</button>
-      <button class="h-btn" onclick="changeFont(1)" title="Font Bada">A+</button>
-      <button class="h-btn" onclick="cycleTheme()" title="Theme Badlein">🎨</button>
-    </div>
-  </div>
-  <div class="hdr-row2">
-    <span id="offlineBadge" class="offline-pill">🔴 No Internet</span>
-    <button class="h-btn" onclick="openModal('findCenterModal')">🗺️ केंद्र खोजें</button>
-    <button class="h-btn" onclick="openModal('audioModal'); renderAudioList();">🎧 ऑडियो</button>
-    <button class="h-btn" onclick="openModal('reminderModal'); renderReminders();">🔔 रिमाइंडर</button>
-    <button class="h-btn" onclick="openModal('historyModal'); renderHistory();">📜 हिस्ट्री</button>
-  </div>
-</header>
-
-<main class="container">
-
-  <!-- Dainik Shanti Sandesh (Auto-collapses on scroll & NEVER re-expands) -->
-  <section id="sandeshBanner" class="sandesh-banner">
-    <div class="sandesh-head">
-      <span class="sandesh-tag">✦ दैनिक शांति संदेश</span>
-      <span id="sandeshMiniText" class="sandesh-mini-txt"></span>
-      <div class="sandesh-dots" id="sandeshDots"></div>
-    </div>
-    <div id="sandeshBody" class="sandesh-body"></div>
-    <div id="sandeshAuthor" class="sandesh-author"></div>
-  </section>
-
-  <!-- Live Upcoming Group Sitting Alert Banner -->
-  <div id="liveGroupBanner" class="card" style="display:none; border-left:5px solid #15803D; background:var(--sage-bg);">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <div>
-        <div style="font-size:12px; font-weight:800; color:var(--sage);">🎥 आगामी Group Sitting स्लॉट</div>
-        <div id="liveGroupInfo" style="font-size:14px; font-weight:800; margin-top:2px;"></div>
-      </div>
-      <a id="liveGroupJoinBtn" href="#" target="_blank" rel="noopener" class="btn-gold" style="text-decoration:none; background:#15803D; color:#fff; border:none;">Join ➔</a>
-    </div>
-  </div>
-
-  <!-- ================= TAB 1: ATTENDANCE ================= -->
-  <section id="tab-attendance" class="tab-pane active">
-
-    <!-- 1. Date & Session -->
-    <div class="card">
-      <div class="card-title">📅 तारीख़ और सत्र</div>
-      <div class="grid-2">
-        <div>
-          <label>Date * (कहीं भी टैप करें)</label>
-          <div class="date-trigger" id="dateDisplayBtn" onclick="openCalendarModal()">
-            <span id="dateDisplayText">--/--/----</span>
-            <span>📅</span>
-          </div>
-          <input type="hidden" id="dateIso" />
-        </div>
-        <div>
-          <label>Session Time *</label>
-          <select id="sessionTime" onchange="saveDraft()">
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-          </select>
+  <div class="app-shell">
+    <!-- Top App Header with Heartfulness Symbol Logo -->
+    <header class="app-header">
+      <div class="brand-lockup">
+        <img src="assets/heartfulness-logo.png" alt="App Logo" class="header-logo" />
+        <div class="brand-text">
+          <h1 class="brand-title">Inner Stillness</h1>
+          <p class="brand-subtitle">Daily Meditation &amp; Practice</p>
         </div>
       </div>
-      <div style="margin-top:9px;">
-        <label>Session Type *</label>
-        <select id="sessionType" onchange="onSessionTypeChange(); saveDraft();">
-          <option value="Sunday Satsang">Sunday Satsang</option>
-          <option value="Wednesday Satsang">Wednesday Satsang</option>
-          <option value="Follow Up Session">Follow Up Session</option>
-          <option value="One Day Meditation">One Day Meditation</option>
-          <option value="Two Days Meditation">Two Days Meditation</option>
-          <option value="Three Days Meditation">Three Days Meditation</option>
-          <option value="Home Gathering">Home Gathering</option>
-          <option value="Others">Others</option>
-        </select>
+      <div class="streak-pill" title="Daily practice streak">
+        <span class="streak-dot"></span>
+        <span id="streakCount">0</span>d streak
       </div>
-    </div>
+    </header>
 
-    <!-- 2. Center (Name opposite Zone Code on 1 line — NO Location Icon next to Center Zone!) -->
-    <div class="card" id="centerCardSection">
-      <div class="card-title">🏛️ Center और स्थान</div>
-      <label>Center Name + Zone Code *</label>
-      <div class="dd-wrap" id="centerDdWrap">
-        <input type="text" id="centerInput" placeholder="Center चुनें या खोजें..."
-               autocomplete="off" onfocus="openCenterMenu()" oninput="renderCenterMenu()" />
-        <div id="centerMenu" class="dd-menu"></div>
-      </div>
-
-      <div class="grid-2" style="margin-top:9px;">
-        <div>
-          <label>District (ऑटो-फ़िल)</label>
-          <input type="text" id="districtInput" placeholder="ज़िला" oninput="saveDraft()" />
+    <!-- Main Scrollable Content -->
+    <main class="app-main">
+      <!-- TAB 1: HOME -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="card hero-quote-card">
+          <span class="eyebrow">TODAY'S REFLECTION</span>
+          <blockquote id="dailyQuote">
+            "When the heart is calm and clear, every step in life becomes effortless and purposeful."
+          </blockquote>
+          <button type="button" class="btn-outline-gold" id="nextQuoteBtn">New Reflection</button>
         </div>
-        <div>
-          <label>Tehsil (ऑटो-फ़िल)</label>
-          <input type="text" id="tehsilInput" placeholder="तहसील" oninput="saveDraft()" />
-        </div>
-      </div>
-      <input type="hidden" id="zonalCodeInput" />
-    </div>
 
-    <!-- 3. Meditation Place (Auto-scroll target, NEVER locks, Tehsil filter vs Type-all, Larger Photo) -->
-    <div class="card" id="placeCardSection">
-      <div class="card-title">
-        <span>🪷 Meditation Place</span>
-        <span id="placeFilterHint" style="font-size:11.5px; color:var(--muted); font-weight:700;"></span>
-      </div>
-      <div class="row-flex">
-        <div id="selectedPlaceThumb" class="place-photo-lg" title="Meditation Place Photo">🪷</div>
-        <div class="dd-wrap" style="flex:1;" id="placeDdWrap">
-          <input type="text" id="placeInput" placeholder="Meditation Place चुनें या टाइप करें..."
-                 autocomplete="off"
-                 onclick="openPlaceMenu(false)"
-                 onfocus="openPlaceMenu(false)"
-                 oninput="openPlaceMenu(true)" />
-          <div id="placeMenu" class="dd-menu"></div>
-        </div>
-        <a id="placeGpsBtn" href="#" target="_blank" rel="noopener" class="gps-icon-btn disabled" title="Place Map खोलें">📍</a>
-      </div>
-    </div>
-
-    <!-- 4. Preceptor (Larger Photo 54px + Masked ID) -->
-    <div class="card">
-      <div class="card-title">🙏 Preceptor (प्रशिक्षक)</div>
-      <div class="dd-wrap" id="precDdWrap">
-        <button type="button" class="prec-btn" onclick="togglePrecMenu()">
-          <div class="prec-info" id="precSelectedView">
-            <div class="prec-photo-lg">🙏</div>
+        <div class="card quick-action-card">
+          <div class="card-row">
             <div>
-              <div style="font-weight:800; font-size:15px;">-- Preceptor चुनें --</div>
-              <div style="font-size:12px; color:var(--muted);">फ़ोटो व नाम के साथ लिस्ट खोलें</div>
+              <h2 class="section-title">Ready to Meditate?</h2>
+              <p class="muted-text">Begin a quiet, centered sitting with a gentle chime.</p>
+            </div>
+            <button type="button" class="btn-primary btn-sm" data-goto="tab-meditate">Start</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2 class="section-title">Daily Practice</h2>
+            <span class="badge-sage" id="practiceProgress">0 / 3 Done</span>
+          </div>
+          <p class="muted-text small-gap">Track your daily rhythm to stay consistent.</p>
+
+          <div class="checklist" id="practiceChecklist">
+            <label class="check-item">
+              <input type="checkbox" data-practice="morning" />
+              <span class="check-box"></span>
+              <span class="check-label">
+                <strong>Morning Meditation</strong>
+                <small>20–30 minutes in quiet stillness</small>
+              </span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-practice="cleaning" />
+              <span class="check-box"></span>
+              <span class="check-label">
+                <strong>Evening Cleaning</strong>
+                <small>15–20 minutes to unwind the day</small>
+              </span>
+            </label>
+
+            <label class="check-item">
+              <input type="checkbox" data-practice="prayer" />
+              <span class="check-box"></span>
+              <span class="check-label">
+                <strong>Bedtime Prayer</strong>
+                <small>5 minutes of quiet gratitude before sleep</small>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-value" id="totalSessions">0</span>
+            <span class="stat-label">Sittings Logged</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value" id="totalMinutes">0</span>
+            <span class="stat-label">Minutes Meditated</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: MEDITATE TIMER -->
+      <section id="tab-meditate" class="tab-panel">
+        <div class="card timer-card">
+          <span class="eyebrow">SILENT SITTING TIMER</span>
+          <h2 class="section-title center">Settle Into Stillness</h2>
+
+          <div class="preset-chips" id="timerPresets">
+            <button type="button" class="chip" data-min="5">5 min</button>
+            <button type="button" class="chip active" data-min="15">15 min</button>
+            <button type="button" class="chip" data-min="30">30 min</button>
+            <button type="button" class="chip" data-min="45">45 min</button>
+          </div>
+
+          <div class="timer-ring-wrap">
+            <div class="breath-halo" id="breathHalo"></div>
+            <div class="timer-ring">
+              <div class="timer-display" id="timerDisplay">15:00</div>
+              <div class="timer-status" id="timerStatus">Ready when you are</div>
             </div>
           </div>
-          <span>▼</span>
-        </button>
-        <div id="precMenu" class="dd-menu">
-          <div class="dd-search">
-            <input type="text" id="precSearch" placeholder="Preceptor नाम या ID खोजें..." oninput="renderPrecMenu()" />
+
+          <div class="timer-controls">
+            <button type="button" class="btn-primary" id="startPauseBtn">Start Sitting</button>
+            <button type="button" class="btn-secondary" id="resetTimerBtn">Reset</button>
           </div>
-          <div id="precList"></div>
-        </div>
-      </div>
 
-      <!-- Coordinator -->
-      <div id="coordBox" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed var(--gold);">
-        <div class="grid-2">
-          <div>
-            <label>Coordinator Name</label>
-            <input type="text" id="coordName" placeholder="नाम" oninput="saveDraft()" />
+          <label class="toggle-row">
+            <input type="checkbox" id="chimeToggle" checked />
+            <span>Gentle chime at start &amp; finish</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- TAB 3: DIARY / JOURNAL -->
+      <section id="tab-diary" class="tab-panel">
+        <div class="card">
+          <span class="eyebrow">SPIRITUAL DIARY</span>
+          <h2 class="section-title">Note Your Inner Condition</h2>
+
+          <div class="mood-chips" id="moodSelector">
+            <button type="button" class="chip active" data-mood="Peaceful">Peaceful</button>
+            <button type="button" class="chip" data-mood="Grateful">Grateful</button>
+            <button type="button" class="chip" data-mood="Calm">Calm</button>
+            <button type="button" class="chip" data-mood="Deep">Deep</button>
           </div>
-          <div>
-            <label>Coordinator HFN ID</label>
-            <input type="text" id="coordId" placeholder="IN..." oninput="saveDraft()" />
+
+          <textarea
+            id="diaryInput"
+            rows="4"
+            class="input-field textarea-field"
+            placeholder="Aaj ke meditation ya din ke baare mein apna anubhav likhein..."
+          ></textarea>
+
+          <button type="button" class="btn-primary full-width" id="saveDiaryBtn">Save Entry</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h3 class="section-title">Recent Entries</h3>
+            <span class="muted-text" id="diaryCount">0 entries</span>
+          </div>
+          <div id="diaryList" class="entry-list">
+            <p class="empty-state">Abhi koi entry nahi hai. Upar apna pehla note likhein.</p>
           </div>
         </div>
-        <div style="margin-top:8px;">
-          <label>Coordinator Mobile</label>
-          <input type="text" id="coordMobile" placeholder="मोबाइल नंबर" oninput="saveDraft()" />
-        </div>
-      </div>
-    </div>
+      </section>
 
-    <!-- 5. Abhyasi Picker (Thumb-Stationary for BOTH Select & Unselect + Abhyasi Photos) -->
-    <div class="card">
-      <button type="button" class="abhyasi-launch" onclick="openAbhyasiPicker()">
-        <div>
-          <div style="font-size:15.5px; font-weight:800;">👥 अभ्यासी चुनें (<span id="abCountBadge">0</span> चुने गए)</div>
-          <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">Select और Unselect दोनों में अंगूठा एक ही जगह रखें</div>
-        </div>
-        <span class="zone-pill" style="padding:6px 10px;">खोलें ➔</span>
-      </button>
-    </div>
+      <!-- TAB 4: CONNECT / REGISTER FORM (Daaji's Photo at Bottom near Submit Button) -->
+      <section id="tab-connect" class="tab-panel">
+        <div class="card">
+          <span class="eyebrow">CONNECT &amp; REGISTER</span>
+          <h2 class="section-title">Request a Sitting / Connect</h2>
+          <p class="muted-text small-gap">
+            Apni details bhar kar submit karein — aapka record surakshit save ho jayega.
+          </p>
 
-    <!-- 6. Total Present / Participants (Direct Digit Input + ONLY -1, +1, +5, +10 on same line!) -->
-    <div class="card">
-      <div class="card-title">
-        <span>🔢 Total Participants (कुल उपस्थिति)</span>
-        <span style="font-size:12px; color:var(--muted);">नंबर टाइप करें या टैप करें</span>
-      </div>
-      <div class="total-row">
-        <button type="button" class="step-btn" onclick="stepTotal(-1)">-1</button>
-        <input type="number" inputmode="numeric" id="totalPresent" class="total-num-compact" value="0" min="0" max="4999" oninput="manualTotalEdit()" />
-        <button type="button" class="step-btn" onclick="stepTotal(1)">+1</button>
-        <button type="button" class="step-btn" onclick="stepTotal(5)">+5</button>
-        <button type="button" class="step-btn" onclick="stepTotal(10)">+10</button>
-      </div>
-    </div>
+          <form id="connectForm" novalidate>
+            <div class="form-group">
+              <label for="userName">Full Name *</label>
+              <input type="text" id="userName" class="input-field" placeholder="Apna poora naam likhein" required />
+            </div>
 
-    <!-- 7. Event Media: Photo + PDF + Video -->
-    <div class="card">
-      <div class="card-title">📎 Event Media (Photo / PDF / Video)</div>
-      <div style="font-size:12px; color:var(--muted); margin-bottom:6px;">
-        अधिकतम 4 फ़ाइलें चुनें — साफ़ फ़ोटो, PDF (अधिकतम 10 MB) या Video (अधिकतम 25 MB)
-      </div>
-      <input type="file" id="mediaInput" accept="image/*,application/pdf,video/*" multiple onchange="handleMediaUpload(this.files)" />
-      <div id="mediaStrip" class="photo-strip"></div>
-    </div>
+            <div class="form-group">
+              <label for="userPhone">Mobile Number *</label>
+              <input type="tel" id="userPhone" class="input-field" placeholder="10-digit mobile number" required />
+            </div>
 
-    <!-- Submit Button (NO Timer -> Opens Confirmation Modal with 2nd Photo + Preceptor Name!) -->
-    <button type="button" class="btn-primary" onclick="openConfirmModal()">
-      ✓ अटेंडेंस सेव करें (Confirm)
-    </button>
-  </section>
+            <div class="form-group">
+              <label for="userEmail">Email (Optional)</label>
+              <input type="email" id="userEmail" class="input-field" placeholder="example@email.com" />
+            </div>
 
-  <!-- ================= TAB 2: DUE SITTINGS ================= -->
-  <section id="tab-due" class="tab-pane">
-    <div class="card">
-      <div class="card-title">⏳ Due Sittings (ID Abhyasis)</div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;">
-        <button class="btn-gold" style="font-size:12px; padding:6px 10px;" onclick="filterDue('all')">सभी</button>
-        <button class="btn-gold" style="font-size:12px; padding:6px 10px; border-color:#C9971C;" onclick="filterDue('gold')">0–10d</button>
-        <button class="btn-gold" style="font-size:12px; padding:6px 10px; border-color:#2563EB;" onclick="filterDue('blue')">11–28d</button>
-        <button class="btn-gold" style="font-size:12px; padding:6px 10px; border-color:#D99B00;" onclick="filterDue('yellow')">29d–2m</button>
-        <button class="btn-gold" style="font-size:12px; padding:6px 10px; border-color:#D95B26;" onclick="filterDue('orange')">2m+</button>
-      </div>
-      <div id="dueList"></div>
-    </div>
-  </section>
+            <div class="form-group">
+              <label for="userCity">City / Town *</label>
+              <input type="text" id="userCity" class="input-field" placeholder="Apna shahar likhein" required />
+            </div>
 
-  <!-- ================= TAB 3: ABHYASI SITTING (NO TIMER + GROUP SITTING PRECEPTOR SELECTOR) ================= -->
-  <section id="tab-sitting" class="tab-pane">
+            <div class="form-group">
+              <label for="sessionType">Preference</label>
+              <select id="sessionType" class="input-field">
+                <option value="Individual Sitting">Individual Sitting</option>
+                <option value="Group Meditation">Group Meditation</option>
+                <option value="Beginner Introduction">Beginner Introduction</option>
+                <option value="General Inquiry">General Inquiry</option>
+              </select>
+            </div>
 
-    <!-- Group Sitting Slot Creator with Preceptor Selector + Video Link + Notification -->
-    <div class="card" style="border-top:4px solid var(--sage);">
-      <div class="card-title">👥 Group Sitting स्लॉट बनाएँ (Video Link + Notification)</div>
+            <div class="form-group">
+              <label for="userMessage">Message / Notes</label>
+              <textarea id="userMessage" rows="3" class="input-field textarea-field" placeholder="Koi khaas baat ya samay likhein..."></textarea>
+            </div>
 
-      <div style="margin-bottom:9px;">
-        <label>Preceptor चुनें (अगली सिटिंग कौन दे रहा है) *</label>
-        <div class="dd-wrap" id="gsPrecDdWrap">
-          <button type="button" class="prec-btn" onclick="toggleGsPrecMenu()">
-            <div class="prec-info" id="gsPrecSelectedView">
-              <div class="prec-photo-sm">🙏</div>
-              <div>
-                <div style="font-weight:800; font-size:14.5px;">-- Group Sitting Preceptor चुनें --</div>
-                <div style="font-size:11.5px; color:var(--muted);">लिस्ट से चुनें या नाम खोजें</div>
+            <!-- LAST MEIN: Daaji ka Photo Submit Button ke Paas -->
+            <div class="submit-footer-box">
+              <div class="daaji-frame">
+                <img src="assets/daaji-photo.jpg" alt="Daaji" class="daaji-photo" />
               </div>
+              <p class="daaji-caption">"Let the heart guide every step with simplicity and love."</p>
+              <button type="submit" class="btn-primary full-width submit-btn-lg">Submit</button>
             </div>
-            <span>▼</span>
-          </button>
-          <div id="gsPrecMenu" class="dd-menu">
-            <div class="dd-search">
-              <input type="text" id="gsPrecSearch" placeholder="Preceptor नाम खोजें..." oninput="renderGsPrecMenu()" />
-            </div>
-            <div id="gsPrecList"></div>
+          </form>
+        </div>
+
+        <div class="card" id="submissionsCard" style="display: none;">
+          <div class="card-header-row">
+            <h3 class="section-title">Saved Submissions</h3>
+            <button type="button" class="link-btn" id="clearSubmissionsBtn">Clear</button>
           </div>
+          <div id="submissionsList" class="entry-list"></div>
         </div>
-        <input type="hidden" id="gsPreceptorVal" />
-      </div>
+      </section>
+    </main>
 
-      <div class="grid-2" style="margin-bottom:8px;">
-        <div>
-          <label>Date *</label>
-          <input type="text" id="gsDate" placeholder="DD-MM-YYYY" />
-        </div>
-        <div>
-          <label>Time *</label>
-          <input type="time" id="gsTime" value="06:30" />
-        </div>
-      </div>
-      <div style="margin-bottom:8px;">
-        <label>Video Conference Link (Google Meet / Zoom / Jitsi) *</label>
-        <input type="url" id="gsLink" placeholder="https://meet.google.com/..." />
-      </div>
-      <div style="margin-bottom:10px;">
-        <label>छोटा संदेश / नोट (वैकल्पिक)</label>
-        <input type="text" id="gsNote" placeholder="कृपया 5 मिनट पहले जुड़ जाएँ" />
-      </div>
-      <button type="button" class="btn-green" onclick="createGroupSittingSlot()">
-        🔔 स्लॉट सेव करें और सभी को नोटिफिकेशन भेजें
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Main Navigation">
+      <button type="button" class="nav-btn active" data-target="tab-home">
+        <span class="nav-icon">&#9788;</span>
+        <span>Home</span>
       </button>
-
-      <div id="groupSittingList" style="margin-top:12px;"></div>
-    </div>
-
-    <!-- Individual Abhyasi Sitting Multi-Tick Checklist (NO Timer!) -->
-    <div class="card">
-      <div class="card-title">
-        <span>🧘 अभ्यासी सिटिंग दर्ज करें</span>
-        <span class="zone-pill" id="sitCheckedCount">0 चुने गए</span>
-      </div>
-      <div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">जिन अभ्यासियों को सिटिंग दी है, उन पर टैप करके एक साथ सेव करें</div>
-      <div id="sittingAbhyasiList" style="max-height:300px; overflow-y:auto;"></div>
-      <button type="button" class="btn-primary" style="margin-top:10px;" onclick="saveAbhyasiSittings()">
-        ✓ सिटिंग सेव करें (Save Sittings)
+      <button type="button" class="nav-btn" data-target="tab-meditate">
+        <span class="nav-icon">&#9201;</span>
+        <span>Meditate</span>
       </button>
-    </div>
-
-  </section>
-
-</main>
-
-<!-- Raised Floating Bottom Navigation -->
-<nav class="bottom-nav">
-  <button class="nav-btn" id="nav-due" onclick="switchTab('due')">
-    <span>⏳</span><span>Due Sittings</span>
-  </button>
-  <button class="nav-btn active" id="nav-attendance" onclick="switchTab('attendance')">
-    <span>🪷</span><span>Attendance</span>
-  </button>
-  <button class="nav-btn" id="nav-sitting" onclick="switchTab('sitting')">
-    <span>🧘</span><span>Abhyasi Sitting</span>
-  </button>
-</nav>
-
-<!-- ================= CUSTOM INSTANT CALENDAR MODAL (No OK Button, Click Outside to Close) ================= -->
-<div id="calendarModal" class="modal-bg" onclick="if(event.target===this) closeModal('calendarModal')">
-  <div class="modal-box" style="max-width:360px;">
-    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-      <button type="button" class="btn-gold" style="padding:6px 12px;" onclick="shiftCalMonth(-1)">◀</button>
-      <div id="calMonthTitle" style="font-weight:800; font-size:16px;"></div>
-      <button type="button" class="btn-gold" style="padding:6px 12px;" onclick="shiftCalMonth(1)">▶</button>
-    </div>
-    <div style="font-size:12px; color:var(--muted); text-align:center;">तारीख़ पर टैप करते ही सेलेक्ट हो जाएगी (बाहर टैप करके बंद करें)</div>
-    <div class="cal-grid" id="calGrid"></div>
-  </div>
-</div>
-
-<!-- ================= FULL-SCREEN ABHYASI PICKER ================= -->
-<div id="abhyasiModal" class="fs-modal">
-  <div class="fs-hdr">
-    <div style="font-weight:800; font-size:16px;">👥 अभ्यासी चुनें (<span id="abModalCount">0</span> चुने गए)</div>
-    <button type="button" class="fs-close" onclick="closeAbhyasiPicker()">×</button>
-  </div>
-  <div style="padding:8px 12px; background:var(--card); border-bottom:1px solid var(--border);">
-    <input type="text" id="abSearch" placeholder="नाम या ID खोजें..." oninput="renderAbhyasiPicker()" />
-  </div>
-  <div id="abPickerBody" class="fs-body"></div>
-  <div style="padding:10px 12px; background:var(--card); border-top:2px solid var(--border);">
-    <button type="button" class="btn-green" onclick="closeAbhyasiPicker()">✓ हो गया (<span id="abDoneCount">0</span> चुने गए)</button>
-  </div>
-</div>
-
-<!-- ================= CONFIRMATION MODAL (With 2nd Lotus Photo + Prominent Preceptor Name — NO Timer!) ================= -->
-<div id="confirmModal" class="modal-bg" onclick="if(event.target===this) closeModal('confirmModal')">
-  <div class="modal-box" style="text-align:center;">
-    <button type="button" class="modal-close" onclick="closeModal('confirmModal')">×</button>
-    <img src="./assets/confirm_lotus.jpg" alt="Confirmation Lotus" class="confirm-img" />
-    <h3 style="margin:0 0 2px; color:var(--navy);">कृपया एंट्री की पुष्टि (Confirm) करें</h3>
-    <div id="confirmPrecHighlight" class="confirm-prec-badge">🙏 Preceptor: -</div>
-    <div id="confirmSummary" class="sum-grid"></div>
-    <div class="grid-2">
-      <button type="button" class="btn-gold" onclick="closeModal('confirmModal')">✏️ बदलें</button>
-      <button type="button" class="btn-green" onclick="confirmAndSaveAttendance()">✓ हाँ, Save करें</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= THANK YOU / SAVED MODAL ================= -->
-<div id="thanksModal" class="modal-bg" onclick="if(event.target===this) closeModal('thanksModal')">
-  <div class="modal-box" style="text-align:center;">
-    <button type="button" class="modal-close" onclick="closeModal('thanksModal')">×</button>
-    <img src="./assets/confirm_lotus.jpg" alt="Thank You Lotus" class="confirm-img" style="max-width:165px;" />
-    <h3 style="margin:0 0 4px; color:var(--sage);">✓ धन्यवाद! अटेंडेंस सेव हो गई</h3>
-    <div id="thanksPrecHighlight" class="confirm-prec-badge">🙏 Preceptor: -</div>
-    <div id="thanksSyncMsg" style="font-size:12.5px; color:var(--muted); margin-bottom:6px;"></div>
-    <div id="thanksSummary" class="sum-grid"></div>
-    <div style="display:flex; flex-direction:column; gap:8px;">
-      <button type="button" class="btn-green" onclick="shareWhatsApp(lastSavedEntry)">📲 WhatsApp Share (साफ़ फ़ोटो/मीडिया सहित)</button>
-      <button type="button" class="btn-pdf" onclick="downloadPdfReport(lastSavedEntry)">📄 Download PDF रिपोर्ट</button>
-      <button type="button" class="btn-xlsx" onclick="downloadCsvExcel(lastSavedEntry)">📥 Download Excel (.csv)</button>
-    </div>
-  </div>
-</div>
-
-<!-- ================= FIND RAJASTHAN MEDITATION CENTERS MODAL ================= -->
-<div id="findCenterModal" class="modal-bg" onclick="if(event.target===this) closeModal('findCenterModal')">
-  <div class="modal-box">
-    <button type="button" class="modal-close" onclick="closeModal('findCenterModal')">×</button>
-    <h3 style="margin:0 0 8px; color:var(--navy);">🗺️ ध्यान केंद्र खोजें (राजस्थान)</h3>
-    <input type="text" id="findCenterSearch" placeholder="शहर, ज़िला, तहसील या Zone Code खोजें..." oninput="renderFindCenters()" style="margin-bottom:10px;" />
-    <div id="findCenterList" style="max-height:58vh; overflow-y:auto;"></div>
-  </div>
-</div>
-
-<!-- ================= AUDIO MODAL ================= -->
-<div id="audioModal" class="modal-bg" onclick="if(event.target===this) closeModal('audioModal')">
-  <div class="modal-box">
-    <button type="button" class="modal-close" onclick="closeModal('audioModal')">×</button>
-    <h3 style="margin:0 0 6px; color:var(--navy);">🎧 ऑडियो और शांति संदेश</h3>
-    <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
-      सभी ऑडियो तुरंत बजेंगे। अपने MP3 GitHub के <b>audio/</b> फ़ोल्डर में डालकर भी चला सकते हैं।
-    </div>
-    <div id="audioList"></div>
-  </div>
-</div>
-
-<!-- ================= REMINDER & SUNDAY 6 AM NOTIFICATION MODAL ================= -->
-<div id="reminderModal" class="modal-bg" onclick="if(event.target===this) closeModal('reminderModal')">
-  <div class="modal-box">
-    <button type="button" class="modal-close" onclick="closeModal('reminderModal')">×</button>
-    <h3 style="margin:0 0 8px; color:var(--navy);">🔔 रिमाइंडर और Sunday नोटिफिकेशन</h3>
-
-    <div style="background:var(--gold-light); border:1.5px solid var(--gold); border-radius:12px; padding:10px; margin-bottom:12px;">
-      <div style="font-weight:800; font-size:14px; color:var(--navy);">☀️ हर रविवार सुबह 6:00 बजे नोटिफिकेशन</div>
-      <div style="font-size:12.5px; color:var(--muted); margin:3px 0 8px;">"आज Sunday Meditation है 🙏" — मोबाइल पर समय से याद दिलाएगा।</div>
-      <div class="grid-2">
-        <button type="button" class="btn-gold" style="font-size:12.5px;" onclick="enableBrowserNotifications()">🔔 नोटिफिकेशन चालू करें</button>
-        <button type="button" class="btn-green" style="font-size:12.5px; padding:8px;" onclick="downloadSunday6AmIcs()">📅 Calendar में सेव करें</button>
-      </div>
-    </div>
-
-    <div style="border-top:1px dashed var(--gold); padding-top:10px;">
-      <div style="font-weight:800; font-size:14px; margin-bottom:6px;">📝 नया रिमाइंडर / संदेश नोट जोड़ें (Pop-up के लिए)</div>
-      <input type="text" id="remTitle" placeholder="शीर्षक (जैसे: रविवार सत्संग सूचना)" style="margin-bottom:6px;" />
-      <textarea id="remMsg" rows="2" placeholder="अपना संदेश या नोट लिखें जो Pop-up में दिखेगा..." style="margin-bottom:6px;"></textarea>
-      <input type="text" id="remDateTime" placeholder="तारीख़ और समय (जैसे: रविवार सुबह 6:00 बजे)" style="margin-bottom:8px;" />
-      <button type="button" class="btn-primary" style="padding:11px; font-size:14px;" onclick="saveCustomReminder()">✓ रिमाइंडर सेव करें (Pop-up भेजें)</button>
-    </div>
-
-    <div id="reminderList" style="margin-top:12px;"></div>
-  </div>
-</div>
-
-<!-- ================= IN-APP POP-UP NOTICE MODAL ================= -->
-<div id="popupNoticeModal" class="modal-bg" onclick="if(event.target===this) closeModal('popupNoticeModal')">
-  <div class="modal-box" style="text-align:center;">
-    <button type="button" class="modal-close" onclick="closeModal('popupNoticeModal')">×</button>
-    <div style="font-size:36px; margin-bottom:4px;">🔔</div>
-    <h3 id="popupNoticeTitle" style="margin:0 0 6px; color:var(--navy);"></h3>
-    <div id="popupNoticeBody" style="font-size:15px; line-height:1.55; margin-bottom:12px; white-space:pre-wrap;"></div>
-    <div id="popupNoticeMeta" style="font-size:12px; color:var(--muted); margin-bottom:12px;"></div>
-    <a id="popupNoticeLink" href="#" target="_blank" rel="noopener" class="btn-green" style="display:none; text-decoration:none; margin-bottom:8px;">🎥 Video Conference लिंक खोलें</a>
-    <button type="button" class="btn-gold" style="width:100%;" onclick="closeModal('popupNoticeModal')">ठीक है (बंद करें)</button>
-  </div>
-</div>
-
-<!-- ================= HISTORY MODAL ================= -->
-<div id="historyModal" class="modal-bg" onclick="if(event.target===this) closeModal('historyModal')">
-  <div class="modal-box">
-    <button type="button" class="modal-close" onclick="closeModal('historyModal')">×</button>
-    <h3 style="margin:0 0 10px; color:var(--navy);">📜 पिछली अटेंडेंस (History)</h3>
-    <div id="historyList" style="max-height:60vh; overflow-y:auto;"></div>
-  </div>
-</div>
-
-<script>
-/* =====================================================================
-   HEARTFULNESS EKAATM PORTAL v45 — COMPLETE CLIENT ENGINE
-   ===================================================================== */
-
-const CONFIG = window.APP_CONFIG || { API_URL: "", AUDIO_BASE_URL: "./audio/" };
-
-const DEFAULT_CENTERS = [
-  { name: "Jaipur (Vaishali Nagar)", zone: "RJ-7J", district: "Jaipur", tehsil: "Jaipur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Vaishali+Nagar+Jaipur" },
-  { name: "Jaipur (Mansarovar)", zone: "RJ-7J", district: "Jaipur", tehsil: "Jaipur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Mansarovar+Jaipur" },
-  { name: "Jaipur (Malviya Nagar)", zone: "RJ-7J", district: "Jaipur", tehsil: "Jaipur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Malviya+Nagar+Jaipur" },
-  { name: "Dausa", zone: "RJ-7K", district: "Dausa", tehsil: "Dausa", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Dausa+Rajasthan" },
-  { name: "Bandikui", zone: "RJ-7K", district: "Dausa", tehsil: "Bandikui", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bandikui+Dausa" },
-  { name: "Mahwa", zone: "RJ-7K", district: "Dausa", tehsil: "Mahwa", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Mahwa+Dausa" },
-  { name: "Lalsot", zone: "RJ-7K", district: "Dausa", tehsil: "Lalsot", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Lalsot+Dausa" },
-  { name: "Behror", zone: "RJ-7S", district: "Kotputli Behror", tehsil: "Behror", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Behror+Rajasthan" },
-  { name: "Kotputli", zone: "RJ-7S", district: "Kotputli Behror", tehsil: "Kotputli", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Kotputli+Rajasthan" },
-  { name: "Neemrana", zone: "RJ-7S", district: "Kotputli Behror", tehsil: "Neemrana", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Neemrana+Rajasthan" },
-  { name: "Alwar", zone: "RJ-7A", district: "Alwar", tehsil: "Alwar", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Alwar+Rajasthan" },
-  { name: "Tijara", zone: "RJ-7A", district: "Khairthal Tijara", tehsil: "Tijara", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Tijara+Rajasthan" },
-  { name: "Bhiwadi", zone: "RJ-7A", district: "Khairthal Tijara", tehsil: "Tijara", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bhiwadi+Rajasthan" },
-  { name: "Ajmer", zone: "RJ-7M", district: "Ajmer", tehsil: "Ajmer", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Ajmer+Rajasthan" },
-  { name: "Kishangarh", zone: "RJ-7M", district: "Ajmer", tehsil: "Kishangarh", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Kishangarh+Rajasthan" },
-  { name: "Beawar", zone: "RJ-7M", district: "Beawar", tehsil: "Beawar", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Beawar+Rajasthan" },
-  { name: "Jodhpur", zone: "RJ-7D", district: "Jodhpur", tehsil: "Jodhpur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Jodhpur+Rajasthan" },
-  { name: "Udaipur", zone: "RJ-7U", district: "Udaipur", tehsil: "Girwa", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Udaipur+Rajasthan" },
-  { name: "Kota", zone: "RJ-7T", district: "Kota", tehsil: "Ladpura", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Kota+Rajasthan" },
-  { name: "Bikaner", zone: "RJ-7B", district: "Bikaner", tehsil: "Bikaner", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bikaner+Rajasthan" },
-  { name: "Sikar", zone: "RJ-7C", district: "Sikar", tehsil: "Sikar", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Sikar+Rajasthan" },
-  { name: "Jhunjhunu", zone: "RJ-7C", district: "Jhunjhunu", tehsil: "Jhunjhunu", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Jhunjhunu+Rajasthan" },
-  { name: "Bharatpur", zone: "RJ-7P", district: "Bharatpur", tehsil: "Bharatpur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bharatpur+Rajasthan" },
-  { name: "Dholpur", zone: "RJ-7P", district: "Dholpur", tehsil: "Dholpur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Dholpur+Rajasthan" },
-  { name: "Karauli", zone: "RJ-7P", district: "Karauli", tehsil: "Karauli", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Karauli+Rajasthan" },
-  { name: "Sawai Madhopur", zone: "RJ-7P", district: "Sawai Madhopur", tehsil: "Sawai Madhopur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Sawai+Madhopur+Rajasthan" },
-  { name: "Tonk", zone: "RJ-7J", district: "Tonk", tehsil: "Tonk", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Tonk+Rajasthan" },
-  { name: "Bhilwara", zone: "RJ-7U", district: "Bhilwara", tehsil: "Bhilwara", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bhilwara+Rajasthan" },
-  { name: "Chittorgarh", zone: "RJ-7U", district: "Chittorgarh", tehsil: "Chittorgarh", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Chittorgarh+Rajasthan" },
-  { name: "Rajsamand", zone: "RJ-7U", district: "Rajsamand", tehsil: "Rajsamand", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Rajsamand+Rajasthan" },
-  { name: "Banswara", zone: "RJ-7U", district: "Banswara", tehsil: "Banswara", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Banswara+Rajasthan" },
-  { name: "Dungarpur", zone: "RJ-7U", district: "Dungarpur", tehsil: "Dungarpur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Dungarpur+Rajasthan" },
-  { name: "Pali", zone: "RJ-7D", district: "Pali", tehsil: "Pali", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Pali+Rajasthan" },
-  { name: "Nagaur", zone: "RJ-7M", district: "Nagaur", tehsil: "Nagaur", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Nagaur+Rajasthan" },
-  { name: "Churu", zone: "RJ-7B", district: "Churu", tehsil: "Churu", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Churu+Rajasthan" },
-  { name: "Sri Ganganagar", zone: "RJ-7G", district: "Sri Ganganagar", tehsil: "Sri Ganganagar", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Sri+Ganganagar+Rajasthan" },
-  { name: "Hanumangarh", zone: "RJ-7G", district: "Hanumangarh", tehsil: "Hanumangarh", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Hanumangarh+Rajasthan" },
-  { name: "Bundi", zone: "RJ-7T", district: "Bundi", tehsil: "Bundi", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Bundi+Rajasthan" },
-  { name: "Baran", zone: "RJ-7T", district: "Baran", tehsil: "Baran", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Baran+Rajasthan" },
-  { name: "Jhalawar", zone: "RJ-7T", district: "Jhalawar", tehsil: "Jhalrapatan", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Jhalawar+Rajasthan" },
-  { name: "Barmer", zone: "RJ-7D", district: "Barmer", tehsil: "Barmer", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Barmer+Rajasthan" },
-  { name: "Jaisalmer", zone: "RJ-7D", district: "Jaisalmer", tehsil: "Jaisalmer", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Jaisalmer+Rajasthan" },
-  { name: "Sirohi", zone: "RJ-7D", district: "Sirohi", tehsil: "Sirohi", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Sirohi+Rajasthan" },
-  { name: "Jalore", zone: "RJ-7D", district: "Jalore", tehsil: "Jalore", mapUrl: "https://maps.google.com/?q=Heartfulness+Meditation+Center+Jalore+Rajasthan" }
-];
-
-const DEFAULT_PLACES = [
-  { name: "Heartfulness Ashram, Dausa", center: "Dausa", district: "Dausa", tehsil: "Dausa", mapUrl: "https://maps.google.com/?q=Heartfulness+Ashram+Dausa", photo: "./assets/confirm_lotus.jpg" },
-  { name: "Somnath Nagar Meditation Hall", center: "Dausa", district: "Dausa", tehsil: "Dausa", mapUrl: "https://maps.google.com/?q=Somnath+Nagar+Dausa", photo: "./assets/logo.png" },
-  { name: "Railway Colony Satsang Bhawan", center: "Bandikui", district: "Dausa", tehsil: "Bandikui", mapUrl: "https://maps.google.com/?q=Bandikui+Dausa", photo: "./assets/confirm_lotus.jpg" },
-  { name: "Paradise Sr. Sec. School, Behror", center: "Behror", district: "Kotputli Behror", tehsil: "Behror", mapUrl: "https://maps.google.com/?q=Paradise+School+Behror", photo: "./assets/confirm_lotus.jpg" },
-  { name: "Vaishali Nagar Ashram, Jaipur", center: "Jaipur (Vaishali Nagar)", district: "Jaipur", tehsil: "Jaipur", mapUrl: "https://maps.google.com/?q=Heartfulness+Vaishali+Nagar+Jaipur", photo: "./assets/confirm_lotus.jpg" },
-  { name: "Mansarovar Meditation Center", center: "Jaipur (Mansarovar)", district: "Jaipur", tehsil: "Jaipur", mapUrl: "https://maps.google.com/?q=Mansarovar+Jaipur", photo: "./assets/logo.png" },
-  { name: "Alwar Main Ashram", center: "Alwar", district: "Alwar", tehsil: "Alwar", mapUrl: "https://maps.google.com/?q=Heartfulness+Alwar", photo: "./assets/confirm_lotus.jpg" }
-];
-
-const DEFAULT_PRECEPTORS = [
-  { name: "श्री राजेश शर्मा जी", center: "Dausa", id: "PR104", mobile: "9829000001", photo: "" },
-  { name: "S.R. Kumhar", center: "Behror", id: "INSKAG064", mobile: "8302136686", photo: "" },
-  { name: "श्री मोहन लाल जी", center: "Alwar", id: "IN100943", mobile: "9829000002", photo: "" },
-  { name: "श्रीमती सुनीता देवी जी", center: "Jaipur (Vaishali Nagar)", id: "PR208", mobile: "9829000003", photo: "" }
-];
-
-const DEFAULT_ABHYASIS = [
-  { key: "ab_1", name: "रमेश चंद शर्मा", id: "DA412", center: "Dausa", photo: "", gapDays: 12 },
-  { key: "ab_2", name: "गंगा देवी", id: "DA089", center: "Dausa", photo: "", gapDays: 35 },
-  { key: "ab_3", name: "जगदीश प्रसाद शर्मा", id: "INJPAA154", center: "Behror", photo: "", gapDays: 6 },
-  { key: "ab_4", name: "सुरेश कुमार गुप्ता", id: "JP315", center: "Jaipur (Vaishali Nagar)", photo: "", gapDays: 68 },
-  { key: "ab_5", name: "कमला मीणा", id: "DA211", center: "Dausa", photo: "", gapDays: 19 },
-  { key: "ab_6", name: "अनिल कुमार वर्मा", id: "AL104", center: "Alwar", photo: "", gapDays: 4 },
-  { key: "ab_7", name: "पुष्पा अग्रवाल", id: "DA520", center: "Dausa", photo: "", gapDays: 42 },
-  { key: "ab_8", name: "महेश चंद जैन", id: "JP109", center: "Jaipur (Vaishali Nagar)", photo: "", gapDays: 75 }
-];
-
-const SANDESH_LIST = [
-  { text: "जब हृदय शांत और खुला होता है, तब हर कार्य ध्यान बन जाता है।", author: "— दैनिक शांति संदेश" },
-  { text: "आत्मविश्वास और विनम्रता एक ही सिक्के के दो पहलू हैं; प्रेम से सब जुड़ जाते हैं।", author: "— दैनिक शांति संदेश" },
-  { text: "प्रातःकाल का मौन ध्यान पूरे दिन को स्पष्टता और करुणा से भर देता है।", author: "— दैनिक शांति संदेश" },
-  { text: "हर दिल ध्यान, हर दिन ध्यान — एकात्म अभियान।", author: "— Heartfulness" }
-];
-
-const DEFAULT_AUDIOS = [
-  { id: "AUD_CHIME", title: "ध्यान प्रारंभ — शांत घंटिका व नाद (Built-in)", category: "ध्यान ध्वनि", message: "यह शांत ध्वनि बिना इंटरनेट के भी सीधे ऐप में बजती है। आँखें बंद करें और हृदय में दिव्य प्रकाश का अनुभव करें।", audio: "builtin:meditation" },
-  { id: "AUD_RELAX", title: "Heartfulness Relaxation — शांत संगीत (Built-in)", category: "रिलैक्सेशन", message: "पैरों की उँगलियों से सिर तक धीरे-धीरे पूरे शरीर को शिथिल और शांत महसूस करें।", audio: "builtin:relax" }
-];
-
-// Global State
-let appCenters = [...DEFAULT_CENTERS];
-let appPlaces = [...DEFAULT_PLACES];
-let appPreceptors = [...DEFAULT_PRECEPTORS];
-let appAbhyasis = [...DEFAULT_ABHYASIS];
-let appAudios = [...DEFAULT_AUDIOS];
-let selectedPreceptor = null;
-let selectedGsPreceptor = null;
-let selectedCenterObj = null;
-let selectedPlaceObj = null;
-let selectedAbhyasiKeys = new Set();
-let sittingAbhyasiKeys = new Set();
-let uploadedMedia = []; // Supports Photo, PDF & Video
-let lastSavedEntry = null;
-let sandeshIdx = 0;
-let sandeshTimer = null;
-let bannerCollapsedLocked = false;
-let calViewYear = new Date().getFullYear();
-let calViewMonth = new Date().getMonth();
-
-// Audio State
-let htmlAudio = new Audio();
-let activeAudioId = null;
-let webAudioCtx = null;
-let webAudioNodes = [];
-
-/* ---------------- HELPERS ---------------- */
-function toast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.style.display = "block";
-  clearTimeout(window._toastT);
-  window._toastT = setTimeout(() => { t.style.display = "none"; }, 3000);
-}
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-function maskId(id) {
-  const s = String(id || "").trim();
-  if (s.length <= 3) return s || "-";
-  return s.slice(0, 2) + "**" + s.slice(-3);
-}
-function formatIndianDate(iso) {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || "-";
-  const [y, m, d] = iso.split("-");
-  return `${d}-${m}-${y}`;
-}
-function getTodayIso() {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-}
-function getMinDateIso() {
-  const n = new Date();
-  n.setMonth(n.getMonth() - 3);
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
-}
-function getDayName(iso) {
-  const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const d = new Date(iso + "T00:00:00");
-  return isNaN(d) ? "" : days[d.getDay()];
-}
-
-/* ---------------- FONT SIZE & THEME PERMANENT LOCK ---------------- */
-function loadPrefs() {
-  const fs = Number(localStorage.getItem("ekaatm_fs") || 16);
-  document.documentElement.style.setProperty("--fs", fs + "px");
-  const th = localStorage.getItem("ekaatm_theme") || "sunrise";
-  document.body.classList.remove("theme-neel", "theme-sandhya");
-  if (th === "neel") document.body.classList.add("theme-neel");
-  if (th === "sandhya") document.body.classList.add("theme-sandhya");
-}
-function changeFont(delta) {
-  let fs = Number(localStorage.getItem("ekaatm_fs") || 16) + delta;
-  fs = Math.max(13, Math.min(22, fs));
-  localStorage.setItem("ekaatm_fs", fs);
-  document.documentElement.style.setProperty("--fs", fs + "px");
-  toast("अक्षर का आकार सेव हो गया (" + fs + "px)");
-}
-function cycleTheme() {
-  const order = ["sunrise", "neel", "sandhya"];
-  const cur = localStorage.getItem("ekaatm_theme") || "sunrise";
-  const next = order[(order.indexOf(cur) + 1) % order.length];
-  localStorage.setItem("ekaatm_theme", next);
-  loadPrefs();
-  toast(next === "sunrise" ? "थीम: Sunrise Ashram" : next === "neel" ? "थीम: Neelkamal Shanti" : "थीम: Sandhya Eye-Care");
-}
-
-/* ---------------- DAINIK SHANTI SANDESH (AUTO-COLLAPSE ON SCROLL & NEVER RE-EXPAND) ---------------- */
-function renderSandesh() {
-  const item = SANDESH_LIST[sandeshIdx % SANDESH_LIST.length];
-  document.getElementById("sandeshBody").textContent = item.text;
-  document.getElementById("sandeshAuthor").textContent = item.author;
-  document.getElementById("sandeshMiniText").textContent = item.text;
-  document.getElementById("sandeshDots").innerHTML = SANDESH_LIST.map((_, i) =>
-    `<span class="s-dot ${i === sandeshIdx ? "active" : ""}" onclick="sandeshIdx=${i};renderSandesh();"></span>`
-  ).join("");
-}
-function startSandeshSlider() {
-  renderSandesh();
-  sandeshTimer = setInterval(() => {
-    if (!bannerCollapsedLocked) {
-      sandeshIdx = (sandeshIdx + 1) % SANDESH_LIST.length;
-      renderSandesh();
-    }
-  }, 6500);
-}
-window.addEventListener("scroll", () => {
-  if (!bannerCollapsedLocked && window.scrollY > 36) {
-    bannerCollapsedLocked = true;
-    document.getElementById("sandeshBanner").classList.add("collapsed");
-    if (sandeshTimer) clearInterval(sandeshTimer);
-  }
-}, { passive: true });
-
-/* ---------------- CUSTOM INSTANT CALENDAR (NO OK BUTTON, CLICK OUTSIDE TO CLOSE) ---------------- */
-function setSelectedDate(iso) {
-  document.getElementById("dateIso").value = iso;
-  document.getElementById("dateDisplayText").textContent = formatIndianDate(iso);
-  const d = new Date(iso + "T00:00:00").getDay();
-  const sType = document.getElementById("sessionType");
-  const sTime = document.getElementById("sessionTime");
-  if (d === 0) { sType.value = "Sunday Satsang"; sTime.value = "Morning"; }
-  else if (d === 3) { sType.value = "Wednesday Satsang"; sTime.value = "Evening"; }
-  else { sTime.value = "Morning"; }
-  onSessionTypeChange();
-  saveDraft();
-}
-function openCalendarModal() {
-  const cur = document.getElementById("dateIso").value || getTodayIso();
-  const [y, m] = cur.split("-").map(Number);
-  calViewYear = y; calViewMonth = m - 1;
-  renderCalendar();
-  openModal("calendarModal");
-}
-function shiftCalMonth(delta) {
-  calViewMonth += delta;
-  if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
-  if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
-  renderCalendar();
-}
-function renderCalendar() {
-  const monthsHi = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
-  document.getElementById("calMonthTitle").textContent = `${monthsHi[calViewMonth]} ${calViewYear}`;
-  const grid = document.getElementById("calGrid");
-  const dows = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
-  let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join("");
-  const firstDow = new Date(calViewYear, calViewMonth, 1).getDay();
-  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-  const minIso = getMinDateIso();
-  const maxIso = getTodayIso();
-  const curIso = document.getElementById("dateIso").value;
-
-  for (let i = 0; i < firstDow; i++) html += `<div></div>`;
-  for (let day = 1; day <= daysInMonth; day++) {
-    const iso = `${calViewYear}-${String(calViewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-    const isDisabled = (iso < minIso || iso > maxIso);
-    const dow = new Date(calViewYear, calViewMonth, day).getDay();
-    const cls = `cal-day ${iso === curIso ? "selected" : ""} ${isDisabled ? "disabled" : ""} ${dow === 0 ? "sun" : ""}`;
-    html += `<div class="${cls}" onclick="pickCalendarDate('${iso}')">${day}</div>`;
-  }
-  grid.innerHTML = html;
-}
-function pickCalendarDate(iso) {
-  setSelectedDate(iso);
-  closeModal("calendarModal");
-}
-
-function onSessionTypeChange() {
-  const s = document.getElementById("sessionType").value;
-  const needCoord = ["Follow Up Session","One Day Meditation","Two Days Meditation","Three Days Meditation","Home Gathering","Others"].includes(s);
-  document.getElementById("coordBox").style.display = needCoord ? "block" : "none";
-}
-
-/* ---------------- CENTER LIST (NAME OPPOSITE ZONE CODE ON 1 LINE — NO LOCATION ICON) ---------------- */
-function openCenterMenu() {
-  renderCenterMenu();
-  document.getElementById("centerMenu").classList.add("open");
-}
-function renderCenterMenu() {
-  const q = (document.getElementById("centerInput").value || "").trim().toLowerCase();
-  const list = appCenters.filter(c =>
-    !q || c.name.toLowerCase().includes(q) || (c.zone || "").toLowerCase().includes(q) || (c.district || "").toLowerCase().includes(q)
-  );
-  const el = document.getElementById("centerMenu");
-  if (!list.length) {
-    el.innerHTML = `<div style="padding:12px; color:var(--muted); text-align:center;">कोई Center नहीं मिला</div>`;
-    return;
-  }
-  el.innerHTML = list.map((c) => {
-    const idx = appCenters.indexOf(c);
-    return `<div class="cen-item" onclick="selectCenter(${idx})">
-      <span class="cen-name">${c.name}</span>
-      <span class="zone-pill">${c.zone || "RJ"}</span>
-    </div>`;
-  }).join("");
-}
-function selectCenter(idx) {
-  const c = appCenters[idx];
-  if (!c) return;
-  selectedCenterObj = c;
-  document.getElementById("centerInput").value = c.name;
-  document.getElementById("zonalCodeInput").value = c.zone || "";
-  document.getElementById("districtInput").value = c.district || "";
-  document.getElementById("tehsilInput").value = c.tehsil || "";
-  document.getElementById("centerMenu").classList.remove("open");
-
-  selectedPlaceObj = null;
-  document.getElementById("placeInput").value = "";
-  document.getElementById("selectedPlaceThumb").innerHTML = "🪷";
-  document.getElementById("placeGpsBtn").classList.add("disabled");
-  saveDraft();
-
-  const placeSec = document.getElementById("placeCardSection");
-  if (placeSec) {
-    placeSec.scrollIntoView({ behavior: "smooth", block: "center" });
-    setTimeout(() => openPlaceMenu(false), 320);
-  }
-}
-
-/* ---------------- MEDITATION PLACE (NEVER LOCKS + TEHSIL FILTER VS TYPE-ALL + BIG PHOTO) ---------------- */
-function openPlaceMenu(isTyping) {
-  const q = (document.getElementById("placeInput").value || "").trim().toLowerCase();
-  const selDist = (document.getElementById("districtInput").value || "").trim().toLowerCase();
-  const selTeh = (document.getElementById("tehsilInput").value || "").trim().toLowerCase();
-  const selCen = (document.getElementById("centerInput").value || "").trim().toLowerCase();
-
-  let list = [];
-  const hintEl = document.getElementById("placeFilterHint");
-
-  if (isTyping && q.length > 0) {
-    list = appPlaces.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      (p.tehsil || "").toLowerCase().includes(q) ||
-      (p.district || "").toLowerCase().includes(q) ||
-      (p.center || "").toLowerCase().includes(q)
-    );
-    hintEl.textContent = "सभी Places खोजे जा रहे हैं";
-  } else {
-    if (selTeh || selDist) {
-      list = appPlaces.filter(p => {
-        const matchTeh = selTeh ? (p.tehsil || "").toLowerCase() === selTeh : true;
-        const matchDist = selDist ? (p.district || "").toLowerCase() === selDist : true;
-        const matchCen = selCen ? (p.center || "").toLowerCase() === selCen : false;
-        return (matchTeh && matchDist) || matchCen;
-      });
-      hintEl.textContent = selTeh ? `तहसील: ${document.getElementById("tehsilInput").value}` : `ज़िला: ${document.getElementById("districtInput").value}`;
-    } else {
-      list = appPlaces;
-      hintEl.textContent = "सभी Places";
-    }
-  }
-
-  const menu = document.getElementById("placeMenu");
-  if (!list.length) {
-    menu.innerHTML = `<div style="padding:12px; color:var(--muted); font-size:13.5px;">इस तहसील में कोई Place सेव नहीं है। नया नाम टाइप करें या किसी भी Place को खोजने के लिए टाइप करें।</div>`;
-  } else {
-    menu.innerHTML = list.map(p => {
-      const idx = appPlaces.indexOf(p);
-      const photoHtml = p.photo ? `<img src="${p.photo}" alt="Place" />` : `🪷`;
-      return `<div class="place-opt" onclick="selectPlace(${idx})">
-        <div class="place-photo-lg">${photoHtml}</div>
-        <div style="min-width:0; flex:1;">
-          <div style="font-weight:800; font-size:14.5px;">${p.name}</div>
-          <div style="font-size:12px; color:var(--muted);">${p.tehsil || "-"}, ${p.district || "-"}</div>
-        </div>
-      </div>`;
-    }).join("");
-  }
-  menu.classList.add("open");
-}
-function selectPlace(idx) {
-  const p = appPlaces[idx];
-  if (!p) return;
-  selectedPlaceObj = p;
-  document.getElementById("placeInput").value = p.name;
-  document.getElementById("selectedPlaceThumb").innerHTML = p.photo ? `<img src="${p.photo}" alt="Place" />` : "🪷";
-  const gpsBtn = document.getElementById("placeGpsBtn");
-  gpsBtn.href = p.mapUrl || ("https://maps.google.com/?q=" + encodeURIComponent(p.name + " " + (p.district || "")));
-  gpsBtn.classList.remove("disabled");
-  document.getElementById("placeMenu").classList.remove("open");
-  saveDraft();
-}
-
-/* ---------------- PRECEPTOR (ATTENDANCE TAB + GROUP SITTING TAB) ---------------- */
-function togglePrecMenu() {
-  const m = document.getElementById("precMenu");
-  if (m.classList.contains("open")) m.classList.remove("open");
-  else { renderPrecMenu(); m.classList.add("open"); }
-}
-function renderPrecMenu() {
-  const q = (document.getElementById("precSearch").value || "").trim().toLowerCase();
-  const list = appPreceptors.filter(p =>
-    !q || p.name.toLowerCase().includes(q) || (p.id || "").toLowerCase().includes(q) || (p.center || "").toLowerCase().includes(q)
-  );
-  document.getElementById("precList").innerHTML = list.map(p => {
-    const idx = appPreceptors.indexOf(p);
-    const av = p.photo ? `<img src="${p.photo}" alt="Preceptor" />` : p.name.charAt(0);
-    return `<div class="place-opt" onclick="selectPreceptor(${idx})">
-      <div class="prec-photo-lg">${av}</div>
-      <div>
-        <div style="font-weight:800; font-size:15px;">${p.name}</div>
-        <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
-      </div>
-    </div>`;
-  }).join("");
-}
-function selectPreceptor(idx) {
-  const p = appPreceptors[idx];
-  if (!p) return;
-  selectedPreceptor = p;
-  const av = p.photo ? `<img src="${p.photo}" alt="Preceptor" />` : p.name.charAt(0);
-  document.getElementById("precSelectedView").innerHTML = `
-    <div class="prec-photo-lg">${av}</div>
-    <div>
-      <div style="font-weight:800; font-size:15px;">${p.name}</div>
-      <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
-    </div>`;
-  document.getElementById("precMenu").classList.remove("open");
-  saveDraft();
-}
-
-// Group Sitting Preceptor Selector
-function toggleGsPrecMenu() {
-  const m = document.getElementById("gsPrecMenu");
-  if (m.classList.contains("open")) m.classList.remove("open");
-  else { renderGsPrecMenu(); m.classList.add("open"); }
-}
-function renderGsPrecMenu() {
-  const q = (document.getElementById("gsPrecSearch").value || "").trim().toLowerCase();
-  const list = appPreceptors.filter(p =>
-    !q || p.name.toLowerCase().includes(q) || (p.center || "").toLowerCase().includes(q) || (p.id || "").toLowerCase().includes(q)
-  );
-  let html = list.map(p => {
-    const idx = appPreceptors.indexOf(p);
-    const av = p.photo ? `<img src="${p.photo}" alt="Preceptor" />` : p.name.charAt(0);
-    return `<div class="place-opt" onclick="selectGsPreceptor(${idx})">
-      <div class="prec-photo-sm">${av}</div>
-      <div>
-        <div style="font-weight:800; font-size:14.5px;">${p.name}</div>
-        <div style="font-size:12px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
-      </div>
-    </div>`;
-  }).join("");
-  if (q && !list.length) {
-    html = `<div class="place-opt" onclick="selectCustomGsPreceptor('${q.replace(/'/g, "\\'")}')">
-      <div class="prec-photo-sm">+</div>
-      <div><b>"${document.getElementById("gsPrecSearch").value}"</b> को Preceptor के रूप में चुनें</div>
-    </div>`;
-  }
-  document.getElementById("gsPrecList").innerHTML = html;
-}
-function selectGsPreceptor(idx) {
-  const p = appPreceptors[idx];
-  if (!p) return;
-  selectedGsPreceptor = p;
-  document.getElementById("gsPreceptorVal").value = p.name;
-  const av = p.photo ? `<img src="${p.photo}" alt="Preceptor" />` : p.name.charAt(0);
-  document.getElementById("gsPrecSelectedView").innerHTML = `
-    <div class="prec-photo-sm">${av}</div>
-    <div>
-      <div style="font-weight:800; font-size:14.5px;">${p.name}</div>
-      <div style="font-size:11.5px; color:var(--muted);">${p.center || "-"} • ID: ${maskId(p.id)}</div>
-    </div>`;
-  document.getElementById("gsPrecMenu").classList.remove("open");
-}
-function selectCustomGsPreceptor(name) {
-  selectedGsPreceptor = { name };
-  document.getElementById("gsPreceptorVal").value = name;
-  document.getElementById("gsPrecSelectedView").innerHTML = `
-    <div class="prec-photo-sm">${name.charAt(0)}</div>
-    <div><div style="font-weight:800; font-size:14.5px;">${name}</div></div>`;
-  document.getElementById("gsPrecMenu").classList.remove("open");
-}
-
-/* ---------------- ABHYASI PICKER (THUMB-STATIONARY FOR BOTH SELECT & UNSELECT!) ---------------- */
-function openAbhyasiPicker() {
-  document.getElementById("abhyasiModal").classList.add("open");
-  document.body.style.overflow = "hidden";
-  renderAbhyasiPicker();
-}
-function closeAbhyasiPicker() {
-  document.getElementById("abhyasiModal").classList.remove("open");
-  document.body.style.overflow = "";
-}
-function getFilteredAbhyasiLists() {
-  const q = (document.getElementById("abSearch").value || "").trim().toLowerCase();
-  const filtered = appAbhyasis.filter(a =>
-    !q || a.name.toLowerCase().includes(q) || (a.id || "").toLowerCase().includes(q)
-  );
-  return {
-    selectedList: filtered.filter(a => selectedAbhyasiKeys.has(a.key)),
-    unselectedList: filtered.filter(a => !selectedAbhyasiKeys.has(a.key))
-  };
-}
-function renderAbhyasiPicker() {
-  const { selectedList, unselectedList } = getFilteredAbhyasiLists();
-
-  const rowHtml = (a, isSel) => {
-    const av = a.photo ? `<img src="${a.photo}" alt="Abhyasi" />` : a.name.charAt(0);
-    return `<div class="ab-row ${isSel ? "selected" : ""}" data-ab-key="${a.key}" onclick="toggleAbhyasi('${a.key}', ${isSel}, event)">
-      <div class="ab-photo">${av}</div>
-      <div style="min-width:0; flex:1;">
-        <div style="font-weight:800; font-size:15px;">${a.name}</div>
-        <div style="font-size:12px; color:var(--muted);">ID: ${maskId(a.id)} • ${a.center || "-"}</div>
-      </div>
-      <div class="ab-check">${isSel ? "✓" : ""}</div>
-    </div>`;
-  };
-
-  let html = "";
-  if (selectedList.length) {
-    html += `<div id="selectedAnchor" class="ab-sec-lbl"><span>✓ चुने गए अभ्यासी (${selectedList.length})</span></div>`;
-    html += selectedList.map(a => rowHtml(a, true)).join("");
-  }
-  html += `<div id="unselectedAnchor" class="ab-sec-lbl"><span>न चुने गए अभ्यासी (${unselectedList.length}) — अंगूठा एक ही जगह रखें</span></div>`;
-  html += unselectedList.length
-    ? unselectedList.map(a => rowHtml(a, false)).join("")
-    : `<div style="padding:14px; text-align:center; color:var(--sage); font-weight:700;">सभी अभ्यासी चुन लिए गए हैं ✓</div>`;
-
-  // Extra bottom spacer so scroll can always position the next item right under the thumb
-  html += `<div style="height:55vh;"></div>`;
-
-  document.getElementById("abPickerBody").innerHTML = html;
-  syncAbhyasiCounts();
-}
-function toggleAbhyasi(key, wasSelected, ev) {
-  const body = document.getElementById("abPickerBody");
-  const clickedRow = ev && ev.currentTarget;
-  const offsetInView = clickedRow
-    ? (clickedRow.getBoundingClientRect().top - body.getBoundingClientRect().top)
-    : 48;
-
-  // Identify the neighbor item in the SAME section so it lands at the exact same pixel under the thumb!
-  const { selectedList, unselectedList } = getFilteredAbhyasiLists();
-  const activeList = wasSelected ? selectedList : unselectedList;
-  const curIdx = activeList.findIndex(a => a.key === key);
-  let targetKey = null;
-  if (curIdx >= 0) {
-    if (curIdx + 1 < activeList.length) targetKey = activeList[curIdx + 1].key;
-    else if (curIdx - 1 >= 0) targetKey = activeList[curIdx - 1].key;
-  }
-
-  if (wasSelected) selectedAbhyasiKeys.delete(key);
-  else selectedAbhyasiKeys.add(key);
-
-  renderAbhyasiPicker();
-
-  // Reposition scroll so the next item in that section sits at exact `offsetInView` under the thumb!
-  requestAnimationFrame(() => {
-    let targetEl = targetKey ? body.querySelector(`[data-ab-key="${targetKey}"]`) : null;
-    if (!targetEl) {
-      targetEl = document.getElementById(wasSelected ? "selectedAnchor" : "unselectedAnchor");
-    }
-    if (targetEl) {
-      body.scrollTop = Math.max(0, targetEl.offsetTop - offsetInView);
-    }
-  });
-
-  document.getElementById("totalPresent").value = selectedAbhyasiKeys.size;
-  if (navigator.vibrate) navigator.vibrate(15);
-  saveDraft();
-}
-function syncAbhyasiCounts() {
-  const n = selectedAbhyasiKeys.size;
-  document.getElementById("abCountBadge").textContent = n;
-  document.getElementById("abModalCount").textContent = n;
-  document.getElementById("abDoneCount").textContent = n;
-}
-
-/* ---------------- TOTAL PRESENT (DIGIT TYPE + ONLY -1, +1, +5, +10) ---------------- */
-function stepTotal(delta) {
-  const el = document.getElementById("totalPresent");
-  let v = Number(el.value || 0) + delta;
-  v = Math.max(0, Math.min(4999, v));
-  el.value = v;
-  if (navigator.vibrate) navigator.vibrate(12);
-  saveDraft();
-}
-function manualTotalEdit() {
-  const el = document.getElementById("totalPresent");
-  if (el.value === "") return;
-  let v = Number(el.value);
-  if (v < 0) el.value = 0;
-  if (v > 4999) el.value = 4999;
-  saveDraft();
-}
-
-/* ---------------- EVENT MEDIA: PHOTO + PDF + VIDEO UPLOAD ---------------- */
-async function handleMediaUpload(files) {
-  if (!files || !files.length) return;
-  for (const f of Array.from(files)) {
-    if (uploadedMedia.length >= 4) { toast("अधिकतम 4 फ़ाइलें (Photo/PDF/Video) ही चुन सकते हैं।"); break; }
-
-    if (f.type.startsWith("image/")) {
-      const dataUrl = await compressClearImage(f, 1400, 0.88);
-      uploadedMedia.push({
-        kind: "photo", name: f.name || "photo.jpg",
-        dataUrl, base64: dataUrl.split(",")[1], mimeType: "image/jpeg"
-      });
-    } else if (f.type === "application/pdf") {
-      if (f.size > 10 * 1024 * 1024) { toast("PDF फ़ाइल 10 MB से छोटी होनी चाहिए।"); continue; }
-      const dataUrl = await readFileAsDataUrl(f);
-      uploadedMedia.push({
-        kind: "pdf", name: f.name || "document.pdf",
-        dataUrl, base64: dataUrl.split(",")[1], mimeType: "application/pdf"
-      });
-    } else if (f.type.startsWith("video/")) {
-      if (f.size > 25 * 1024 * 1024) { toast("Video फ़ाइल 25 MB से छोटी होनी चाहिए।"); continue; }
-      const dataUrl = await readFileAsDataUrl(f);
-      uploadedMedia.push({
-        kind: "video", name: f.name || "video.mp4",
-        dataUrl, base64: dataUrl.split(",")[1], mimeType: f.type || "video/mp4"
-      });
-    } else {
-      toast("कृपया केवल Photo, PDF या Video फ़ाइल ही चुनें।");
-    }
-  }
-  renderMediaStrip();
-  document.getElementById("mediaInput").value = "";
-}
-function readFileAsDataUrl(file) {
-  return new Promise((resolve) => {
-    const r = new FileReader();
-    r.onload = (e) => resolve(e.target.result);
-    r.readAsDataURL(file);
-  });
-}
-function compressClearImage(file, maxSide, quality) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        let w = img.width, h = img.height;
-        if (w > maxSide || h > maxSide) {
-          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
-          else { w = Math.round(w * maxSide / h); h = maxSide; }
-        }
-        const c = document.createElement("canvas");
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        resolve(c.toDataURL("image/jpeg", quality));
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-function renderMediaStrip() {
-  document.getElementById("mediaStrip").innerHTML = uploadedMedia.map((m, i) => {
-    let inner = "";
-    if (m.kind === "photo") {
-      inner = `<img src="${m.dataUrl}" alt="Photo" />`;
-    } else if (m.kind === "pdf") {
-      inner = `<div class="media-badge" style="color:#B91C1C;">📄</div><div class="media-name">PDF<br>${m.name.slice(0, 14)}</div>`;
-    } else {
-      inner = `<div class="media-badge" style="color:#4338CA;">🎬</div><div class="media-name">VIDEO<br>${m.name.slice(0, 14)}</div>`;
-    }
-    return `<div class="photo-thumb">
-      ${inner}
-      <button type="button" class="photo-del" onclick="uploadedMedia.splice(${i},1);renderMediaStrip();">×</button>
-    </div>`;
-  }).join("");
-}
-
-/* ---------------- CONFIRMATION MODAL (WITH 2ND PHOTO + PRECEPTOR NAME — NO TIMER) ---------------- */
-function collectEntry() {
-  const dateIso = document.getElementById("dateIso").value || getTodayIso();
-  const center = (document.getElementById("centerInput").value || "").trim();
-  const zonalCode = (document.getElementById("zonalCodeInput").value || "").trim();
-  const district = (document.getElementById("districtInput").value || "").trim();
-  const tehsil = (document.getElementById("tehsilInput").value || "").trim();
-  const meditationPlace = (document.getElementById("placeInput").value || "").trim();
-  const sessionType = document.getElementById("sessionType").value;
-  const sessionTime = document.getElementById("sessionTime").value;
-  const totalAbhyasi = Number(document.getElementById("totalPresent").value || 0);
-  const presentList = appAbhyasis.filter(a => selectedAbhyasiKeys.has(a.key)).map(a => `${a.name} (${a.id || "-"})`);
-
-  return {
-    id: "ENT_" + Date.now(),
-    dateIso,
-    dateIndian: formatIndianDate(dateIso),
-    dayName: getDayName(dateIso),
-    sessionType, sessionTime,
-    center, zonalCode, district, tehsil, meditationPlace,
-    preceptor: selectedPreceptor ? selectedPreceptor.name : "चयनित नहीं",
-    preceptorId: selectedPreceptor ? selectedPreceptor.id : "",
-    preceptorMobile: selectedPreceptor ? selectedPreceptor.mobile : "",
-    coordinatorName: (document.getElementById("coordName").value || "").trim(),
-    coordinatorHfnId: (document.getElementById("coordId").value || "").trim(),
-    coordinatorMobile: (document.getElementById("coordMobile").value || "").trim(),
-    totalAbhyasi,
-    presentList,
-    media: [...uploadedMedia]
-  };
-}
-
-function buildSummaryPillsHtml(e) {
-  const mediaSummary = (e.media || []).length
-    ? `${e.media.filter(x=>x.kind==="photo").length} Photo, ${e.media.filter(x=>x.kind==="pdf").length} PDF, ${e.media.filter(x=>x.kind==="video").length} Video`
-    : "कोई फ़ाइल नहीं";
-  return `
-    <div class="sum-pill"><div class="sum-lbl">तारीख़</div><div class="sum-val">${e.dateIndian} (${e.dayName})</div></div>
-    <div class="sum-pill"><div class="sum-lbl">Center</div><div class="sum-val">${e.center || "-"} ${e.zonalCode ? "(" + e.zonalCode + ")" : ""}</div></div>
-    <div class="sum-pill"><div class="sum-lbl">Meditation Place</div><div class="sum-val">${e.meditationPlace || "-"}</div></div>
-    <div class="sum-pill"><div class="sum-lbl">Total Present</div><div class="sum-val">${e.totalAbhyasi}</div></div>
-    <div class="sum-pill"><div class="sum-lbl">Preceptor</div><div class="sum-val">${e.preceptor}</div></div>
-    <div class="sum-pill"><div class="sum-lbl">Session / Media</div><div class="sum-val">${e.sessionType} • ${mediaSummary}</div></div>`;
-}
-
-function openConfirmModal() {
-  const e = collectEntry();
-  if (!e.center) { toast("कृपया पहले Center चुनें।"); return; }
-  if (e.totalAbhyasi <= 0) { toast("कृपया Total Present संख्या भरें या अभ्यासी चुनें।"); return; }
-  document.getElementById("confirmPrecHighlight").textContent = "🙏 Preceptor: " + e.preceptor;
-  document.getElementById("confirmSummary").innerHTML = buildSummaryPillsHtml(e);
-  openModal("confirmModal");
-}
-
-async function confirmAndSaveAttendance() {
-  closeModal("confirmModal");
-  const entry = collectEntry();
-  lastSavedEntry = entry;
-
-  // Save lightweight copy locally in History
-  const hist = JSON.parse(localStorage.getItem("ekaatm_history") || "[]");
-  const lightMedia = (entry.media || []).filter(m => m.kind === "photo").slice(0, 2);
-  hist.unshift({ ...entry, media: lightMedia });
-  try { localStorage.setItem("ekaatm_history", JSON.stringify(hist.slice(0, 20))); } catch (e) {}
-
-  document.getElementById("thanksPrecHighlight").textContent = "🙏 Preceptor: " + entry.preceptor;
-  document.getElementById("thanksSummary").innerHTML = buildSummaryPillsHtml(entry);
-  document.getElementById("thanksSyncMsg").textContent = "फ़ोन में सुरक्षित सेव हो गया...";
-  openModal("thanksModal");
-
-  if (navigator.onLine && CONFIG.API_URL && !CONFIG.API_URL.includes("PASTE_YOUR")) {
-    try {
-      const res = await fetch(CONFIG.API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "submitAttendance", payload: entry })
-      });
-      const json = await res.json();
-      document.getElementById("thanksSyncMsg").textContent = json.status === "OK"
-        ? "✓ Google Sheet व Drive में सफलतापूर्वक सेव हो गया!"
-        : "फ़ोन में सेव है (ऑफ़लाइन कतार में)।";
-    } catch (err) {
-      document.getElementById("thanksSyncMsg").textContent = "फ़ोन में सेव है — इंटरनेट आने पर सिंक करें।";
-    }
-  } else {
-    document.getElementById("thanksSyncMsg").textContent = "✓ फ़ोन में सेव हो गया (ऑफ़लाइन मोड)।";
-  }
-}
-
-/* ---------------- WHATSAPP SHARE (CLEAR PHOTOS / PDF / VIDEO) ---------------- */
-function buildWhatsAppText(e) {
-  const year = e.dateIso ? e.dateIso.split("-")[0] : new Date().getFullYear();
-  const lines = [
-    "हर दिल ध्यान हर दिन ध्यान",
-    `एकात्म अभियान ${year}`,
-    "",
-    e.sessionType || "Follow Up Session",
-    `Event Place Heartful Village name: ${e.meditationPlace || "-"}`,
-    `Zone : ${e.zonalCode || "-"}`,
-    `Centre: ${e.center || "-"}`,
-    `Distt: ${e.district || "-"}`,
-    `Tehsil : ${e.tehsil || "-"}`,
-    `Date : ${e.dateIndian}`,
-    `*Day :* ${e.dayName}`,
-    `Event : ${e.sessionType}`,
-    `Preceptor: ${e.preceptor || "-"}`
-  ];
-  if (e.preceptorId) lines.push(`ID No.: ${e.preceptorId}`);
-  if (e.preceptorMobile) lines.push(`Mobile: ${e.preceptorMobile}`);
-  if (e.coordinatorName) {
-    lines.push("Coordinator:");
-    lines.push(e.coordinatorName.toUpperCase());
-    if (e.coordinatorHfnId) lines.push(`ID No ${e.coordinatorHfnId}`);
-    if (e.coordinatorMobile) lines.push(`Mobile: ${e.coordinatorMobile}`);
-  }
-  lines.push(`Attendance : ${e.totalAbhyasi || 0}`);
-  lines.push(`Media: ${(e.media && e.media.length) ? "Yes (" + e.media.length + ")" : "No"}`);
-  return lines.join("\n");
-}
-
-async function shareWhatsApp(entry) {
-  if (!entry) return;
-  const text = buildWhatsAppText(entry);
-  const files = [];
-  for (let i = 0; i < Math.min(4, (entry.media || []).length); i++) {
-    try {
-      const m = entry.media[i];
-      const res = await fetch(m.dataUrl);
-      const blob = await res.blob();
-      files.push(new File([blob], m.name || `Media_${i + 1}`, { type: m.mimeType || "image/jpeg" }));
-    } catch (e) {}
-  }
-  if (navigator.share && files.length && navigator.canShare && navigator.canShare({ files })) {
-    try { await navigator.share({ text, files }); return; } catch (e) {}
-  }
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-}
-
-/* ---------------- DOWNLOAD PDF & EXCEL ---------------- */
-function downloadPdfReport(entry) {
-  if (!entry) return;
-  const win = window.open("", "_blank");
-  if (!win) { toast("कृपया ब्राउज़र में Pop-up की अनुमति दें।"); return; }
-  const abRows = (entry.presentList || []).map((name, i) => `<tr><td>${i + 1}</td><td>${name}</td></tr>`).join("")
-    || `<tr><td colspan="2">कुल उपस्थिति: ${entry.totalAbhyasi}</td></tr>`;
-  const imgs = (entry.media || []).filter(m => m.kind === "photo")
-    .map(p => `<img src="${p.dataUrl}" style="width:180px;height:130px;object-fit:cover;border-radius:8px;margin:4px;border:1px solid #ccc;" />`).join("");
-
-  win.document.write(`<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><title>Attendance_${entry.center}_${entry.dateIndian}</title>
-  <style>
-    body{font-family:sans-serif;padding:20px;color:#1B2438;}
-    .hdr{display:flex;align-items:center;gap:12px;border-bottom:2px solid #B58938;padding-bottom:10px;margin-bottom:14px;}
-    table{width:100%;border-collapse:collapse;margin-top:10px;}
-    th,td{border:1px solid #D6CCB8;padding:7px 9px;text-align:left;font-size:13.5px;}
-    th{background:#F7EFE0;}
-    @media print { .no-print { display:none; } }
-  </style></head><body>
-  <div class="no-print" style="margin-bottom:12px;text-align:right;">
-    <button onclick="window.print()" style="padding:10px 18px;background:#B91C1C;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;">📄 Save as PDF / Print</button>
-  </div>
-  <div class="hdr">
-    <img src="./assets/logo.png" style="width:52px;height:52px;border-radius:10px;" />
-    <div>
-      <h2 style="margin:0;">Heartfulness Ekaatm Portal — Attendance Report</h2>
-      <div style="font-size:13px;color:#555;">हर दिल ध्यान, हर दिन ध्यान</div>
-    </div>
-  </div>
-  <table>
-    <tr><th>Date</th><td>${entry.dateIndian} (${entry.dayName})</td><th>Session</th><td>${entry.sessionType} (${entry.sessionTime})</td></tr>
-    <tr><th>Center</th><td>${entry.center} (${entry.zonalCode || "-"})</td><th>District / Tehsil</th><td>${entry.district || "-"} / ${entry.tehsil || "-"}</td></tr>
-    <tr><th>Meditation Place</th><td>${entry.meditationPlace || "-"}</td><th>Total Present</th><td><b>${entry.totalAbhyasi}</b></td></tr>
-    <tr><th>Preceptor</th><td><b>${entry.preceptor}</b></td><th>Coordinator</th><td>${entry.coordinatorName || "-"}</td></tr>
-  </table>
-  <h3 style="margin-top:16px;">उपस्थित अभ्यासी सूची</h3>
-  <table><thead><tr><th style="width:60px;">क्र.</th><th>अभ्यासी का नाम</th></tr></thead><tbody>${abRows}</tbody></table>
-  ${imgs ? `<h3 style="margin-top:16px;">Event Photos</h3><div>${imgs}</div>` : ""}
-  <script>setTimeout(()=>window.print(), 450);<\/script>
-  </body></html>`);
-  win.document.close();
-}
-
-function downloadCsvExcel(entry) {
-  if (!entry) return;
-  const rows = [
-    ["Date", entry.dateIndian], ["Center", entry.center], ["Zone", entry.zonalCode],
-    ["District", entry.district], ["Tehsil", entry.tehsil], ["Meditation Place", entry.meditationPlace],
-    ["Session Type", entry.sessionType], ["Preceptor", entry.preceptor], ["Total Present", entry.totalAbhyasi],
-    [], ["S.No.", "Abhyasi Name"]
-  ];
-  (entry.presentList || []).forEach((n, i) => rows.push([i + 1, n]));
-  const csv = "\uFEFF" + rows.map(r => r.map(c => `"${String(c || "").replace(/"/g, '""')}"`).join(",")).join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-  a.download = `Attendance_${(entry.center || "Center").replace(/\s+/g, "_")}_${entry.dateIndian}.csv`;
-  a.click();
-}
-
-/* ---------------- FIND RAJASTHAN MEDITATION CENTERS ---------------- */
-function renderFindCenters() {
-  const q = (document.getElementById("findCenterSearch").value || "").trim().toLowerCase();
-  const list = appCenters.filter(c =>
-    !q || c.name.toLowerCase().includes(q) || (c.district || "").toLowerCase().includes(q) ||
-    (c.tehsil || "").toLowerCase().includes(q) || (c.zone || "").toLowerCase().includes(q)
-  );
-  document.getElementById("findCenterList").innerHTML = list.map(c => {
-    const mapLink = c.mapUrl || ("https://maps.google.com/?q=" + encodeURIComponent("Heartfulness Meditation Center " + c.name + " " + (c.district || "") + " Rajasthan"));
-    return `<div class="cen-item" style="background:var(--bg); border-radius:10px; margin-bottom:6px; border:1px solid var(--border);">
-      <div style="min-width:0; flex:1;">
-        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-          <span class="cen-name">${c.name}</span>
-          <span class="zone-pill">${c.zone || "RJ"}</span>
-        </div>
-        <div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.tehsil || "-"}, ${c.district || "-"}</div>
-      </div>
-      <a href="${mapLink}" target="_blank" rel="noopener" class="gps-icon-btn" title="Google Map खोलें">📍</a>
-    </div>`;
-  }).join("") || `<div style="padding:14px; text-align:center; color:var(--muted);">कोई सेंटर नहीं मिला</div>`;
-}
-
-/* ---------------- AUDIO PLAYER ---------------- */
-function stopAllAudio() {
-  try { htmlAudio.pause(); htmlAudio.currentTime = 0; } catch (e) {}
-  webAudioNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch (e) {} });
-  webAudioNodes = [];
-  activeAudioId = null;
-}
-function playBuiltInPeacefulAudio(mode, id) {
-  stopAllAudio();
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) { toast("इस ब्राउज़र में ऑडियो सपोर्ट नहीं है।"); return; }
-  if (!webAudioCtx) webAudioCtx = new AudioCtx();
-  if (webAudioCtx.state === "suspended") webAudioCtx.resume();
-
-  const now = webAudioCtx.currentTime;
-  const master = webAudioCtx.createGain();
-  master.gain.setValueAtTime(0.001, now);
-  master.gain.linearRampToValueAtTime(0.18, now + 1.5);
-  master.connect(webAudioCtx.destination);
-
-  const freqs = mode === "relax" ? [174, 261.63, 392] : [136.1, 204.15, 272.2];
-  freqs.forEach((f, idx) => {
-    const osc = webAudioCtx.createOscillator();
-    const g = webAudioCtx.createGain();
-    osc.type = idx === 0 ? "sine" : "triangle";
-    osc.frequency.setValueAtTime(f, now);
-    g.gain.setValueAtTime(idx === 0 ? 0.5 : 0.16, now);
-    osc.connect(g); g.connect(master);
-    osc.start(now);
-    webAudioNodes.push(osc);
-  });
-
-  const chime = webAudioCtx.createOscillator();
-  const cg = webAudioCtx.createGain();
-  chime.type = "sine";
-  chime.frequency.setValueAtTime(528, now);
-  cg.gain.setValueAtTime(0.35, now);
-  cg.gain.exponentialRampToValueAtTime(0.0001, now + 3.5);
-  chime.connect(cg); cg.connect(webAudioCtx.destination);
-  chime.start(now); chime.stop(now + 3.6);
-
-  activeAudioId = id;
-  renderAudioList();
-  toast("🎧 शांत ध्यान ध्वनि चल रही है...");
-}
-function toggleAudioTrack(id) {
-  if (activeAudioId === id) { stopAllAudio(); renderAudioList(); return; }
-  const item = appAudios.find(a => a.id === id);
-  if (!item) return;
-  if (item.audio && item.audio.startsWith("builtin:")) {
-    playBuiltInPeacefulAudio(item.audio.split(":")[1], id);
-    return;
-  }
-  stopAllAudio();
-  const src = item.audio.startsWith("http") ? item.audio : (CONFIG.AUDIO_BASE_URL + item.audio);
-  htmlAudio = new Audio(src);
-  htmlAudio.play().then(() => { activeAudioId = id; renderAudioList(); }).catch(() => {
-    toast("MP3 फ़ाइल नहीं मिली — शांत ध्यान ध्वनि चलाई जा रही है।");
-    playBuiltInPeacefulAudio("meditation", id);
-  });
-  htmlAudio.onended = () => { activeAudioId = null; renderAudioList(); };
-}
-function renderAudioList() {
-  document.getElementById("audioList").innerHTML = appAudios.map(a => {
-    const isPlaying = activeAudioId === a.id;
-    return `<div class="card" style="margin-bottom:10px; border-left:4px solid var(--gold);">
-      <div style="font-weight:800; font-size:15px;">${a.title}</div>
-      <div style="font-size:12px; color:var(--muted); margin:2px 0 6px;">${a.category || "संदेश"}</div>
-      <div style="font-size:13.5px; margin-bottom:8px;">${a.message || ""}</div>
-      <button type="button" class="${isPlaying ? "btn-pdf" : "btn-green"}" style="padding:9px; font-size:14px;" onclick="toggleAudioTrack('${a.id}')">
-        ${isPlaying ? "⏹ रोकें (Stop)" : "▶ चलाएँ (Play Audio)"}
+      <button type="button" class="nav-btn" data-target="tab-diary">
+        <span class="nav-icon">&#9998;</span>
+        <span>Diary</span>
       </button>
-    </div>`;
-  }).join("");
-}
+      <button type="button" class="nav-btn" data-target="tab-connect">
+        <span class="nav-icon">&#10084;</span>
+        <span>Connect</span>
+      </button>
+    </nav>
+  </div>
 
-/* ---------------- GROUP SITTING SLOT + NOTIFICATION + ABHYASI SITTING CHECKLIST (NO TIMER) ---------------- */
-async function createGroupSittingSlot() {
-  const preceptor = (document.getElementById("gsPreceptorVal").value || "").trim();
-  const date = (document.getElementById("gsDate").value || "").trim() || formatIndianDate(getTodayIso());
-  const time = (document.getElementById("gsTime").value || "").trim();
-  const link = (document.getElementById("gsLink").value || "").trim();
-  const note = (document.getElementById("gsNote").value || "").trim();
-  if (!preceptor) { toast("कृपया पहले Group Sitting के लिए Preceptor चुनें।"); return; }
-  if (!link) { toast("कृपया Video Conference Link भरें।"); return; }
-
-  const slot = { id: "GS_" + Date.now(), preceptor, date, time, link, note };
-  const list = JSON.parse(localStorage.getItem("ekaatm_group_sittings") || "[]");
-  list.unshift(slot);
-  localStorage.setItem("ekaatm_group_sittings", JSON.stringify(list.slice(0, 15)));
-
-  renderGroupSittings();
-  sendSittingNotification(slot);
-
-  if (navigator.onLine && CONFIG.API_URL && !CONFIG.API_URL.includes("PASTE_YOUR")) {
-    fetch(CONFIG.API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "saveGroupSitting", payload: slot })
-    }).catch(() => {});
-  }
-
-  document.getElementById("gsLink").value = "";
-  document.getElementById("gsNote").value = "";
-  toast("✓ Group Sitting स्लॉट सेव हुआ और नोटिफिकेशन भेज दिया गया!");
-}
-
-async function sendSittingNotification(slot) {
-  const title = "🧘 आगामी Group Sitting सूचना";
-  const body = `Preceptor: ${slot.preceptor}\nकब: ${slot.date} • ${slot.time}\nजुड़ने के लिए यहाँ क्लिक करें।`;
-
-  if ("Notification" in window) {
-    if (Notification.permission === "default") await Notification.requestPermission();
-    if (Notification.permission === "granted") {
-      if (navigator.serviceWorker && navigator.serviceWorker.ready) {
-        const reg = await navigator.serviceWorker.ready;
-        reg.showNotification(title, {
-          body, icon: "./assets/icon-192.png", badge: "./assets/logo.png",
-          data: { url: slot.link }
-        });
-      } else {
-        const n = new Notification(title, { body, icon: "./assets/icon-192.png" });
-        n.onclick = () => window.open(slot.link, "_blank");
-      }
-    }
-  }
-  showInAppPopup(title, body, slot.note || "", slot.link);
-}
-
-function renderGroupSittings() {
-  const list = JSON.parse(localStorage.getItem("ekaatm_group_sittings") || "[]");
-  const banner = document.getElementById("liveGroupBanner");
-  if (list.length) {
-    const top = list[0];
-    banner.style.display = "block";
-    document.getElementById("liveGroupInfo").textContent = `${top.preceptor} • ${top.date} (${top.time})`;
-    document.getElementById("liveGroupJoinBtn").href = top.link;
-  } else {
-    banner.style.display = "none";
-  }
-
-  document.getElementById("groupSittingList").innerHTML = list.map(s => `
-    <div style="background:var(--bg); border:1px solid var(--border); border-left:4px solid var(--sage); border-radius:10px; padding:10px; margin-bottom:8px;">
-      <div style="font-weight:800; font-size:14.5px;">🙏 ${s.preceptor}</div>
-      <div style="font-size:12.5px; color:var(--muted); margin:2px 0 6px;">📅 ${s.date} • ⏰ ${s.time} ${s.note ? " • " + s.note : ""}</div>
-      <div class="grid-2">
-        <a href="${s.link}" target="_blank" rel="noopener" class="btn-green" style="text-align:center; text-decoration:none; padding:8px; font-size:13px;">🎥 Join Link</a>
-        <button type="button" class="btn-gold" style="padding:8px; font-size:13px;" onclick="shareGroupSlotWa('${s.id}')">📲 WhatsApp भेजें</button>
-      </div>
-    </div>`).join("");
-}
-function shareGroupSlotWa(id) {
-  const list = JSON.parse(localStorage.getItem("ekaatm_group_sittings") || "[]");
-  const s = list.find(x => x.id === id);
-  if (!s) return;
-  const txt = `🧘 *Group Meditation Sitting सूचना*\n🙏 Preceptor: ${s.preceptor}\n📅 तारीख़: ${s.date}\n⏰ समय: ${s.time}\n🎥 जुड़ने का लिंक: ${s.link}${s.note ? "\n📝 " + s.note : ""}`;
-  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
-}
-
-function renderSittingAbhyasiList() {
-  document.getElementById("sitCheckedCount").textContent = sittingAbhyasiKeys.size + " चुने गए";
-  document.getElementById("sittingAbhyasiList").innerHTML = appAbhyasis.map(a => {
-    const isSel = sittingAbhyasiKeys.has(a.key);
-    const av = a.photo ? `<img src="${a.photo}" alt="Ab" />` : a.name.charAt(0);
-    return `<div class="ab-row ${isSel ? "selected" : ""}" onclick="toggleSitAbhyasi('${a.key}')">
-      <div class="ab-photo">${av}</div>
-      <div style="flex:1; min-width:0;">
-        <div style="font-weight:800; font-size:14.5px;">${a.name}</div>
-        <div style="font-size:12px; color:var(--muted);">ID: ${maskId(a.id)} • ${a.center || "-"}</div>
-      </div>
-      <div class="ab-check">${isSel ? "✓" : ""}</div>
-    </div>`;
-  }).join("");
-}
-function toggleSitAbhyasi(key) {
-  if (sittingAbhyasiKeys.has(key)) sittingAbhyasiKeys.delete(key);
-  else sittingAbhyasiKeys.add(key);
-  renderSittingAbhyasiList();
-}
-function saveAbhyasiSittings() {
-  if (!sittingAbhyasiKeys.size) { toast("कृपया कम से कम 1 अभ्यासी चुनें।"); return; }
-  const names = appAbhyasis.filter(a => sittingAbhyasiKeys.has(a.key)).map(a => a.name);
-  const precName = (selectedGsPreceptor && selectedGsPreceptor.name) || (selectedPreceptor && selectedPreceptor.name) || "-";
-  if (navigator.onLine && CONFIG.API_URL && !CONFIG.API_URL.includes("PASTE_YOUR")) {
-    fetch(CONFIG.API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "saveAbhyasiSitting", payload: { date: formatIndianDate(getTodayIso()), preceptor: precName, abhyasis: names } })
-    }).catch(() => {});
-  }
-  toast(`✓ धन्यवाद! ${names.length} अभ्यासियों की सिटिंग सेव हो गई।`);
-  sittingAbhyasiKeys.clear();
-  renderSittingAbhyasiList();
-}
-
-/* ---------------- REMINDERS & SUNDAY 6 AM NOTIFICATION ---------------- */
-async function enableBrowserNotifications() {
-  if (!("Notification" in window)) { toast("इस ब्राउज़र में नोटिफिकेशन उपलब्ध नहीं है।"); return; }
-  const perm = await Notification.requestPermission();
-  if (perm === "granted") {
-    localStorage.setItem("ekaatm_sunday6am", "1");
-    toast("✓ रविवार सुबह 6:00 बजे का नोटिफिकेशन चालू हो गया!");
-    new Notification("Heartfulness Ekaatm", { body: "आज Sunday Meditation है 🙏 (रविवार सुबह 6:00 बजे का रिमाइंडर सक्रिय है)", icon: "./assets/icon-192.png" });
-  } else {
-    toast("कृपया ब्राउज़र सेटिंग से Notification की अनुमति दें।");
-  }
-}
-function downloadSunday6AmIcs() {
-  const ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Heartfulness Ekaatm//Sunday 6AM//HI",
-    "BEGIN:VEVENT", "SUMMARY:आज Sunday Meditation है 🙏",
-    "DESCRIPTION:हर दिल ध्यान हर दिन ध्यान — आज रविवार का ध्यान सत्र है।",
-    "DTSTART;TZID=Asia/Kolkata:20270103T060000", "DTEND;TZID=Asia/Kolkata:20270103T070000",
-    "RRULE:FREQ=WEEKLY;BYDAY=SU", "BEGIN:VALARM", "TRIGGER:-PT0M", "ACTION:DISPLAY",
-    "DESCRIPTION:आज Sunday Meditation है 🙏", "END:VALARM", "END:VEVENT", "END:VCALENDAR"
-  ].join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
-  a.download = "Sunday_6AM_Meditation_Reminder.ics";
-  a.click();
-  toast("✓ Calendar फ़ाइल डाउनलोड हुई — इसे खोलकर Save कर लें!");
-}
-function checkSunday6AmAutoNotify() {
-  const now = new Date();
-  if (now.getDay() === 0 && now.getHours() >= 6 && now.getHours() < 11) {
-    const key = "ekaatm_sun_notified_" + getTodayIso();
-    if (!localStorage.getItem(key)) {
-      localStorage.setItem(key, "1");
-      showInAppPopup("☀️ आज Sunday Meditation है 🙏", "सुप्रभात! आज रविवार का सामूहिक ध्यान (Sunday Meditation) है। कृपया समय पर पधारें।", "रविवार सुबह 6:00 बजे का रिमाइंडर", "");
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("☀️ आज Sunday Meditation है 🙏", { body: "सुप्रभात! आज रविवार का ध्यान सत्र है।", icon: "./assets/icon-192.png" });
-      }
-    }
-  }
-}
-function saveCustomReminder() {
-  const title = (document.getElementById("remTitle").value || "").trim() || "रिमाइंडर / संदेश";
-  const message = (document.getElementById("remMsg").value || "").trim();
-  const datetime = (document.getElementById("remDateTime").value || "").trim();
-  if (!message) { toast("कृपया संदेश या नोट लिखें।"); return; }
-
-  const rem = { id: "REM_" + Date.now(), title, message, datetime };
-  const list = JSON.parse(localStorage.getItem("ekaatm_reminders") || "[]");
-  list.unshift(rem);
-  localStorage.setItem("ekaatm_reminders", JSON.stringify(list.slice(0, 20)));
-
-  if (navigator.onLine && CONFIG.API_URL && !CONFIG.API_URL.includes("PASTE_YOUR")) {
-    fetch(CONFIG.API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "saveReminder", payload: rem })
-    }).catch(() => {});
-  }
-
-  document.getElementById("remTitle").value = "";
-  document.getElementById("remMsg").value = "";
-  document.getElementById("remDateTime").value = "";
-  renderReminders();
-  closeModal("reminderModal");
-  showInAppPopup(rem.title, rem.message, rem.datetime, "");
-}
-function renderReminders() {
-  const list = JSON.parse(localStorage.getItem("ekaatm_reminders") || "[]");
-  document.getElementById("reminderList").innerHTML = list.map(r => `
-    <div style="background:var(--bg); border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:10px; padding:9px; margin-bottom:7px;">
-      <div style="font-weight:800; font-size:14px;">${r.title}</div>
-      <div style="font-size:13.5px; margin:3px 0;">${r.message}</div>
-      <div style="font-size:11.5px; color:var(--muted);">${r.datetime || ""}</div>
-    </div>`).join("") || `<div style="font-size:13px; color:var(--muted); text-align:center;">अभी कोई रिमाइंडर नहीं है।</div>`;
-}
-function showInAppPopup(title, body, meta, linkUrl) {
-  document.getElementById("popupNoticeTitle").textContent = title;
-  document.getElementById("popupNoticeBody").textContent = body;
-  document.getElementById("popupNoticeMeta").textContent = meta || "";
-  const lnk = document.getElementById("popupNoticeLink");
-  if (linkUrl) { lnk.href = linkUrl; lnk.style.display = "block"; }
-  else { lnk.style.display = "none"; }
-  openModal("popupNoticeModal");
-}
-
-/* ---------------- DUE SITTINGS & HISTORY ---------------- */
-function filterDue(band) {
-  const el = document.getElementById("dueList");
-  const list = appAbhyasis.filter(a => {
-    const g = a.gapDays || 10;
-    if (band === "gold") return g <= 10;
-    if (band === "blue") return g >= 11 && g <= 28;
-    if (band === "yellow") return g >= 29 && g <= 60;
-    if (band === "orange") return g > 60;
-    return true;
-  });
-  el.innerHTML = list.map(a => {
-    const g = a.gapDays || 10;
-    const cls = g <= 10 ? "due-gold" : g <= 28 ? "due-blue" : g <= 60 ? "due-yellow" : "due-orange";
-    const av = a.photo ? `<img src="${a.photo}" alt="Ab" />` : a.name.charAt(0);
-    return `<div class="due-card ${cls}">
-      <div class="ab-photo">${av}</div>
-      <div style="flex:1;">
-        <div style="font-weight:800; font-size:15px;">${a.name}</div>
-        <div style="font-size:12px; color:var(--muted);">ID: ${maskId(a.id)} • ${a.center || "-"}</div>
-      </div>
-      <span class="zone-pill">${g} दिन</span>
-    </div>`;
-  }).join("");
-}
-
-function renderHistory() {
-  const hist = JSON.parse(localStorage.getItem("ekaatm_history") || "[]");
-  document.getElementById("historyList").innerHTML = hist.map((e, i) => `
-    <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px; margin-bottom:8px;">
-      <div style="font-weight:800;">${e.center || "-"} • ${e.dateIndian}</div>
-      <div style="font-size:12.5px; color:var(--muted); margin:2px 0 7px;">🙏 ${e.preceptor || "-"} • ${e.sessionType} • Present: ${e.totalAbhyasi}</div>
-      <div class="grid-2">
-        <button class="btn-green" style="padding:7px; font-size:12.5px;" onclick="shareWhatsApp(JSON.parse(localStorage.getItem('ekaatm_history'))[${i}])">📲 WhatsApp</button>
-        <button class="btn-pdf" style="padding:7px; font-size:12.5px;" onclick="downloadPdfReport(JSON.parse(localStorage.getItem('ekaatm_history'))[${i}])">📄 PDF</button>
-      </div>
-    </div>`).join("") || `<div style="text-align:center; color:var(--muted); padding:14px;">अभी कोई पुरानी एंट्री नहीं है।</div>`;
-}
-
-/* ---------------- TABS, DRAFT, SYNC & INIT ---------------- */
-function switchTab(name) {
-  ["attendance","due","sitting"].forEach(t => {
-    document.getElementById("tab-" + t).classList.toggle("active", t === name);
-    document.getElementById("nav-" + t).classList.toggle("active", t === name);
-  });
-  if (name === "due") filterDue("all");
-  if (name === "sitting") { renderGroupSittings(); renderSittingAbhyasiList(); }
-}
-function saveDraft() {
-  try {
-    localStorage.setItem("ekaatm_draft", JSON.stringify({
-      center: document.getElementById("centerInput").value,
-      district: document.getElementById("districtInput").value,
-      tehsil: document.getElementById("tehsilInput").value,
-      place: document.getElementById("placeInput").value,
-      total: document.getElementById("totalPresent").value
-    }));
-  } catch (e) {}
-}
-
-document.addEventListener("click", (e) => {
-  if (!e.target.closest("#centerDdWrap")) document.getElementById("centerMenu").classList.remove("open");
-  if (!e.target.closest("#placeDdWrap")) document.getElementById("placeMenu").classList.remove("open");
-  if (!e.target.closest("#precDdWrap")) document.getElementById("precMenu").classList.remove("open");
-  if (!e.target.closest("#gsPrecDdWrap")) document.getElementById("gsPrecMenu").classList.remove("open");
-});
-
-function updateOnlineStatus() {
-  document.getElementById("offlineBadge").classList.toggle("show", !navigator.onLine);
-}
-window.addEventListener("online", updateOnlineStatus);
-window.addEventListener("offline", updateOnlineStatus);
-
-async function syncFromSheet() {
-  if (!navigator.onLine || !CONFIG.API_URL || CONFIG.API_URL.includes("PASTE_YOUR")) return;
-  try {
-    const res = await fetch(CONFIG.API_URL + "?action=getInitialData");
-    const data = await res.json();
-    if (data.status === "OK") {
-      if (data.centers && data.centers.length) {
-        const map = new Map();
-        DEFAULT_CENTERS.forEach(c => map.set(c.name.toLowerCase(), c));
-        data.centers.forEach(c => map.set(c.name.toLowerCase(), c));
-        appCenters = Array.from(map.values());
-      }
-      if (data.places && data.places.length) appPlaces = data.places;
-      if (data.preceptors && data.preceptors.length) appPreceptors = data.preceptors;
-      if (data.abhyasis && data.abhyasis.length) appAbhyasis = data.abhyasis;
-      if (data.audioMessages && data.audioMessages.length) appAudios = [...data.audioMessages, ...DEFAULT_AUDIOS];
-      if (data.groupSittings && data.groupSittings.length) {
-        localStorage.setItem("ekaatm_group_sittings", JSON.stringify(data.groupSittings));
-        renderGroupSittings();
-      }
-      if (data.reminders && data.reminders.length) {
-        localStorage.setItem("ekaatm_reminders", JSON.stringify(data.reminders));
-        const latest = data.reminders[0];
-        if (latest && localStorage.getItem("ekaatm_last_seen_rem") !== latest.id) {
-          localStorage.setItem("ekaatm_last_seen_rem", latest.id);
-          showInAppPopup(latest.title, latest.message, latest.datetime, "");
-        }
-      }
-      renderFindCenters();
-      renderSittingAbhyasiList();
-    }
-  } catch (e) {}
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  loadPrefs();
-  updateOnlineStatus();
-  setSelectedDate(getTodayIso());
-  document.getElementById("gsDate").value = formatIndianDate(getTodayIso());
-  startSandeshSlider();
-  renderFindCenters();
-  renderGroupSittings();
-  renderSittingAbhyasiList();
-  filterDue("all");
-  checkSunday6AmAutoNotify();
-  syncFromSheet();
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-});
-</script>
+  <script src="js/app.js"></script>
 </body>
 </html>
