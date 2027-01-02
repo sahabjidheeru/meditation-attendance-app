@@ -6,7 +6,7 @@
   <meta name="google" content="notranslate">
   <meta name="theme-color" content="#FAF6EE">
   <link rel="manifest" href="./manifest.json">
-  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="icon" href="./assets/app_logo.png" type="image/svg+xml">
   <title>Meditation Attendance — Heartfulness</title>
   <script src="./config.js"></script>
   <!-- OneSignal Web Push SDK v16 -->
@@ -452,7 +452,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <img src="./assets/logo.svg" alt="Lotus">
+        <img src="./assets/app_logo.png" alt="Lotus">
         <div>
           <h1 class="brand-title">Meditation Attendance</h1>
           <div class="brand-sub" id="greetingLine">Suprabhat, Gopal Swaroop Sharma</div>
@@ -481,7 +481,7 @@
             <div class="thought-quote" id="thoughtQuote">हृदय का खुलापन प्रेम पैदा करता है</div>
             <div class="thought-author" id="thoughtAuthor">— दाजी</div>
           </div>
-          <img class="thought-art" src="./assets/lotus_banner.svg" alt="Lotus">
+          <img class="thought-art" src="./assets/app_logo.png" alt="Lotus">
         </div>
 
         <!-- 1. DATE & SESSION (Design 5 — 60+ Friendly) -->
@@ -508,7 +508,7 @@
               <small>Wednesday Satsang</small>
             </button>
           </div>
-          <button type="button" class="sess-other-btn" id="btnOtherSession" onclick="openOtherSessionsSheet()">
+          <button type="button" class="sess-other-btn" id="btnOtherSession" onclick="openOtherSessionsSheet()" style="display:flex;align-items:center;justify-content:center;gap:0.45rem;"><img id="activeSessSym" src="./assets/sym_followup.svg" alt="" style="width:1.45rem;height:1.45rem;object-fit:contain;">
             + अन्य सत्र चुनें (<span id="selectedSessionLabel">Follow Up Session</span>)
           </button>
         </div>
@@ -536,7 +536,7 @@
         <div class="card" onclick="openPlaceSheet()" style="cursor:pointer;">
           <div class="place-card-inner">
             <div class="place-icon-box" id="placeIconBox">
-              <img src="./assets/logo.svg" alt="Meditation Place">
+              <img src="./assets/app_logo.png" alt="Meditation Place">
             </div>
             <div class="place-details">
               <div class="place-heading">ध्यान स्थल (Meditation Place)</div>
@@ -627,7 +627,7 @@
         <div class="card-head">
           <div class="card-title">✅ उपस्थिति सारांश (Confirm)</div>
         </div>
-        <img id="confirmHeroImg" src="./assets/confirm_lotus.svg" alt="Session Photo" style="width:100%; max-height:13.5rem; object-fit:cover; border-radius:0.85rem; border:1.5px solid var(--border);">
+        <img id="confirmHeroImg" src="./assets/app_logo.png" alt="Session Photo" style="width:100%; max-height:13.5rem; object-fit:cover; border-radius:0.85rem; border:1.5px solid var(--border);">
         <table class="sum-table" id="confirmTable"></table>
         <div class="no-print">
           <button type="button" id="finalSubmitBtn" class="btn-save-halka-green" onclick="submitFinalAttendance()">✅ कन्फ़र्म और सेव करें</button>
@@ -806,12 +806,12 @@ const LS_REMINDERS = "med_dh_rem_v1";
 const HINDI_MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
 const HINDI_DAYS = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
 const OTHER_SESSIONS = [
-  { name: "Follow Up Session", time: "Morning" },
-  { name: "One Day Meditation", time: "Morning" },
-  { name: "Two Days Meditation", time: "Morning" },
-  { name: "Three Days Meditation", time: "Morning" },
-  { name: "Home Gathering", time: "Evening" },
-  { name: "School / College Session", time: "Morning" }
+  { name: "Follow Up Session", time: "Morning", sym: "./assets/sym_followup.svg" },
+  { name: "One Day Meditation", time: "Morning", sym: "./assets/sym_oneday.svg" },
+  { name: "Two Days Meditation", time: "Morning", sym: "./assets/sym_twoday.svg" },
+  { name: "Three Days Meditation", time: "Morning", sym: "./assets/sym_threeday.svg" },
+  { name: "Home Gathering", time: "Evening", sym: "./assets/sym_home.svg" },
+  { name: "School / College Session", time: "Morning", sym: "./assets/sym_school.svg" }
 ];
 
 // Default data (automatically replaced by live Google Sheet when API_URL is set)
@@ -1036,9 +1036,10 @@ function renderDateAndSession() {
   document.getElementById("selectedSessionLabel").textContent = selectedSession;
 }
 
-function selectSession(name, time) {
+function selectSession(name, time, sym) {
   selectedSession = name;
   selectedSessionTime = time || "Morning";
+  const ic = document.getElementById("activeSessSym"); if (ic && sym) ic.src = sym;
   renderDateAndSession();
   closeSheet("sessionSheet");
 }
@@ -1084,8 +1085,8 @@ function pickCalendarDate(y, m, d) {
 
 function openOtherSessionsSheet() {
   document.getElementById("otherSessionsList").innerHTML = OTHER_SESSIONS.map((s) => `
-    <div class="list-item ${selectedSession === s.name ? "selected" : ""}" onclick="selectSession('${escapeJs(s.name)}','${escapeJs(s.time)}')">
-      <strong>${escapeHtml(s.name)}</strong>
+    <div class="list-item ${selectedSession === s.name ? "selected" : ""}" onclick="selectSession('${escapeJs(s.name)}','${escapeJs(s.time)}','${escapeJs(s.sym || "./assets/sym_followup.svg")}')">
+      <div style="display:flex;align-items:center;gap:0.6rem;"><img src="${escapeHtml(s.sym || "./assets/sym_followup.svg")}" alt="" style="width:1.85rem;height:1.85rem;object-fit:contain;"><strong>${escapeHtml(s.name)}</strong></div>
       <span class="card-badge">${escapeHtml(s.time)}</span>
     </div>
   `).join("");
@@ -1166,8 +1167,8 @@ function renderPlaceUI() {
   const pl = selectedPlace;
   const iconBox = document.getElementById("placeIconBox");
   iconBox.innerHTML = pl.photo
-    ? `<img class="real-photo" src="${escapeHtml(pl.photo)}" alt="Place" onerror="this.className='';this.src='./assets/logo.svg'">`
-    : `<img src="./assets/logo.svg" alt="Lotus">`;
+    ? `<img class="real-photo" src="${escapeHtml(pl.photo)}" alt="Place" onerror="this.className='';this.src='./assets/app_logo.png'">`
+    : `<img src="./assets/app_logo.png" alt="Lotus">`;
 
   const zParts = [];
   if (pl.tehsil) zParts.push("तहसील: " + pl.tehsil);
@@ -1387,7 +1388,7 @@ function openConfirmScreen() {
     deviceId: getDeviceId()
   };
 
-  document.getElementById("confirmHeroImg").src = entryPhotos.length ? entryPhotos[0].dataUrl : "./assets/confirm_lotus.svg";
+  document.getElementById("confirmHeroImg").src = entryPhotos.length ? entryPhotos[0].dataUrl : "./assets/app_logo.png";
   document.getElementById("confirmTable").innerHTML = `
     <tr><td>तारीख़</td><td>${escapeHtml(lastPayload.dateIndian)}</td></tr>
     <tr><td>सत्र</td><td>${escapeHtml(lastPayload.sessionType)} (${escapeHtml(lastPayload.sessionTime)})</td></tr>
